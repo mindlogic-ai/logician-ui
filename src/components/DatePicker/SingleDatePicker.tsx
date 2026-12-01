@@ -12,6 +12,7 @@ import {
   getDefaultFullDateFormat,
   getMonthNames,
 } from '../MonthPicker/constants';
+import { hideYearNavCss } from './DatePicker.nav';
 import { calendarStartElement, toFieldTriggerSize } from './DatePicker.trigger';
 import type { SingleDatePickerProps } from './DatePicker.types';
 
@@ -69,6 +70,10 @@ export const SingleDatePicker = ({
             gap: 0,
             rowGap: 1,
             ...propsConfigs?.calendarPanelProps?.bodyProps,
+          },
+          headerProps: {
+            css: hideYearNavCss,
+            ...propsConfigs?.calendarPanelProps?.headerProps,
           },
           ...propsConfigs?.calendarPanelProps,
         },

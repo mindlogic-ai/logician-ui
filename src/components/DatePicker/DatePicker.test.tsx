@@ -165,3 +165,62 @@ describe('toFieldTriggerSize', () => {
     expect(toFieldTriggerSize('xl')).toBe('lg');
   });
 });
+
+describe('calendar header', () => {
+  // `<<` `>>` jump 12 months and leave the picked range out of view, so the
+  // range read as cleared (R31 1차 QA #11). Only `<` `>` stay.
+  // jsdom cannot parse the theme's `@layer` sheets, so `getComputedStyle`
+  // and `toBeVisible` cannot see the rule. Read the rule emotion emitted for
+  // the header row that holds the buttons instead (as `declarations` does).
+  const hiddenRule = (header: Element, name: string) => {
+    const cls = [...header.classList].find((c) => c.startsWith('css-'));
+    const css = [...document.querySelectorAll('style')]
+      .map((s) => s.textContent ?? '')
+      .join('');
+    const rule = new RegExp(
+      `\\.${cls}>button\\[aria-label="${name}"\\][^{]*\\{display:none;\\}`
+    );
+    return rule.test(css);
+  };
+
+  const expectMonthNavOnly = async () => {
+    // By attribute: a `display: none` button has no accessible name, so
+    // `findByRole({ name })` cannot find the hidden ones.
+    const jump = await waitFor(() => {
+      const el = document.querySelector(
+        'button[aria-label="Go back 12 months"]'
+      );
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const header = jump.parentElement!;
+    expect(hiddenRule(header, 'Go back 12 months')).toBe(true);
+    expect(hiddenRule(header, 'Go forward 12 months')).toBe(true);
+    expect(hiddenRule(header, 'Go back 1 month')).toBe(false);
+    expect(hiddenRule(header, 'Go forward 1 month')).toBe(false);
+  };
+
+  it('RangeDatePicker shows only the one-month buttons', async () => {
+    wrap(
+      <RangeDatePicker
+        selectedDates={[OCT_1, OCT_22]}
+        onDateChange={noop}
+        defaultIsOpen
+        usePortal={false}
+      />
+    );
+    await expectMonthNavOnly();
+  });
+
+  it('SingleDatePicker shows only the one-month buttons', async () => {
+    wrap(
+      <SingleDatePicker
+        date={OCT_1}
+        onDateChange={noop}
+        defaultIsOpen
+        usePortal={false}
+      />
+    );
+    await expectMonthNavOnly();
+  });
+});
