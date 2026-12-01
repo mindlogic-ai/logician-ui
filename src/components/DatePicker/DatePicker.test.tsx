@@ -165,3 +165,36 @@ describe('toFieldTriggerSize', () => {
     expect(toFieldTriggerSize('xl')).toBe('lg');
   });
 });
+
+describe('RangeDatePicker month navigation', () => {
+  // Every month's buttons move both months (one shared offset), so the left
+  // month's `<<` moved the right month too (R31 1차 QA #11). Back buttons stay
+  // on the first month, forward buttons on the last. jsdom cannot parse the
+  // theme's `@layer` sheets, so read the rule emotion emitted for the row of
+  // months, as `declarations` does.
+  const emitted = () =>
+    [...document.querySelectorAll('style')]
+      .map((s) => s.textContent ?? '')
+      .join('');
+
+  it('hides forward buttons on the first month and back buttons on the last', async () => {
+    wrap(
+      <RangeDatePicker
+        selectedDates={[OCT_1, OCT_22]}
+        onDateChange={noop}
+        defaultIsOpen
+        usePortal={false}
+      />
+    );
+    const months = await waitFor(() => {
+      const el = document.querySelector('.datepicker-calendar');
+      expect(el?.children).toHaveLength(2);
+      return el!;
+    });
+    const cls = [...months.classList].find((c) => c.startsWith('css-'));
+    const css = emitted();
+    expect(css).toContain(
+      `.${cls}>div:not(:last-child) button[aria-label^="Go forward"],.${cls}>div:not(:first-child) button[aria-label^="Go back"]{visibility:hidden;}`
+    );
+  });
+});

@@ -15,6 +15,21 @@ import {
 import { calendarStartElement, toFieldTriggerSize } from './DatePicker.trigger';
 import type { RangeDatePickerProps } from './DatePicker.types';
 
+/**
+ * `chakra-dayzed-datepicker` gives every month its own `<<` `<` `>` `>>`, but
+ * all of them move the one shared offset, so the left month's `<<` moves the
+ * right month too. Keep the back buttons on the first month and the forward
+ * buttons on the last, the way two-month range pickers read: one pair of
+ * controls for the pair of months. `visibility: hidden` keeps each header's
+ * layout, so the month names stay centred and the months stay aligned. With a
+ * single month (`monthsToDisplay: 1`) it is both first and last and keeps all
+ * four. The buttons are picked by the `aria-label` the library gives them.
+ */
+const navPerPanelCss = {
+  '& > div:not(:last-child) button[aria-label^="Go forward"], & > div:not(:first-child) button[aria-label^="Go back"]':
+    { visibility: 'hidden' },
+};
+
 export const RangeDatePicker = ({
   propsConfigs,
   configs,
@@ -67,6 +82,7 @@ export const RangeDatePicker = ({
           wrapperProps: {
             gap: 4,
             border: 'none',
+            css: navPerPanelCss,
             ...propsConfigs?.calendarPanelProps?.wrapperProps,
           },
           dividerProps: {
