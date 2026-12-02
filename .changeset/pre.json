@@ -53,6 +53,7 @@
     "toast-light-weight",
     "toast-neutral-inverse",
     "toast-neutral-muted",
+    "tooltip-disabled-keeps-trigger",
     "translate-follows-provider-language",
     "typography-undefined-props",
     "v5-baze-palette",
