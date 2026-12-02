@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { ChakraProvider } from '@chakra-ui/react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Popover } from '@/components/Popover';
 
 import { system } from '../../theme';
 import { Tooltip } from './Tooltip';
+import { TooltipProps } from './Tooltip.types';
 
-const ui = (props: { disabled?: boolean; open?: boolean }) => (
+const ui = (props: Partial<TooltipProps>) => (
   <ChakraProvider value={system}>
     <Tooltip content="hint" openDelay={0} {...props}>
       <button type="button">trigger</button>
@@ -106,5 +107,58 @@ describe('Tooltip disabled', () => {
     expect(trigger.dataset.scope).toBe('popover');
     expect(trigger.dataset.state).toBe('open');
     expect(trigger.id).toMatch(/^popover:/);
+  });
+
+  it('opens on the first hover after re-enabling, even if hovered while disabled', async () => {
+    const { rerender } = render(ui({}));
+    const trigger = screen.getByRole('button', { name: 'trigger' });
+    await hover(trigger);
+    await settle(() => rerender(ui({ disabled: true })));
+    await settle(() => fireEvent.pointerLeave(trigger));
+    await settle(() => rerender(ui({ disabled: false })));
+    await hover(trigger);
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+  });
+
+  // An open zag tooltip stops Escape on the document before the app sees it.
+  it.each([{ open: true }, { defaultOpen: true }])(
+    'leaves Escape to the app while disabled, with %o',
+    async (props) => {
+      const onKeyDown = vi.fn();
+      render(
+        <div onKeyDown={onKeyDown}>{ui({ disabled: true, ...props })}</div>
+      );
+      await settle(() => {});
+      fireEvent.keyDown(screen.getByRole('button', { name: 'trigger' }), {
+        key: 'Escape',
+      });
+      expect(onKeyDown).toHaveBeenCalled();
+    }
+  );
+
+  it('renders non-element children while disabled', () => {
+    render(
+      <ChakraProvider value={system}>
+        <Tooltip content="hint" disabled>
+          plain label
+        </Tooltip>
+      </ChakraProvider>
+    );
+    expect(screen.getByText('plain label')).toBeTruthy();
+  });
+});
+
+describe('Tooltip trigger (enabled)', () => {
+  it('passes triggerProps through: native disabled, the slot class', () => {
+    render(ui({ triggerProps: { disabled: true } }));
+    const trigger = screen.getByRole('button', { name: 'trigger' });
+    expect((trigger as HTMLButtonElement).disabled).toBe(true);
+    expect(trigger.classList.contains('chakra-tooltip__trigger')).toBe(true);
+  });
+
+  it("runs the caller's handler first, so preventDefault keeps it shut", async () => {
+    render(ui({ triggerProps: { onPointerMove: (e) => e.preventDefault() } }));
+    await hover(screen.getByRole('button', { name: 'trigger' }));
+    expect(screen.queryByRole('tooltip')).toBeNull();
   });
 });

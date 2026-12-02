@@ -1,12 +1,13 @@
-import { ForwardedRef, forwardRef } from 'react';
+import { ForwardedRef, forwardRef, isValidElement } from 'react';
+import { mergeProps } from '@ark-ui/react';
 import { ark } from '@ark-ui/react/factory';
 import {
   chakra,
-  mergeProps,
   Portal,
   Tooltip as ChakraTooltip,
   TooltipTriggerProps,
   useTooltipContext,
+  useTooltipStyles,
 } from '@chakra-ui/react';
 
 import { mergeCss } from '@/utils/mergeCss';
@@ -19,6 +20,7 @@ export const Tooltip = forwardRef(
       children,
       content,
       open,
+      defaultOpen,
       onOpenChange,
       placement = 'top',
       disabled,
@@ -32,21 +34,21 @@ export const Tooltip = forwardRef(
   ) => {
     // A disabled tooltip keeps the same tree, so toggling it — typically
     // with a popover trigger's own open state — never remounts the trigger,
-    // which would restart its open fill from nothing (a flicker). Only the
-    // content, a sibling, is dropped; zag closes the machine, so the tooltip
-    // does not come back by itself when re-enabled.
+    // which would restart its open fill from nothing (a flicker). Disabled
+    // is a closed `open`/`defaultOpen`, not zag's `disabled`: that one leaves
+    // a controlled or default open in place, with its Escape listener.
     return (
       <ChakraTooltip.Root
         positioning={{ placement }}
         closeOnScroll
-        open={open}
+        open={disabled ? false : open}
+        defaultOpen={disabled ? false : defaultOpen}
         onOpenChange={onOpenChange}
         openDelay={300}
         closeDelay={0}
-        disabled={disabled}
         {...rest}
       >
-        <TooltipTrigger disabled={disabled} {...triggerProps}>
+        <TooltipTrigger tooltipDisabled={disabled} {...triggerProps}>
           {children}
         </TooltipTrigger>
         {!disabled && (
@@ -100,28 +102,45 @@ Tooltip.displayName = 'Tooltip';
 const TriggerSlot = chakra(ark.button, {}, { forwardAsChild: true });
 
 /**
- * Chakra's `Tooltip.Trigger` (`withContext(Tooltip.Trigger, 'trigger')`;
- * its recipe has no trigger styles), minus the tooltip's own props while disabled. Those
- * props (`id`, `data-scope`, `data-state`) outrank a wrapped
- * `Popover.Trigger`/`Menu.Trigger`'s own, so leaving them on would hide the
- * trigger from its popover — focus return, outside-click, `aria-controls` —
- * while it is open. Either way the child is cloned at the same position, so
- * it stays mounted.
+ * Chakra's `Tooltip.Trigger` (`withContext(Tooltip.Trigger, 'trigger')`),
+ * except that while the tooltip is disabled the child gets none of the
+ * tooltip's or the caller's trigger props — as when `disabled` rendered the
+ * bare child. Those props (`id`, `data-scope`, `data-state`) outrank a
+ * wrapped `Popover.Trigger`/`Menu.Trigger`'s own and would hide the trigger
+ * from its popover while it is open. Both branches clone the child through
+ * the same slot, so it stays mounted.
  */
-const TooltipTrigger = forwardRef<
-  HTMLButtonElement,
-  TooltipTriggerProps & { disabled?: boolean }
->(({ disabled, value, ...props }, ref) => {
+const TooltipTrigger = ({
+  tooltipDisabled,
+  value,
+  unstyled,
+  className,
+  css,
+  ...props
+}: TooltipTriggerProps & { tooltipDisabled?: boolean }) => {
   const tooltip = useTooltipContext();
+  const styles = useTooltipStyles();
+  const triggerProps = tooltip.getTriggerProps({ value });
+  if (tooltipDisabled) {
+    // Nothing to clone onto, as before: plain text or several nodes.
+    if (!isValidElement(props.children)) return <>{props.children}</>;
+    return (
+      // Only the pointer leaving: zag remembers a hover until it sees one,
+      // and would skip the first hover after re-enabling.
+      <TriggerSlot asChild onPointerLeave={triggerProps.onPointerLeave}>
+        {props.children}
+      </TriggerSlot>
+    );
+  }
   return (
     <TriggerSlot
       asChild
-      {...(disabled
-        ? props
-        : mergeProps(tooltip.getTriggerProps({ value }), props))}
-      ref={ref}
+      // Ark's merge, so the caller's handlers run first, as in Ark's trigger.
+      {...mergeProps(triggerProps, props)}
+      className={['chakra-tooltip__trigger', className]
+        .filter(Boolean)
+        .join(' ')}
+      css={[unstyled ? undefined : styles.trigger, css]}
     />
   );
-});
-
-TooltipTrigger.displayName = 'TooltipTrigger';
+};
