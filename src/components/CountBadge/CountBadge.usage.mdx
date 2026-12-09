@@ -18,7 +18,8 @@ control.
 ## When to use
 
 - An unread or pending count next to a nav item, a tab or a list row.
-- On an icon-only button, such as the notification bell.
+- On an icon-only button or an avatar, such as the notification bell — through
+  `CornerBadge`, which pins this badge to the icon's corner.
 - `dot` when there is something new but the number does not matter.
 
 ## When not to use
@@ -42,7 +43,8 @@ control.
 ## 언제 쓰나요
 
 - 메뉴 항목, 탭, 목록 행 옆에 읽지 않았거나 처리할 항목의 개수를 보여 줄 때.
-- 알림 종 같은 아이콘 버튼 위에 개수를 올릴 때.
+- 알림 종 같은 아이콘 버튼이나 아바타 위에 개수를 올릴 때. 이때는 배지를 아이콘 모서리에
+  고정하는 `CornerBadge`를 씁니다.
 - 새 소식이 있다는 것만 중요하고 개수는 중요하지 않을 때는 `dot`을 씁니다.
 
 ## 언제 쓰지 않나요
@@ -58,6 +60,8 @@ control.
 
 <ArgTypes of={CountBadgeStories} include={['count', 'max', 'dot', 'showZero', 'label', 'size']} />
 
+<Canvas of={CountBadgeStories.SizeMatrix} />
+
 <En>
 
 | Form | Shows | Notes |
@@ -69,7 +73,8 @@ On an icon or avatar, use `CornerBadge` and wrap the icon in it: the
 badge floats at its top-end corner, so the app does not position it by hand.
 It takes the same props plus `ringColor`, a 2px ring outside the badge in the
 colour behind it, and `invisible`, which hides the badge but keeps the icon.
-Next to text, use `CountBadge` on its own.
+Next to text, use `CountBadge` on its own. See **Components/CornerBadge** for
+its matrix on every icon, IconButton and Avatar size.
 
 Sizes `sm` / `md` (default) / `lg` are 16 / 18 / 22 px tall. Digits are
 tabular, so the badge does not change width as the number changes.
@@ -88,7 +93,8 @@ tabular, so the badge does not change width as the number changes.
 아이콘이나 아바타 위에 올릴 때는 `CornerBadge`로 아이콘을 감쌉니다. 배지가 오른쪽 위
 모서리에 올라가므로 앱에서 위치를 직접 잡지 않습니다. props는 `CountBadge`와 같고,
 `ringColor`를 주면 배지 바깥에 그 색으로 2px 테두리를 그리고, `invisible`을 주면 아이콘은
-두고 배지만 숨깁니다. 글자 옆에는 `CountBadge`를 그대로 씁니다.
+두고 배지만 숨깁니다. 글자 옆에는 `CountBadge`를 그대로 씁니다. 아이콘, IconButton, Avatar 크기별 모습은
+**Components/CornerBadge**에 있습니다.
 
 크기 `sm` / `md`(기본) / `lg`의 높이는 16 / 18 / 22px입니다. 숫자 폭이 고정되어 있어
 숫자가 바뀌어도 배지 폭이 흔들리지 않습니다.
@@ -104,18 +110,11 @@ tabular, so the badge does not change width as the number changes.
   ko="메뉴 항목 옆에서는 무엇의 개수인지 알려 주는 label을 붙입니다. 화면 낭독기는 '12' 대신 '읽지 않은 메시지 12개'라고 읽습니다."
 />
 
-<Canvas of={CountBadgeStories.OnIconButton} />
+<Canvas of={CountBadgeStories.InListRow} />
 <Verdict
   kind="do"
-  en="On an icon-only button, wrap the icon in CornerBadge and give ringColor the colour behind the button. Put the count in the button's aria-label and leave the badge unlabelled — the button's aria-label replaces everything inside it."
-  ko="아이콘 버튼에서는 CornerBadge로 아이콘을 감싸고 ringColor에 버튼 뒤 바탕색을 줍니다. 개수는 버튼의 aria-label에 넣고 배지에는 label을 달지 않습니다. 버튼의 aria-label이 안에 든 내용을 모두 대신합니다."
-/>
-
-<Canvas of={CountBadgeStories.DotOnAvatar} />
-<Verdict
-  kind="do"
-  en="For something new without a number, use CornerBadge with dot and toggle it with invisible, so the avatar stays put. Say it in the surrounding button's name; the dot itself is hidden from assistive tech."
-  ko="개수 없이 새 소식만 알릴 때는 CornerBadge에 dot을 주고 invisible로 켜고 끕니다. 아바타는 그대로 남습니다. 점은 보조 기술에서 숨겨지므로 감싸는 버튼 이름에 안 읽은 것이 있다고 씁니다."
+  en="At the end of a list row, pass the unread count straight in. Rows with nothing unread show no badge, because a 0 count renders nothing."
+  ko="목록 행 끝에는 읽지 않은 개수를 그대로 넘깁니다. 개수가 0이면 아무것도 그리지 않으므로 읽을 것이 없는 행에는 배지가 없습니다."
 />
 
 <Canvas of={CountBadgeStories.DontCountForTotals} />
@@ -131,6 +130,30 @@ tabular, so the badge does not change width as the number changes.
   en="Write totals as muted text with the unit."
   ko="전체 개수는 단위를 붙여 흐린 글자로 씁니다."
 />
+
+<En>
+
+## Where it sits
+
+In a nav item (`NavList`'s `trailingVisual`) and after a tab's text. The
+badge is part of the row's or the tab's name there, so its `label` is read.
+For an icon or an avatar, see **Components/CornerBadge**.
+
+</En>
+
+<Ko>
+
+## 놓이는 자리
+
+메뉴 항목(`NavList`의 `trailingVisual`)과 탭 글자 뒤에 놓습니다. 이 자리에서는 배지가 행이나
+탭 이름의 일부이므로 `label`이 읽힙니다. 아이콘이나 아바타 위에 올릴 때는
+**Components/CornerBadge**를 보세요.
+
+</Ko>
+
+<Canvas of={CountBadgeStories.InNavList} />
+
+<Canvas of={CountBadgeStories.InTabLabel} />
 
 <En>
 
@@ -215,6 +238,7 @@ CountBadge가 알아서 하는 일
 
 - **Badge**: a status or an attribute.
 - **Tag**: a label the reader can select or remove.
+- **CornerBadge**: this badge pinned to the corner of an icon or avatar.
 - **IconButton**: where the bell and its count live.
 - **Foundations/Brand & colour usage**: coral only for send, run, the
   AI-working mark and counts.
@@ -227,6 +251,7 @@ CountBadge가 알아서 하는 일
 
 - **Badge**: 상태나 속성.
 - **Tag**: 사용자가 고르거나 지울 수 있는 라벨.
+- **CornerBadge**: 이 배지를 아이콘이나 아바타 모서리에 고정한 것.
 - **IconButton**: 알림 종과 그 개수가 놓이는 곳.
 - **Foundations/Brand & colour usage**: 코럴은 전송, 실행, AI 작업 표시, 개수에만
   씁니다.
