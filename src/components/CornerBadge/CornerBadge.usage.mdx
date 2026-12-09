@@ -131,8 +131,7 @@ badge size on every icon size, IconButton size and Avatar size.
 
 기본값 `overlap="rectangular"`에서 숫자는 호스트 모서리에 중심을 맞추므로(`offset` 0)
 아이콘 밖으로 조금 나갑니다. 점은 모서리보다 조금 안쪽에 놓이므로(`offset` 0.5) 아이콘 위에
-머뭅니다. 아래 표는 모든 배지
-크기를 모든 아이콘, IconButton, Avatar 크기에 올린 모습입니다.
+머뭅니다. 아래 표는 모든 배지 크기를 모든 아이콘, IconButton, Avatar 크기에 올린 모습입니다.
 
 </Ko>
 
@@ -279,11 +278,11 @@ case only the badge goes: the host keeps its size and nothing around it moves.
 
 ## Known behaviour
 
-Seen in the stories on this page; none of it is changed by this page.
+How `CornerBadge` behaves, as the stories on this page show.
 
 - **Style props go to the badge, not the wrapper.** `m`, `display`, `data-*`
-  and every other prop apart from `children`, `ringColor`, `overlap` and `invisible` are
-  passed to the `CountBadge`. `mt={4}` moves the badge off the corner and
+  and every other prop apart from `children`, `ringColor`, `overlap` and
+  `invisible` are passed to the `CountBadge`. `mt={4}` moves the badge off the corner and
   leaves the host where it was (`StylePropsGoToBadge`). To space or position
   the whole thing, wrap it in your own `Box`.
 - **IconButton does not clip the badge.** Its computed `overflow` is
@@ -326,7 +325,7 @@ Seen in the stories on this page; none of it is changed by this page.
 
 ## 알려진 동작
 
-이 페이지의 스토리에서 확인한 내용입니다. 이 문서에서 동작을 바꾸지는 않았습니다.
+이 페이지의 스토리에서 보이는 `CornerBadge`의 동작입니다.
 
 - **스타일 props는 감싸는 요소가 아니라 배지에 적용됩니다.** `children`, `ringColor`,
   `overlap`, `invisible`을 뺀 `m`, `display`, `data-*` 등 모든 prop이 `CountBadge`로 넘어갑니다.

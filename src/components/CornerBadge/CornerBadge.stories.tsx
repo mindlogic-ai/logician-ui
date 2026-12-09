@@ -10,8 +10,8 @@ import type { CornerBadgeProps } from './CornerBadge.types';
 
 /**
  * CornerBadge pins a `CountBadge` to the top-end corner of the icon or avatar
- * it wraps. Every prop except `children`, `ringColor`, `overlap` and `invisible` goes to
- * the `CountBadge`.
+ * it wraps. Every prop except `children`, `ringColor`, `overlap` and
+ * `invisible` goes to the `CountBadge`.
  *
  * Light / dark: use the toolbar's **Color mode**. The `…Dark` stories pin it
  * to dark with story-level `globals`, so both modes are one click apart.
@@ -501,8 +501,9 @@ export const HiddenCases: Story = {
 /**
  * Style props on `CornerBadge` (`m`, `display`, `data-*`, …) go to the
  * `CountBadge`, not to the wrapper, because every prop apart from
- * `children`, `ringColor`, `overlap` and `invisible` is passed through. Here `mt={4}`
- * pushes the badge down off the corner while the host (dashed box) stays put.
+ * `children`, `ringColor`, `overlap` and `invisible` is passed through. Here
+ * `mt={4}` pushes the badge down off the corner while the host (dashed box)
+ * stays put.
  * To space the whole thing, wrap it in your own `Box`.
  */
 export const StylePropsGoToBadge: Story = {
