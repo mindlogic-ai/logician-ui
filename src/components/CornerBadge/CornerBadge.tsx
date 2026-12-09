@@ -33,6 +33,17 @@ import { CornerBadgeProps } from './CornerBadge.types';
  * </CornerBadge>
  * ```
  */
+// On a circle, 14% moves the corner onto the circle's edge (MUI Badge uses the
+// same value). On a box, a dot sits just inside the corner and a number is
+// centred on it.
+const floatOffset = (
+  overlap: CornerBadgeProps['overlap'],
+  dot: CornerBadgeProps['dot']
+) => {
+  if (overlap === 'circular') return '14%';
+  return dot ? '0.5' : '0';
+};
+
 export const CornerBadge = forwardRef(
   (
     {
@@ -51,12 +62,7 @@ export const CornerBadge = forwardRef(
           <Float
             as="span"
             placement="top-end"
-            // On a circle, 14% moves the corner onto the circle's edge (MUI
-            // Badge uses the same value). On a box, a dot sits just inside
-            // the corner and a number is centred on it.
-            offset={
-              overlap === 'circular' ? '14%' : badgeProps.dot ? '0.5' : '0'
-            }
+            offset={floatOffset(overlap, badgeProps.dot)}
             pointerEvents="none"
             // CountBadge renders nothing at 0, so the float is left empty
             _empty={{ display: 'none' }}
