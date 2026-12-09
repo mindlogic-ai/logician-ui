@@ -59,7 +59,7 @@ never positions it by hand.
 | Prop | Belongs to | What it does |
 | --- | --- | --- |
 | `children` | CornerBadge | The icon or avatar. The badge floats on its top-end corner |
-| `ringColor` | CornerBadge | A 2px `outline` around the badge in this colour. Pass the surface colour behind the badge |
+| `ringColor` | CornerBadge | A 2px `outline` around the badge in this colour. Pass the surface colour behind the badge. Leave it off on an IconButton |
 | `overlap` | CornerBadge | `rectangular` (default) puts the badge on the corner of the box. `circular` moves it onto the edge of a round host such as an Avatar |
 | `invisible` | CornerBadge | Hides the badge and keeps `children`. For a dot that has no count |
 | everything else | CountBadge | Passed straight through, style props included (see Known behaviour) |
@@ -70,6 +70,10 @@ The ring cuts the badge out of the icon or avatar underneath. It only reads as
 a cut-out when it is the same colour as the surface behind the host, so pass
 that surface's token: `bg.canvas` on the page, `bg.panel` in a menu, popover or
 dialog, `bg.sunken` on a sunken page wash.
+
+Leave `ringColor` off on an IconButton. The button fills with `primary.wash` on
+hover and press, so a ring in the surface colour shows as a border around the
+badge (see Do / Don't).
 
 The ring is drawn with `outline`, outside the badge's box, so the badge keeps
 its full size (a `border` would eat into an 8px dot).
@@ -85,7 +89,7 @@ story before you settle on a token.
 | Prop | 속한 곳 | 하는 일 |
 | --- | --- | --- |
 | `children` | CornerBadge | 아이콘이나 아바타. 배지가 오른쪽 위 모서리에 올라감 |
-| `ringColor` | CornerBadge | 배지 바깥에 이 색으로 2px `outline`을 그림. 배지 뒤 바탕색을 넘김 |
+| `ringColor` | CornerBadge | 배지 바깥에 이 색으로 2px `outline`을 그림. 배지 뒤 바탕색을 넘김. IconButton 위에서는 주지 않음 |
 | `overlap` | CornerBadge | `rectangular`(기본값)는 배지를 네모 상자의 모서리에 둠. `circular`는 Avatar처럼 둥근 호스트의 가장자리로 옮김 |
 | `invisible` | CornerBadge | `children`은 두고 배지만 숨김. 개수가 없는 점을 끄고 켤 때 씀 |
 | 그 밖의 모든 것 | CountBadge | 스타일 props까지 그대로 넘어감(아래 '알려진 동작' 참고) |
@@ -95,6 +99,9 @@ story before you settle on a token.
 테두리는 배지를 아래 아이콘이나 아바타에서 도려내 보이게 합니다. 호스트 뒤 바탕과 같은
 색일 때만 도려낸 것처럼 보이므로 그 바탕의 토큰을 넘깁니다. 페이지 위에서는 `bg.canvas`,
 메뉴·팝오버·다이얼로그 안에서는 `bg.panel`, 가라앉은 페이지 바탕에서는 `bg.sunken`입니다.
+
+IconButton 위에서는 `ringColor`를 주지 않습니다. 마우스를 올리거나 누르면 버튼이
+`primary.wash`로 칠해져서, 바탕색 테두리가 배지 둘레에 따로 보입니다(아래 Do / Don't 참고).
 
 테두리는 `outline`으로 배지 상자 바깥에 그리므로 배지 크기가 줄지 않습니다(`border`였다면
 8px 점이 안쪽부터 깎입니다).
