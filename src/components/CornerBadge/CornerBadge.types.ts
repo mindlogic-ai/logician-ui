@@ -18,6 +18,13 @@ export type CornerBadgeProps = CountBadgeProps & {
    */
   ringColor?: string;
   /**
+   * The shape of `children`. `rectangular` (default) puts the badge on the
+   * corner of the box. `circular` moves it in by 14% so it lands on the edge
+   * of a round host such as an `Avatar`.
+   * @default 'rectangular'
+   */
+  overlap?: 'rectangular' | 'circular';
+  /**
    * Hide the badge but keep `children`. Use it for a dot with no count; a
    * numeric badge already hides at 0.
    */

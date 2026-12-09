@@ -10,7 +10,7 @@ import type { CornerBadgeProps } from './CornerBadge.types';
 
 /**
  * CornerBadge pins a `CountBadge` to the top-end corner of the icon or avatar
- * it wraps. Every prop except `children`, `ringColor` and `invisible` goes to
+ * it wraps. Every prop except `children`, `ringColor`, `overlap` and `invisible` goes to
  * the `CountBadge`.
  *
  * Light / dark: use the toolbar's **Color mode**. The `…Dark` stories pin it
@@ -37,6 +37,7 @@ const meta = {
       control: 'select',
       options: ['bg.canvas', 'bg.panel', 'bg.sunken', undefined],
     },
+    overlap: { control: 'radio', options: ['rectangular', 'circular'] },
     invisible: { control: 'boolean' },
     children: { control: false },
   },
@@ -180,9 +181,9 @@ export const MatrixOnIconButton: Story = {
 
 /**
  * `Avatar` at every fixed size (`full` is left out: it takes its container's
- * size), with initials and with the remote image the Avatar stories use. The
- * badge sits on the corner of the avatar's square bounding box, not on the
- * circle.
+ * size), with initials and with the remote image the Avatar stories use.
+ * `overlap="circular"` moves the badge in from the corner of the square box
+ * onto the edge of the circle (see `AvatarOverlap`).
  */
 export const MatrixOnAvatar: Story = {
   parameters: { layout: 'padded' },
@@ -192,7 +193,7 @@ export const MatrixOnAvatar: Story = {
         AVATAR_SIZES.map((size) => ({
           label: `${kind} · ${size}`,
           render: (badge: BadgeProps) => (
-            <CornerBadge {...badge} ringColor="bg.canvas">
+            <CornerBadge {...badge} overlap="circular" ringColor="bg.canvas">
               <Avatar
                 name="김재경"
                 src={kind === 'image' ? AVATAR_IMAGE : undefined}
@@ -204,6 +205,53 @@ export const MatrixOnAvatar: Story = {
         }))
       )}
     />
+  ),
+};
+
+const OVERLAPS = ['rectangular', 'circular'] as const;
+
+/**
+ * The same `md` Avatar with `overlap="rectangular"` (default) and
+ * `overlap="circular"`. Rectangular pins the badge to the corner of the square
+ * box, clear of the circle; circular moves it in by 14% onto the circle's edge.
+ */
+export const AvatarOverlap: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <Grid
+      templateColumns="120px repeat(2, 140px)"
+      alignItems="center"
+      justifyItems="center"
+      rowGap={5}
+    >
+      <Box />
+      {OVERLAPS.map((overlap) => (
+        <Text key={overlap} textStyle="subtext" color="fg.muted">
+          overlap=&quot;{overlap}&quot;
+        </Text>
+      ))}
+      {[
+        { label: 'dot', badge: { dot: true } as BadgeProps },
+        { label: 'count 3', badge: { count: 3 } as BadgeProps },
+        { label: 'count 120', badge: { count: 120 } as BadgeProps },
+      ].map(({ label, badge }) => (
+        <Fragment key={label}>
+          <Text textStyle="subtext" color="fg.muted" justifySelf="start">
+            {label}
+          </Text>
+          {OVERLAPS.map((overlap) => (
+            <CornerBadge
+              key={overlap}
+              {...badge}
+              overlap={overlap}
+              ringColor="bg.canvas"
+            >
+              <Avatar name="김재경" src={AVATAR_IMAGE} size="md" aria-hidden />
+            </CornerBadge>
+          ))}
+        </Fragment>
+      ))}
+    </Grid>
   ),
 };
 
@@ -296,10 +344,10 @@ const Samples = ({ ringColor }: { ringColor?: string }) => (
     <CornerBadge count={12} size="sm" ringColor={ringColor}>
       <MailIcon boxSize="lg" />
     </CornerBadge>
-    <CornerBadge dot ringColor={ringColor}>
+    <CornerBadge dot overlap="circular" ringColor={ringColor}>
       <Avatar name="김재경" size="sm" aria-hidden />
     </CornerBadge>
-    <CornerBadge count={3} ringColor={ringColor}>
+    <CornerBadge count={3} overlap="circular" ringColor={ringColor}>
       <Avatar name="김재경" src={AVATAR_IMAGE} size="md" aria-hidden />
     </CornerBadge>
   </HStack>
@@ -453,7 +501,7 @@ export const HiddenCases: Story = {
 /**
  * Style props on `CornerBadge` (`m`, `display`, `data-*`, …) go to the
  * `CountBadge`, not to the wrapper, because every prop apart from
- * `children`, `ringColor` and `invisible` is passed through. Here `mt={4}`
+ * `children`, `ringColor`, `overlap` and `invisible` is passed through. Here `mt={4}`
  * pushes the badge down off the corner while the host (dashed box) stays put.
  * To space the whole thing, wrap it in your own `Box`.
  */
@@ -512,10 +560,10 @@ export const OnIconButton: Story = {
 export const DotOnAvatar: Story = {
   render: () => (
     <HStack gap={6}>
-      <CornerBadge dot ringColor="bg.canvas">
+      <CornerBadge dot overlap="circular" ringColor="bg.canvas">
         <Avatar name="김재경" size="sm" aria-hidden />
       </CornerBadge>
-      <CornerBadge dot invisible ringColor="bg.canvas">
+      <CornerBadge dot invisible overlap="circular" ringColor="bg.canvas">
         <Avatar name="김재경" size="sm" aria-hidden />
       </CornerBadge>
     </HStack>

@@ -23,14 +23,25 @@ import { CornerBadgeProps } from './CornerBadge.types';
  *     <BellIcon />
  *   </CornerBadge>
  * </IconButton>
- * <CornerBadge dot invisible={!hasUnread} ringColor="bg.panel">
+ * <CornerBadge
+ *   dot
+ *   overlap="circular"
+ *   invisible={!hasUnread}
+ *   ringColor="bg.panel"
+ * >
  *   <Avatar name={name} size="sm" aria-hidden />
  * </CornerBadge>
  * ```
  */
 export const CornerBadge = forwardRef(
   (
-    { children, ringColor, invisible = false, ...badgeProps }: CornerBadgeProps,
+    {
+      children,
+      ringColor,
+      invisible = false,
+      overlap = 'rectangular',
+      ...badgeProps
+    }: CornerBadgeProps,
     ref?: ForwardedRef<HTMLSpanElement>
   ) => {
     return (
@@ -40,8 +51,12 @@ export const CornerBadge = forwardRef(
           <Float
             as="span"
             placement="top-end"
-            // A dot sits just inside the corner; a number is centred on it
-            offset={badgeProps.dot ? '0.5' : '0'}
+            // On a circle, 14% moves the corner onto the circle's edge (MUI
+            // Badge uses the same value). On a box, a dot sits just inside
+            // the corner and a number is centred on it.
+            offset={
+              overlap === 'circular' ? '14%' : badgeProps.dot ? '0.5' : '0'
+            }
             pointerEvents="none"
             // CountBadge renders nothing at 0, so the float is left empty
             _empty={{ display: 'none' }}

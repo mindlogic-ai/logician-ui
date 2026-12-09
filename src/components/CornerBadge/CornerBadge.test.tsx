@@ -8,6 +8,18 @@ import { CornerBadge } from './CornerBadge';
 const wrap = (ui: React.ReactNode) =>
   render(<ChakraProvider value={system}>{ui}</ChakraProvider>);
 
+/** The Float's top / end offsets, read from the rule Chakra emitted for it. */
+const floatOffsets = (badge: HTMLElement) => {
+  const cls = badge.parentElement?.className.split(' ').at(-1);
+  const css = Array.from(document.querySelectorAll('style'))
+    .map((s) => s.textContent)
+    .join('\n');
+  const rule = css.match(new RegExp(`\\.${cls}\\{([^}]*)\\}`))?.[1] ?? '';
+  const read = (prop: string) =>
+    rule.match(new RegExp(`(?:^|;)${prop}:([^;]*)`))?.[1];
+  return { top: read('inset-block-start'), end: read('inset-inline-end') };
+};
+
 describe('CornerBadge', () => {
   it('renders the icon and floats the badge in the same span', () => {
     wrap(
@@ -53,6 +65,49 @@ describe('CornerBadge', () => {
     );
     expect(screen.getByTestId('icon')).toBeTruthy();
     expect(container.querySelector('[data-count-badge]')).toBeNull();
+  });
+
+  describe('overlap', () => {
+    const DOT_INSIDE = 'var(--chakra-spacing-0\\.5)';
+
+    it.each([
+      ['dot, default', { dot: true }, DOT_INSIDE],
+      ['count, default', { count: 3 }, '0'],
+      ['dot, rectangular', { dot: true, overlap: 'rectangular' }, DOT_INSIDE],
+      ['count, rectangular', { count: 3, overlap: 'rectangular' }, '0'],
+      ['dot, circular', { dot: true, overlap: 'circular' }, '14%'],
+      ['count, circular', { count: 3, overlap: 'circular' }, '14%'],
+      ['count 120, circular', { count: 120, overlap: 'circular' }, '14%'],
+    ] as const)('%s → offset %s', (_, props, offset) => {
+      wrap(
+        <CornerBadge {...props} data-testid="b">
+          <svg />
+        </CornerBadge>
+      );
+      expect(floatOffsets(screen.getByTestId('b'))).toEqual({
+        top: offset,
+        end: offset,
+      });
+    });
+
+    it('still hides the badge at count 0 when circular', () => {
+      const { container } = wrap(
+        <CornerBadge count={0} overlap="circular">
+          <svg data-testid="icon" />
+        </CornerBadge>
+      );
+      expect(screen.getByTestId('icon')).toBeTruthy();
+      expect(container.querySelector('[data-count-badge]')).toBeNull();
+    });
+
+    it('does not pass overlap on to the CountBadge', () => {
+      wrap(
+        <CornerBadge count={3} overlap="circular" data-testid="b">
+          <svg />
+        </CornerBadge>
+      );
+      expect(screen.getByTestId('b').hasAttribute('overlap')).toBe(false);
+    });
   });
 
   it('nests no div, so it is valid inside a button', () => {

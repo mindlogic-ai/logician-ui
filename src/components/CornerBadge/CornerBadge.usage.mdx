@@ -52,7 +52,7 @@ never positions it by hand.
 
 </Ko>
 
-<ArgTypes of={CornerBadgeStories} include={['ringColor', 'invisible', 'count', 'dot', 'size', 'max', 'showZero']} />
+<ArgTypes of={CornerBadgeStories} include={['ringColor', 'overlap', 'invisible', 'count', 'dot', 'size', 'max', 'showZero']} />
 
 <En>
 
@@ -60,6 +60,7 @@ never positions it by hand.
 | --- | --- | --- |
 | `children` | CornerBadge | The icon or avatar. The badge floats on its top-end corner |
 | `ringColor` | CornerBadge | A 2px `outline` around the badge in this colour. Pass the surface colour behind the badge |
+| `overlap` | CornerBadge | `rectangular` (default) puts the badge on the corner of the box. `circular` moves it onto the edge of a round host such as an Avatar |
 | `invisible` | CornerBadge | Hides the badge and keeps `children`. For a dot that has no count |
 | everything else | CountBadge | Passed straight through, style props included (see Known behaviour) |
 
@@ -85,6 +86,7 @@ story before you settle on a token.
 | --- | --- | --- |
 | `children` | CornerBadge | 아이콘이나 아바타. 배지가 오른쪽 위 모서리에 올라감 |
 | `ringColor` | CornerBadge | 배지 바깥에 이 색으로 2px `outline`을 그림. 배지 뒤 바탕색을 넘김 |
+| `overlap` | CornerBadge | `rectangular`(기본값)는 배지를 네모 상자의 모서리에 둠. `circular`는 Avatar처럼 둥근 호스트의 가장자리로 옮김 |
 | `invisible` | CornerBadge | `children`은 두고 배지만 숨김. 개수가 없는 점을 끄고 켤 때 씀 |
 | 그 밖의 모든 것 | CountBadge | 스타일 props까지 그대로 넘어감(아래 '알려진 동작' 참고) |
 
@@ -109,10 +111,10 @@ story before you settle on a token.
 
 ## Dot and number
 
-A number is centred on the host's corner (`offset` 0), so it overhangs the
-icon. A dot sits a little inside the corner (`offset` 0.5), so it stays on the
-icon. The matrices below show every badge size on every icon size, IconButton
-size and Avatar size.
+With the default `overlap="rectangular"`, a number is centred on the host's
+corner (`offset` 0), so it overhangs the icon. A dot sits a little inside the
+corner (`offset` 0.5), so it stays on the icon. The matrices below show every
+badge size on every icon size, IconButton size and Avatar size.
 
 </En>
 
@@ -120,13 +122,39 @@ size and Avatar size.
 
 ## 점과 숫자
 
-숫자는 호스트 모서리에 중심을 맞추므로(`offset` 0) 아이콘 밖으로 조금 나갑니다. 점은
-모서리보다 조금 안쪽에 놓이므로(`offset` 0.5) 아이콘 위에 머뭅니다. 아래 표는 모든 배지
+기본값 `overlap="rectangular"`에서 숫자는 호스트 모서리에 중심을 맞추므로(`offset` 0)
+아이콘 밖으로 조금 나갑니다. 점은 모서리보다 조금 안쪽에 놓이므로(`offset` 0.5) 아이콘 위에
+머뭅니다. 아래 표는 모든 배지
 크기를 모든 아이콘, IconButton, Avatar 크기에 올린 모습입니다.
 
 </Ko>
 
 <Canvas of={CornerBadgeStories.MatrixOnIconButton} />
+
+<En>
+
+## overlap: round hosts
+
+The badge goes on the corner of the host's box. On a round Avatar that corner
+is outside the circle, so the badge floats clear of it. Pass
+`overlap="circular"` and the badge moves in by 14% of the box, which puts it on
+the circle's edge (the circle meets the diagonal about 14.6% in from the
+corner). Keep the default `rectangular` on icons and other square hosts.
+
+</En>
+
+<Ko>
+
+## overlap: 둥근 호스트
+
+배지는 호스트 상자의 모서리에 놓입니다. 둥근 Avatar에서는 그 모서리가 원 바깥이라 배지가
+원에서 떨어져 뜹니다. `overlap="circular"`를 주면 배지가 상자의 14%만큼 안으로 들어와 원
+가장자리에 놓입니다(원은 모서리에서 대각선으로 약 14.6% 들어온 곳을 지납니다). 아이콘처럼
+네모난 호스트에는 기본값 `rectangular`를 그대로 씁니다.
+
+</Ko>
+
+<Canvas of={CornerBadgeStories.AvatarOverlap} />
 
 <Canvas of={CornerBadgeStories.MatrixOnAvatar} />
 
@@ -226,7 +254,7 @@ case only the badge goes: the host keeps its size and nothing around it moves.
 Seen in the stories on this page; none of it is changed by this page.
 
 - **Style props go to the badge, not the wrapper.** `m`, `display`, `data-*`
-  and every other prop apart from `children`, `ringColor` and `invisible` are
+  and every other prop apart from `children`, `ringColor`, `overlap` and `invisible` are
   passed to the `CountBadge`. `mt={4}` moves the badge off the corner and
   leaves the host where it was (`StylePropsGoToBadge`). To space or position
   the whole thing, wrap it in your own `Box`.
@@ -243,10 +271,11 @@ Seen in the stories on this page; none of it is changed by this page.
   colour behind the button, so a ring would show as a border of that colour
   around the badge. The IconButton stories leave `ringColor` off; see
   `InteractionStates` and `InteractionStatesDark`.
-- **On a round Avatar the badge sits on the corner of the square box, not on
-  the circle.** The gap grows with the avatar: a `sm` dot touches the circle
-  on `xs`, floats about 2px clear of it on `md` and about 6px clear on `2xl`,
-  and numbers sit outside the circle's edge the same way (`MatrixOnAvatar`).
+- **Without `overlap="circular"`, a round Avatar's badge sits on the corner of
+  the square box, not on the circle.** The gap grows with the avatar: a `sm`
+  dot touches the circle on `xs`, floats about 2px clear of it on `md` and
+  about 6px clear on `2xl`. Pass `overlap="circular"` on an Avatar; the
+  stories on this page do (`AvatarOverlap`, `MatrixOnAvatar`).
 - **A large badge on a small host covers most of it.** A `lg` badge on a `2xs`
   icon or Avatar hides the icon under it. Pick the badge size against the host
   in the matrices above.
@@ -272,7 +301,7 @@ Seen in the stories on this page; none of it is changed by this page.
 이 페이지의 스토리에서 확인한 내용입니다. 이 문서에서 동작을 바꾸지는 않았습니다.
 
 - **스타일 props는 감싸는 요소가 아니라 배지에 적용됩니다.** `children`, `ringColor`,
-  `invisible`을 뺀 `m`, `display`, `data-*` 등 모든 prop이 `CountBadge`로 넘어갑니다.
+  `overlap`, `invisible`을 뺀 `m`, `display`, `data-*` 등 모든 prop이 `CountBadge`로 넘어갑니다.
   `mt={4}`를 주면 호스트는 그대로 있고 배지만 모서리에서 내려갑니다(`StylePropsGoToBadge`).
   전체의 간격이나 위치를 잡으려면 직접 `Box`로 감쌉니다.
 - **IconButton은 배지를 자르지 않습니다.** 계산된 `overflow`가 `visible`이고,
@@ -285,9 +314,10 @@ Seen in the stories on this page; none of it is changed by this page.
   `primary.wash` / `primary.washActive`로 칠해지는데 `ringColor`는 여전히 버튼 뒤 바탕색이라,
   테두리를 주면 배지 둘레에 그 색의 테두리가 드러납니다. IconButton 스토리는 `ringColor`를
   빼고 그렸습니다. `InteractionStates`, `InteractionStatesDark`를 보세요.
-- **둥근 Avatar에서는 배지가 원이 아니라 네모 상자의 모서리에 놓입니다.**
-  아바타가 클수록 틈이 커집니다. `sm` 점은 `xs`에서는 원에 닿고, `md`에서는 약 2px, `2xl`에서는
-  약 6px 떨어져 뜹니다. 숫자도 같은 식으로 원 가장자리 바깥에 놓입니다(`MatrixOnAvatar`).
+- **`overlap="circular"`가 없으면 둥근 Avatar에서 배지가 원이 아니라 네모 상자의
+  모서리에 놓입니다.** 아바타가 클수록 틈이 커집니다. `sm` 점은 `xs`에서는 원에 닿고,
+  `md`에서는 약 2px, `2xl`에서는 약 6px 떨어져 뜹니다. Avatar에는 `overlap="circular"`를
+  줍니다. 이 페이지의 스토리도 그렇게 그렸습니다(`AvatarOverlap`, `MatrixOnAvatar`).
 - **작은 호스트에 큰 배지를 올리면 호스트 대부분을 가립니다.** `2xs` 아이콘이나 Avatar에
   `lg` 배지를 올리면 아이콘이 가려집니다. 배지 크기는 위 표에서 호스트와 맞춰
   보고 고릅니다.
