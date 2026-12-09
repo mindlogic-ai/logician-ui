@@ -13,10 +13,13 @@ import { CornerBadgeProps } from './CornerBadge.types';
  * a `<button>`. When the badge renders nothing (a 0 count, `invisible`), only
  * the icon shows.
  *
+ * On an IconButton, `ringColor` is not passed: the button fills with
+ * `primary.wash` on hover and press, so a fixed ring would show as a border.
+ *
  * @example
  * ```tsx
  * <IconButton aria-label={`알림, 읽지 않음 ${n}개`} variant="ghost">
- *   <CornerBadge count={n} size="sm" ringColor="bg.canvas">
+ *   <CornerBadge count={n} size="sm">
  *     <BellIcon />
  *   </CornerBadge>
  * </IconButton>

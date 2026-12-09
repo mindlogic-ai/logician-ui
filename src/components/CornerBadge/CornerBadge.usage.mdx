@@ -145,8 +145,8 @@ size and Avatar size.
 <Canvas of={CornerBadgeStories.OnIconButton} />
 <Verdict
   kind="do"
-  en="On an icon-only button, wrap the icon in CornerBadge and give ringColor the colour behind the button. Put the count in the button's aria-label and leave the badge unlabelled — the button's aria-label replaces everything inside it."
-  ko="아이콘 버튼에서는 CornerBadge로 아이콘을 감싸고 ringColor에 버튼 뒤 바탕색을 줍니다. 개수는 버튼의 aria-label에 넣고 배지에는 label을 달지 않습니다. 버튼의 aria-label이 안에 든 내용을 모두 대신합니다."
+  en="On an icon-only button, wrap the icon in CornerBadge and leave ringColor off. Put the count in the button's aria-label and leave the badge unlabelled — the button's aria-label replaces everything inside it."
+  ko="아이콘 버튼에서는 CornerBadge로 아이콘을 감싸고 ringColor는 주지 않습니다. 개수는 버튼의 aria-label에 넣고 배지에는 label을 달지 않습니다. 버튼의 aria-label이 안에 든 내용을 모두 대신합니다."
 />
 
 <Canvas of={CornerBadgeStories.DotOnAvatar} />
@@ -168,6 +168,13 @@ size and Avatar size.
   kind="dont"
   en="Leave ringColor at bg.canvas on another surface. The ring shows as a light halo around every badge."
   ko="다른 바탕 위에서 ringColor를 bg.canvas로 두지 마세요. 배지마다 밝은 테두리가 보입니다."
+/>
+
+<Canvas of={CornerBadgeStories.DontRingOnIconButton} />
+<Verdict
+  kind="dont"
+  en="Pass ringColor on an IconButton. On hover and press the button fills with primary.wash, so a ring in the surface colour shows as a white border around the badge."
+  ko="IconButton에서 ringColor를 넘기지 마세요. 마우스를 올리거나 누르면 버튼이 primary.wash로 칠해져서, 바탕색 테두리가 배지 둘레에 흰 테두리로 보입니다."
 />
 
 <Canvas of={CornerBadgeStories.DontNextToText} />
@@ -231,10 +238,11 @@ Seen in the stories on this page; none of it is changed by this page.
   the icon inside it (a default `BellIcon` keeps its `md` boxSize from `2xs` to `2xl`), so
   the badge sits at the same spot on every button size: past the edge of small
   buttons, well inside large ones.
-- **On a hovered or pressed IconButton the ring shows.** The button fills with
-  `primary.wash` / `primary.washActive`, while `ringColor` is still the surface
-  colour behind the button, so the ring appears as a halo of that colour around
-  the badge. See `InteractionStates` and `InteractionStatesDark`.
+- **IconButton takes no ring.** The button fills with `primary.wash` /
+  `primary.washActive` on hover and press, while `ringColor` stays the surface
+  colour behind the button, so a ring would show as a border of that colour
+  around the badge. The IconButton stories leave `ringColor` off; see
+  `InteractionStates` and `InteractionStatesDark`.
 - **On a round Avatar the badge sits on the corner of the square box, not on
   the circle.** The gap grows with the avatar: a `sm` dot touches the circle
   on `xs`, floats about 2px clear of it on `md` and about 6px clear on `2xl`,
@@ -273,10 +281,10 @@ Seen in the stories on this page; none of it is changed by this page.
 - **배지는 버튼이 아니라 아이콘을 따라갑니다.** IconButton은 안의 아이콘 크기를 바꾸지
   않으므로(기본 `BellIcon`은 `2xs`부터 `2xl`까지 `md` 크기 그대로), 배지는 버튼 크기와 상관없이 같은
   자리에 놓입니다. 작은 버튼에서는 가장자리 밖으로, 큰 버튼에서는 한참 안쪽에 놓입니다.
-- **마우스를 올리거나 누른 IconButton에서는 테두리가 보입니다.** 버튼은
+- **IconButton에는 테두리를 주지 않습니다.** 마우스를 올리거나 누르면 버튼이
   `primary.wash` / `primary.washActive`로 칠해지는데 `ringColor`는 여전히 버튼 뒤 바탕색이라,
-  배지 둘레에 그 색의 테두리가 드러납니다. `InteractionStates`, `InteractionStatesDark`를
-  보세요.
+  테두리를 주면 배지 둘레에 그 색의 테두리가 드러납니다. IconButton 스토리는 `ringColor`를
+  빼고 그렸습니다. `InteractionStates`, `InteractionStatesDark`를 보세요.
 - **둥근 Avatar에서는 배지가 원이 아니라 네모 상자의 모서리에 놓입니다.**
   아바타가 클수록 틈이 커집니다. `sm` 점은 `xs`에서는 원에 닿고, `md`에서는 약 2px, `2xl`에서는
   약 6px 떨어져 뜹니다. 숫자도 같은 식으로 원 가장자리 바깥에 놓입니다(`MatrixOnAvatar`).

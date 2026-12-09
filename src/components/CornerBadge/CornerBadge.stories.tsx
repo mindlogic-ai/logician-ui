@@ -151,7 +151,8 @@ export const MatrixOnIcon: Story = {
 /**
  * `IconButton` `ghost` and `secondary` at every size of the button recipe
  * (`2xs` … `2xl`). No `overflow` override, so any clipping by the button
- * would show here.
+ * would show here. No `ringColor`: the button fills on hover and press, so a
+ * fixed ring would show (see `InteractionStates`).
  */
 export const MatrixOnIconButton: Story = {
   parameters: { layout: 'padded' },
@@ -166,7 +167,7 @@ export const MatrixOnIconButton: Story = {
               variant={variant}
               size={size}
             >
-              <CornerBadge {...badge} ringColor="bg.canvas">
+              <CornerBadge {...badge}>
                 <BellIcon />
               </CornerBadge>
             </IconButton>
@@ -244,7 +245,7 @@ const StatesGrid = () => (
               size="lg"
               {...state.attrs}
             >
-              <CornerBadge {...badge} size="sm" ringColor="bg.canvas">
+              <CornerBadge {...badge} size="sm">
                 <BellIcon />
               </CornerBadge>
             </IconButton>
@@ -256,13 +257,14 @@ const StatesGrid = () => (
 );
 
 /**
- * Resting, hover and pressed, side by side, with `ringColor="bg.canvas"`.
+ * Resting, hover and pressed, side by side, without `ringColor`.
  *
  * The states are forced with the `data-hover` / `data-active` attributes,
  * which Chakra's `_hover` / `_active` conditions match alongside `:hover` /
- * `:active` (`storybook-addon-pseudo-states` is not installed). The ring stays
- * `bg.canvas` while the button fills with `primary.wash` / `washActive`, so
- * on a hovered or pressed button the ring reads as a canvas-coloured halo.
+ * `:active` (`storybook-addon-pseudo-states` is not installed). The button
+ * fills with `primary.wash` / `washActive`, so a fixed `ringColor` such as
+ * `bg.canvas` would show as a white border around the badge; on IconButton
+ * the ring is left out.
  */
 export const InteractionStates: Story = {
   parameters: { layout: 'padded' },
@@ -283,10 +285,11 @@ const SURFACES = [
   { token: 'bg.sunken', other: 'bg.canvas' },
 ] as const;
 
+// The IconButton sample takes no ring: the button fills on hover and press
 const Samples = ({ ringColor }: { ringColor?: string }) => (
   <HStack gap={5} align="center">
     <IconButton aria-label="알림, 읽지 않음 5개" variant="ghost">
-      <CornerBadge count={5} size="sm" ringColor={ringColor}>
+      <CornerBadge count={5} size="sm">
         <BellIcon />
       </CornerBadge>
     </IconButton>
@@ -412,7 +415,7 @@ export const HiddenCases: Story = {
           host: 'IconButton',
           render: (badge: BadgeProps) => (
             <IconButton aria-label="알림" variant="secondary">
-              <CornerBadge {...badge} size="sm" ringColor="bg.canvas">
+              <CornerBadge {...badge} size="sm">
                 <BellIcon />
               </CornerBadge>
             </IconButton>
@@ -482,17 +485,18 @@ export const StylePropsGoToBadge: Story = {
 // ───────────────────────────── Accessibility ──────────────────────────────
 
 /**
- * On an icon-only button, wrap the icon in `CornerBadge` and give `ringColor`
- * the colour behind the button. The count belongs in the BUTTON's
- * `aria-label`: that label replaces the button's whole subtree as its
- * accessible name, so a `label` on the badge would never be announced.
+ * On an icon-only button, wrap the icon in `CornerBadge` without `ringColor`
+ * (the button fills on hover and press, so a fixed ring would show). The
+ * count belongs in the BUTTON's `aria-label`: that label replaces the
+ * button's whole subtree as its accessible name, so a `label` on the badge
+ * would never be announced.
  */
 export const OnIconButton: Story = {
   render: () => {
     const unread = 5;
     return (
       <IconButton aria-label={`알림, 읽지 않음 ${unread}개`} variant="ghost">
-        <CornerBadge count={unread} size="sm" ringColor="bg.canvas">
+        <CornerBadge count={unread} size="sm">
           <BellIcon />
         </CornerBadge>
       </IconButton>
@@ -542,6 +546,29 @@ export const DontRingMismatch: Story = {
     <Box bg="bg.sunken" p={6} borderRadius="l3">
       <Samples ringColor="bg.canvas" />
     </Box>
+  ),
+};
+
+export const DontRingOnIconButton: Story = {
+  tags: ['!dev'],
+  parameters: { layout: 'padded' },
+  name: "Usage / Don't: ringColor on an IconButton",
+  render: () => (
+    <HStack gap={5}>
+      {STATES.map((state) => (
+        <IconButton
+          key={state.label}
+          aria-label="알림, 읽지 않음 5개"
+          variant="ghost"
+          size="lg"
+          {...state.attrs}
+        >
+          <CornerBadge count={5} size="sm" ringColor="bg.canvas">
+            <BellIcon />
+          </CornerBadge>
+        </IconButton>
+      ))}
+    </HStack>
   ),
 };
 

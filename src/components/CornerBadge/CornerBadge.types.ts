@@ -12,7 +12,9 @@ export type CornerBadgeProps = CountBadgeProps & {
   /**
    * Colour of a 2px ring drawn OUTSIDE the badge (`outline`), so the badge
    * keeps its full size. Pass the colour behind the badge (`bg.canvas`,
-   * `bg.panel`) to cut it out of the icon or avatar underneath.
+   * `bg.panel`) to cut it out of the icon or avatar underneath. Not passed on
+   * an IconButton: the button fills with `primary.wash` on hover and press,
+   * so a fixed ring would show as a border around the badge.
    */
   ringColor?: string;
   /**
