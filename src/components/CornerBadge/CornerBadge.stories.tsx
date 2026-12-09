@@ -648,6 +648,17 @@ export const DoMarginOnOuterBox: Story = {
   ),
 };
 
+export const DontLargeBadgeOnSmallIcon: Story = {
+  tags: ['!dev'],
+  parameters: { layout: 'padded' },
+  name: "Usage / Don't: a lg badge on a 2xs icon",
+  render: () => (
+    <CornerBadge count={12} size="lg" ringColor="bg.canvas">
+      <BellIcon boxSize="2xs" />
+    </CornerBadge>
+  ),
+};
+
 export const DontNextToText: Story = {
   tags: ['!dev'],
   parameters: { layout: 'padded' },
