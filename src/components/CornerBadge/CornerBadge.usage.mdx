@@ -1,0 +1,307 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/blocks';
+
+import { En, Ko, LangToggle, Verdict } from '../../guidelines/_components/Lang';
+import * as CornerBadgeStories from './CornerBadge.stories';
+
+<Meta of={CornerBadgeStories} name="Usage" />
+
+<LangToggle />
+
+<En>
+
+# CornerBadge
+
+A `CountBadge` pinned to the top-end corner of an icon or an avatar: the
+notification bell's unread count, the "something new" dot on an account
+avatar. Wrap the icon in it and the badge floats on the corner, so the app
+never positions it by hand.
+
+## CornerBadge or CountBadge
+
+| Where the badge goes | Use |
+| --- | --- |
+| On an icon, an icon-only button or an avatar | `CornerBadge` around the icon |
+| Next to text: a nav item, a list row, a tab label | `CountBadge` on its own |
+
+`CornerBadge` adds only the placement and the ring. The number, the dot, `max`,
+`showZero`, `label` and `size` are `CountBadge`'s and work the same way here.
+
+## Props
+
+</En>
+
+<Ko>
+
+# CornerBadge
+
+아이콘이나 아바타의 오른쪽 위 모서리에 고정한 `CountBadge`입니다. 알림 종의 읽지 않은
+개수, 계정 아바타의 새 소식 점이 이 형태입니다. 아이콘을 감싸기만 하면 배지가 모서리에
+올라가므로 앱에서 위치를 직접 잡지 않습니다.
+
+## CornerBadge와 CountBadge 중 무엇을 쓰나요
+
+| 배지가 놓이는 곳 | 쓰는 것 |
+| --- | --- |
+| 아이콘, 아이콘 버튼, 아바타 위 | 아이콘을 `CornerBadge`로 감쌈 |
+| 글자 옆(메뉴 항목, 목록 행, 탭 라벨) | `CountBadge`를 그대로 씀 |
+
+`CornerBadge`가 더하는 것은 위치와 테두리뿐입니다. 숫자, 점, `max`, `showZero`, `label`,
+`size`는 `CountBadge`의 props이고 여기서도 똑같이 동작합니다.
+
+## Props
+
+</Ko>
+
+<ArgTypes of={CornerBadgeStories} include={['ringColor', 'invisible', 'count', 'dot', 'size', 'max', 'showZero']} />
+
+<En>
+
+| Prop | Belongs to | What it does |
+| --- | --- | --- |
+| `children` | CornerBadge | The icon or avatar. The badge floats on its top-end corner |
+| `ringColor` | CornerBadge | A 2px `outline` around the badge in this colour. Pass the surface colour behind the badge |
+| `invisible` | CornerBadge | Hides the badge and keeps `children`. For a dot that has no count |
+| everything else | CountBadge | Passed straight through, style props included (see Known behaviour) |
+
+## ringColor: pass the surface behind the badge
+
+The ring cuts the badge out of the icon or avatar underneath. It only reads as
+a cut-out when it is the same colour as the surface behind the host, so pass
+that surface's token: `bg.canvas` on the page, `bg.panel` in a menu, popover or
+dialog, `bg.sunken` on a sunken page wash.
+
+The ring is drawn with `outline`, outside the badge's box, so the badge keeps
+its full size (a `border` would eat into an 8px dot).
+
+In light mode `bg.canvas` and `bg.panel` are both white, so mixing those two up
+does not show until dark mode, where they differ. Check the `BackgroundsDark`
+story before you settle on a token.
+
+</En>
+
+<Ko>
+
+| Prop | 속한 곳 | 하는 일 |
+| --- | --- | --- |
+| `children` | CornerBadge | 아이콘이나 아바타. 배지가 오른쪽 위 모서리에 올라감 |
+| `ringColor` | CornerBadge | 배지 바깥에 이 색으로 2px `outline`을 그림. 배지 뒤 바탕색을 넘김 |
+| `invisible` | CornerBadge | `children`은 두고 배지만 숨김. 개수가 없는 점을 끄고 켤 때 씀 |
+| 그 밖의 모든 것 | CountBadge | 스타일 props까지 그대로 넘어감(아래 '알려진 동작' 참고) |
+
+## ringColor에는 배지 뒤 바탕색을 넘깁니다
+
+테두리는 배지를 아래 아이콘이나 아바타에서 도려내 보이게 합니다. 호스트 뒤 바탕과 같은
+색일 때만 도려낸 것처럼 보이므로 그 바탕의 토큰을 넘깁니다. 페이지 위에서는 `bg.canvas`,
+메뉴·팝오버·다이얼로그 안에서는 `bg.panel`, 가라앉은 페이지 바탕에서는 `bg.sunken`입니다.
+
+테두리는 `outline`으로 배지 상자 바깥에 그리므로 배지 크기가 줄지 않습니다(`border`였다면
+8px 점이 안쪽부터 깎입니다).
+
+라이트 모드에서는 `bg.canvas`와 `bg.panel`이 모두 흰색이라 둘을 바꿔 써도 티가 나지 않고,
+두 색이 달라지는 다크 모드에서야 드러납니다. 토큰을 정하기 전에 `BackgroundsDark` 스토리를
+확인하세요.
+
+</Ko>
+
+<Canvas of={CornerBadgeStories.Backgrounds} />
+
+<En>
+
+## Dot and number
+
+A number is centred on the host's corner (`offset` 0), so it overhangs the
+icon. A dot sits a little inside the corner (`offset` 0.5), so it stays on the
+icon. The matrices below show every badge size on every icon size, IconButton
+size and Avatar size.
+
+</En>
+
+<Ko>
+
+## 점과 숫자
+
+숫자는 호스트 모서리에 중심을 맞추므로(`offset` 0) 아이콘 밖으로 조금 나갑니다. 점은
+모서리보다 조금 안쪽에 놓이므로(`offset` 0.5) 아이콘 위에 머뭅니다. 아래 표는 모든 배지
+크기를 모든 아이콘, IconButton, Avatar 크기에 올린 모습입니다.
+
+</Ko>
+
+<Canvas of={CornerBadgeStories.MatrixOnIconButton} />
+
+<Canvas of={CornerBadgeStories.MatrixOnAvatar} />
+
+<En>
+
+## Do / Don't
+
+</En>
+
+<Ko>
+
+## 이렇게 하세요 / 이렇게 하지 마세요
+
+</Ko>
+
+<Canvas of={CornerBadgeStories.OnIconButton} />
+<Verdict
+  kind="do"
+  en="On an icon-only button, wrap the icon in CornerBadge and give ringColor the colour behind the button. Put the count in the button's aria-label and leave the badge unlabelled — the button's aria-label replaces everything inside it."
+  ko="아이콘 버튼에서는 CornerBadge로 아이콘을 감싸고 ringColor에 버튼 뒤 바탕색을 줍니다. 개수는 버튼의 aria-label에 넣고 배지에는 label을 달지 않습니다. 버튼의 aria-label이 안에 든 내용을 모두 대신합니다."
+/>
+
+<Canvas of={CornerBadgeStories.DotOnAvatar} />
+<Verdict
+  kind="do"
+  en="For something new without a number, use dot and toggle it with invisible, so the avatar stays put. Say it in the surrounding button's name; the dot itself is hidden from assistive tech."
+  ko="개수 없이 새 소식만 알릴 때는 dot을 주고 invisible로 켜고 끕니다. 아바타는 그대로 남습니다. 점은 보조 기술에서 숨겨지므로 감싸는 버튼 이름에 안 읽은 것이 있다고 씁니다."
+/>
+
+<Canvas of={CornerBadgeStories.DoRingMatchesSurface} />
+<Verdict
+  kind="do"
+  en="Give ringColor the surface the host sits on. On bg.sunken, ringColor is bg.sunken."
+  ko="ringColor에는 호스트가 놓인 바탕을 줍니다. bg.sunken 위라면 ringColor도 bg.sunken입니다."
+/>
+
+<Canvas of={CornerBadgeStories.DontRingMismatch} />
+<Verdict
+  kind="dont"
+  en="Leave ringColor at bg.canvas on another surface. The ring shows as a light halo around every badge."
+  ko="다른 바탕 위에서 ringColor를 bg.canvas로 두지 마세요. 배지마다 밝은 테두리가 보입니다."
+/>
+
+<Canvas of={CornerBadgeStories.DontNextToText} />
+<Verdict
+  kind="dont"
+  en="Wrap a text label in CornerBadge. The badge lands on the last letters; next to text, put a CountBadge after the label instead."
+  ko="글자 라벨을 CornerBadge로 감싸지 마세요. 배지가 마지막 글자를 덮습니다. 글자 옆에는 라벨 뒤에 CountBadge를 둡니다."
+/>
+
+<En>
+
+## Hiding the badge
+
+A numeric badge disappears at 0 (unless `showZero`). A dot with a `count`
+disappears at 0 too; a dot without one is hidden with `invisible`. In every
+case only the badge goes: the host keeps its size and nothing around it moves.
+
+</En>
+
+<Ko>
+
+## 배지 숨기기
+
+숫자 배지는 0이 되면 사라집니다(`showZero` 제외). `count`를 준 점도 0이면 사라지고, 개수가
+없는 점은 `invisible`로 숨깁니다. 어느 경우든 배지만 사라지고 호스트 크기는 그대로여서 주변
+배치가 움직이지 않습니다.
+
+</Ko>
+
+<Canvas of={CornerBadgeStories.HiddenCases} />
+
+<En>
+
+## Accessibility
+
+- **On an icon-only button, put the count in the button's `aria-label`**
+  (`알림, 읽지 않음 5개`). That label replaces everything inside the button as
+  its accessible name, so a `label` on the badge is never announced
+  (WCAG 4.1.2).
+- A dot without a `label` is `aria-hidden`. When it marks something new, say so
+  in the name of the button or link around it.
+- The wrapper and the float are `<span>`s, so `CornerBadge` is valid inside a
+  `<button>` (`ACCESSIBILITY.md` §5).
+- The float has `pointer-events: none`, so the badge never takes the click
+  meant for the button under it.
+
+## Known behaviour
+
+Seen in the stories on this page; none of it is changed by this page.
+
+- **Style props go to the badge, not the wrapper.** `m`, `display`, `data-*`
+  and every other prop apart from `children`, `ringColor` and `invisible` are
+  passed to the `CountBadge`. `mt={4}` moves the badge off the corner and
+  leaves the host where it was (`StylePropsGoToBadge`). To space or position
+  the whole thing, wrap it in your own `Box`.
+- **IconButton does not clip the badge.** Its computed `overflow` is
+  `visible`, and in `MatrixOnIconButton` badges that overhang the `2xs` to `md`
+  buttons are drawn in full without `overflow="visible"`. A parent of yours
+  that clips its content can still cut it.
+- **The badge follows the icon, not the button.** IconButton does not resize
+  the icon inside it (a default `BellIcon` keeps its `md` boxSize from `2xs` to `2xl`), so
+  the badge sits at the same spot on every button size: past the edge of small
+  buttons, well inside large ones.
+- **On a hovered or pressed IconButton the ring shows.** The button fills with
+  `primary.wash` / `primary.washActive`, while `ringColor` is still the surface
+  colour behind the button, so the ring appears as a halo of that colour around
+  the badge. See `InteractionStates` and `InteractionStatesDark`.
+- **On a round Avatar the badge sits on the corner of the square box, not on
+  the circle.** The gap grows with the avatar: a `sm` dot touches the circle
+  on `xs`, floats about 2px clear of it on `md` and about 6px clear on `2xl`,
+  and numbers sit outside the circle's edge the same way (`MatrixOnAvatar`).
+- **A large badge on a small host covers most of it.** A `lg` badge on a `2xs`
+  icon or Avatar hides the icon under it. Pick the badge size against the host
+  in the matrices above.
+
+</En>
+
+<Ko>
+
+## 접근성
+
+- **아이콘 버튼에서는 개수를 버튼의 `aria-label`에 넣습니다**(`알림, 읽지 않음 5개`). 이
+  label이 버튼 안의 모든 내용을 대신해 이름이 되므로 배지의 `label`은 읽히지 않습니다
+  (WCAG 4.1.2).
+- `label`이 없는 점은 `aria-hidden`입니다. 새 소식을 알리는 점이라면 감싸는 버튼이나 링크
+  이름에 그 사실을 씁니다.
+- 감싸는 요소와 배지 자리가 모두 `<span>`이므로 `<button>` 안에 넣어도 됩니다
+  (`ACCESSIBILITY.md` §5).
+- 배지 자리에는 `pointer-events: none`이 있어 아래 버튼으로 가야 할 클릭을 배지가 가로채지
+  않습니다.
+
+## 알려진 동작
+
+이 페이지의 스토리에서 확인한 내용입니다. 이 문서에서 동작을 바꾸지는 않았습니다.
+
+- **스타일 props는 감싸는 요소가 아니라 배지에 적용됩니다.** `children`, `ringColor`,
+  `invisible`을 뺀 `m`, `display`, `data-*` 등 모든 prop이 `CountBadge`로 넘어갑니다.
+  `mt={4}`를 주면 호스트는 그대로 있고 배지만 모서리에서 내려갑니다(`StylePropsGoToBadge`).
+  전체의 간격이나 위치를 잡으려면 직접 `Box`로 감쌉니다.
+- **IconButton은 배지를 자르지 않습니다.** 계산된 `overflow`가 `visible`이고,
+  `MatrixOnIconButton`에서 `2xs`~`md` 버튼 밖으로 나간 배지도 `overflow="visible"` 없이
+  온전히 그려집니다. 다만 내용을 자르는 부모 요소 안에서는 잘릴 수 있습니다.
+- **배지는 버튼이 아니라 아이콘을 따라갑니다.** IconButton은 안의 아이콘 크기를 바꾸지
+  않으므로(기본 `BellIcon`은 `2xs`부터 `2xl`까지 `md` 크기 그대로), 배지는 버튼 크기와 상관없이 같은
+  자리에 놓입니다. 작은 버튼에서는 가장자리 밖으로, 큰 버튼에서는 한참 안쪽에 놓입니다.
+- **마우스를 올리거나 누른 IconButton에서는 테두리가 보입니다.** 버튼은
+  `primary.wash` / `primary.washActive`로 칠해지는데 `ringColor`는 여전히 버튼 뒤 바탕색이라,
+  배지 둘레에 그 색의 테두리가 드러납니다. `InteractionStates`, `InteractionStatesDark`를
+  보세요.
+- **둥근 Avatar에서는 배지가 원이 아니라 네모 상자의 모서리에 놓입니다.**
+  아바타가 클수록 틈이 커집니다. `sm` 점은 `xs`에서는 원에 닿고, `md`에서는 약 2px, `2xl`에서는
+  약 6px 떨어져 뜹니다. 숫자도 같은 식으로 원 가장자리 바깥에 놓입니다(`MatrixOnAvatar`).
+- **작은 호스트에 큰 배지를 올리면 호스트 대부분을 가립니다.** `2xs` 아이콘이나 Avatar에
+  `lg` 배지를 올리면 아이콘이 가려집니다. 배지 크기는 위 표에서 호스트와 맞춰
+  보고 고릅니다.
+
+</Ko>
+
+<En>
+
+## Related
+
+- **CountBadge**: the badge itself, and the one to use next to text.
+- **IconButton**: where the bell and its count live.
+- **Avatar**: the other common host.
+
+</En>
+
+<Ko>
+
+## 관련 컴포넌트
+
+- **CountBadge**: 배지 자체이자 글자 옆에 쓰는 컴포넌트.
+- **IconButton**: 알림 종과 그 개수가 놓이는 곳.
+- **Avatar**: 자주 쓰는 또 다른 호스트.
+
+</Ko>
