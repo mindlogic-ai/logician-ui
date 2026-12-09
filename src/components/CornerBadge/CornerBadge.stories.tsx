@@ -620,6 +620,34 @@ export const DontRingOnIconButton: Story = {
   ),
 };
 
+export const DontMarginOnCornerBadge: Story = {
+  tags: ['!dev'],
+  parameters: { layout: 'padded' },
+  name: "Usage / Don't: margin on CornerBadge",
+  render: () => (
+    <Outlined label="<CornerBadge mt={4}>">
+      <CornerBadge count={3} size="sm" ringColor="bg.canvas" mt={4}>
+        <BellIcon boxSize="lg" />
+      </CornerBadge>
+    </Outlined>
+  ),
+};
+
+export const DoMarginOnOuterBox: Story = {
+  tags: ['!dev'],
+  parameters: { layout: 'padded' },
+  name: 'Usage / Do: margin on an outer Box',
+  render: () => (
+    <Outlined label="<Box mt={4}> around it">
+      <Box mt={4}>
+        <CornerBadge count={3} size="sm" ringColor="bg.canvas">
+          <BellIcon boxSize="lg" />
+        </CornerBadge>
+      </Box>
+    </Outlined>
+  ),
+};
+
 export const DontNextToText: Story = {
   tags: ['!dev'],
   parameters: { layout: 'padded' },

@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 
 import type { CountBadgeProps } from '../CountBadge';
 
+/**
+ * Props for `CornerBadge`. Style props (`m`, `mt`, `display`, …) go to the
+ * `CountBadge`, not the wrapper; to space the icon and badge together, put
+ * them on an outer `Box`.
+ */
 export type CornerBadgeProps = CountBadgeProps & {
   /**
    * The icon or avatar the badge sits on. The badge floats at its top-end

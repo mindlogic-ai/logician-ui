@@ -205,6 +205,20 @@ corner). Keep the default `rectangular` on icons and other square hosts.
   ko="IconButton에서 ringColor를 넘기지 마세요. 마우스를 올리거나 누르면 버튼이 primary.wash로 칠해져서, 바탕색 테두리가 배지 둘레에 흰 테두리로 보입니다."
 />
 
+<Canvas of={CornerBadgeStories.DoMarginOnOuterBox} />
+<Verdict
+  kind="do"
+  en="To move the icon and its badge together, put the margin on an outer Box around CornerBadge."
+  ko="아이콘과 배지를 함께 옮기려면 CornerBadge를 바깥 Box로 감싸고 그 Box에 margin을 줍니다."
+/>
+
+<Canvas of={CornerBadgeStories.DontMarginOnCornerBadge} />
+<Verdict
+  kind="dont"
+  en="Give CornerBadge a margin (<CornerBadge mt={4}>) to move the icon and badge together. Style props go to the badge, so only the badge moves off the corner and the icon stays put."
+  ko="아이콘과 배지를 함께 옮기려고 CornerBadge에 margin(<CornerBadge mt={4}>)을 주지 마세요. 스타일 props는 배지에 적용되므로 아이콘은 그대로 있고 배지만 모서리에서 벗어납니다."
+/>
+
 <Canvas of={CornerBadgeStories.DontNextToText} />
 <Verdict
   kind="dont"
