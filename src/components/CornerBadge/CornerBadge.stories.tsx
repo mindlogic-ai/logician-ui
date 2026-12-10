@@ -625,9 +625,12 @@ export const DontMarginOnCornerBadge: Story = {
   tags: ['!dev'],
   parameters: { layout: 'padded' },
   name: "Usage / Don't: margin on CornerBadge",
+  // A large margin so the badge visibly leaves the corner: the float is
+  // centred on the corner, so the badge moves down by only half the margin
+  // (mt={4} moved it 5px and looked like the Do).
   render: () => (
-    <Outlined label="<CornerBadge mt={4}>">
-      <CornerBadge count={3} size="sm" ringColor="bg.canvas" mt={4}>
+    <Outlined label="<CornerBadge mt={16}>">
+      <CornerBadge count={3} size="sm" ringColor="bg.canvas" mt={16}>
         <BellIcon boxSize="lg" />
       </CornerBadge>
     </Outlined>
