@@ -25,7 +25,10 @@ export type CornerBadgeProps = CountBadgeProps & {
   /**
    * The shape of `children`. `rectangular` (default) puts the badge on the
    * corner of the box. `circular` moves it in by 14% so it lands on the edge
-   * of a round host such as an `Avatar`.
+   * of a round host such as an `Avatar`. Use `circular` only on square round
+   * hosts (Avatar): the 14% is applied to the width and the height separately,
+   * so on a host that is not square the badge moves in unevenly (on a 200×32
+   * box, 28px in from the side but 4.5px down from the top).
    * @default 'rectangular'
    */
   overlap?: 'rectangular' | 'circular';
