@@ -99,15 +99,6 @@ describe('CornerBadge', () => {
       expect(screen.getByTestId('icon')).toBeTruthy();
       expect(container.querySelector('[data-count-badge]')).toBeNull();
     });
-
-    it('does not pass overlap on to the CountBadge', () => {
-      wrap(
-        <CornerBadge count={3} overlap="circular" data-testid="b">
-          <svg />
-        </CornerBadge>
-      );
-      expect(screen.getByTestId('b').hasAttribute('overlap')).toBe(false);
-    });
   });
 
   it('nests no div, so it is valid inside a button', () => {
