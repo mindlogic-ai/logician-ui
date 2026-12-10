@@ -439,7 +439,7 @@ export const HiddenCases: Story = {
         {
           host: 'Avatar',
           render: (badge: BadgeProps) => (
-            <CornerBadge {...badge}>
+            <CornerBadge {...badge} overlap="circular">
               <Avatar name="김재경" size="md" aria-hidden />
             </CornerBadge>
           ),
