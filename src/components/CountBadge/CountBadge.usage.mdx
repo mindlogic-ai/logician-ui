@@ -71,9 +71,9 @@ control.
 
 On an icon or avatar, use `CornerBadge` and wrap the icon in it: the
 badge floats at its top-end corner, so the app does not position it by hand.
-It takes the same props plus `ringColor`, a 2px ring outside the badge in the
-colour behind it, `overlap="circular"` for a round host such as an Avatar, and
-`invisible`, which hides the badge but keeps the icon.
+It takes the same props plus `overlap="circular"` for a round host such as an
+Avatar, and `invisible`, which hides the badge but keeps the icon. The badge
+has no ring on any host.
 Next to text, use `CountBadge` on its own. See **Components/CornerBadge** for
 its matrix on every icon, IconButton and Avatar size.
 
@@ -93,8 +93,7 @@ tabular, so the badge does not change width as the number changes.
 
 아이콘이나 아바타 위에 올릴 때는 `CornerBadge`로 아이콘을 감쌉니다. 배지가 오른쪽 위
 모서리에 올라가므로 앱에서 위치를 직접 잡지 않습니다. props는 `CountBadge`와 같고,
-`ringColor`를 주면 배지 바깥에 그 색으로 2px 테두리를 그립니다. Avatar처럼 둥근 호스트에는
-`overlap="circular"`를 주고, `invisible`을 주면 아이콘은 두고 배지만 숨깁니다. 글자 옆에는 `CountBadge`를 그대로 씁니다. 아이콘, IconButton, Avatar 크기별 모습은
+Avatar처럼 둥근 호스트에는 `overlap="circular"`를 주고, `invisible`을 주면 아이콘은 두고 배지만 숨깁니다. 배지에는 어느 호스트에서도 테두리가 없습니다. 글자 옆에는 `CountBadge`를 그대로 씁니다. 아이콘, IconButton, Avatar 크기별 모습은
 **Components/CornerBadge**에 있습니다.
 
 크기 `sm` / `md`(기본) / `lg`의 높이는 16 / 18 / 22px입니다. 숫자 폭이 고정되어 있어
