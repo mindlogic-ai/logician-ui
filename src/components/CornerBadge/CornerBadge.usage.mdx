@@ -59,7 +59,7 @@ never positions it by hand.
 | Prop | Belongs to | What it does |
 | --- | --- | --- |
 | `children` | CornerBadge | The icon or avatar. The badge floats on its top-end corner |
-| `ringColor` | CornerBadge | A 2px `outline` around the badge in this colour. Pass the surface colour behind the badge. Leave it off on an IconButton |
+| `ringColor` | CornerBadge | A 2px `outline` around the badge in this colour. Pass the surface colour behind the badge. Leave it off on a host whose background changes on hover or press (IconButton, ghost `Button`, drawer row) |
 | `overlap` | CornerBadge | `rectangular` (default) puts the badge on the corner of the box. `circular` moves it onto the edge of a round host; use it only on square round hosts (Avatar) |
 | `invisible` | CornerBadge | Hides the badge and keeps `children`. For a dot that has no count |
 | everything else | CountBadge | Passed straight through, style props included (see Known behaviour) |
@@ -71,9 +71,10 @@ a cut-out when it is the same colour as the surface behind the host, so pass
 that surface's token: `bg.canvas` on the page, `bg.panel` in a menu, popover or
 dialog, `bg.sunken` on a sunken page wash.
 
-Leave `ringColor` off on an IconButton. The button fills with `primary.wash` on
-hover and press, so a ring in the surface colour shows as a border around the
-badge (see Do / Don't).
+Leave `ringColor` off on a host whose background changes on hover or press: an
+IconButton, a ghost `Button`, a drawer row. The host fills with another colour
+(`primary.wash` on the buttons), so a ring in the surface colour shows as a
+border around the badge (see Do / Don't).
 
 The ring is drawn with `outline`, outside the badge's box, so the badge keeps
 its full size (a `border` would eat into an 8px dot).
@@ -89,7 +90,7 @@ story before you settle on a token.
 | Prop | 속한 곳 | 하는 일 |
 | --- | --- | --- |
 | `children` | CornerBadge | 아이콘이나 아바타. 배지가 오른쪽 위 모서리에 올라감 |
-| `ringColor` | CornerBadge | 배지 바깥에 이 색으로 2px `outline`을 그림. 배지 뒤 바탕색을 넘김. IconButton 위에서는 주지 않음 |
+| `ringColor` | CornerBadge | 배지 바깥에 이 색으로 2px `outline`을 그림. 배지 뒤 바탕색을 넘김. 마우스를 올리거나 누르면 배경이 바뀌는 호스트(IconButton, ghost `Button`, 드로어 행) 위에서는 주지 않음 |
 | `overlap` | CornerBadge | `rectangular`(기본값)는 배지를 네모 상자의 모서리에 둠. `circular`는 둥근 호스트의 가장자리로 옮김. 가로세로가 같은 둥근 호스트(Avatar)에만 씀 |
 | `invisible` | CornerBadge | `children`은 두고 배지만 숨김. 개수가 없는 점을 끄고 켤 때 씀 |
 | 그 밖의 모든 것 | CountBadge | 스타일 props까지 그대로 넘어감(아래 '알려진 동작' 참고) |
@@ -100,8 +101,9 @@ story before you settle on a token.
 색일 때만 도려낸 것처럼 보이므로 그 바탕의 토큰을 넘깁니다. 페이지 위에서는 `bg.canvas`,
 메뉴·팝오버·다이얼로그 안에서는 `bg.panel`, 가라앉은 페이지 바탕에서는 `bg.sunken`입니다.
 
-IconButton 위에서는 `ringColor`를 주지 않습니다. 마우스를 올리거나 누르면 버튼이
-`primary.wash`로 칠해져서, 바탕색 테두리가 배지 둘레에 따로 보입니다(아래 Do / Don't 참고).
+마우스를 올리거나 누르면 배경이 바뀌는 호스트(IconButton, ghost `Button`, 드로어 행) 위에서는
+`ringColor`를 주지 않습니다. 호스트가 다른 색(버튼은 `primary.wash`)으로 칠해져서, 바탕색
+테두리가 배지 둘레에 따로 보입니다(아래 Do / Don't 참고).
 
 테두리는 `outline`으로 배지 상자 바깥에 그리므로 배지 크기가 줄지 않습니다(`border`였다면
 8px 점이 안쪽부터 깎입니다).
@@ -188,8 +190,8 @@ moves in unevenly: on a 200×32 box it lands 28px in from the side but only
 <Canvas of={CornerBadgeStories.OnIconButton} />
 <Verdict
   kind="do"
-  en="On an icon-only button, wrap the icon in CornerBadge and leave ringColor off. Put the count in the button's aria-label and leave the badge unlabelled — the button's aria-label replaces everything inside it."
-  ko="아이콘 버튼에서는 CornerBadge로 아이콘을 감싸고 ringColor는 주지 않습니다. 개수는 버튼의 aria-label에 넣고 배지에는 label을 달지 않습니다. 버튼의 aria-label이 안에 든 내용을 모두 대신합니다."
+  en="On an icon-only button, wrap the icon in CornerBadge and leave ringColor off, as on any host whose background changes on hover or press (a ghost Button, a drawer row). Put the count in the button's aria-label and leave the badge unlabelled — the button's aria-label replaces everything inside it."
+  ko="아이콘 버튼에서는 CornerBadge로 아이콘을 감싸고 ringColor는 주지 않습니다. 마우스를 올리거나 누르면 배경이 바뀌는 다른 호스트(ghost Button, 드로어 행)도 같습니다. 개수는 버튼의 aria-label에 넣고 배지에는 label을 달지 않습니다. 버튼의 aria-label이 안에 든 내용을 모두 대신합니다."
 />
 
 <Canvas of={CornerBadgeStories.DotOnAvatar} />
@@ -216,8 +218,8 @@ moves in unevenly: on a 200×32 box it lands 28px in from the side but only
 <Canvas of={CornerBadgeStories.DontRingOnIconButton} />
 <Verdict
   kind="dont"
-  en="Pass ringColor on an IconButton. On hover and press the button fills with primary.wash, so a ring in the surface colour shows as a white border around the badge."
-  ko="IconButton에서 ringColor를 넘기지 마세요. 마우스를 올리거나 누르면 버튼이 primary.wash로 칠해져서, 바탕색 테두리가 배지 둘레에 흰 테두리로 보입니다."
+  en="Pass ringColor on an IconButton, or on any host whose background changes on hover or press (a ghost Button, a drawer row). On hover and press the host fills with another colour (primary.wash on the buttons), so a ring in the surface colour shows as a white border around the badge."
+  ko="IconButton처럼 마우스를 올리거나 누르면 배경이 바뀌는 호스트(ghost Button, 드로어 행)에서 ringColor를 넘기지 마세요. 그때 호스트가 다른 색(버튼은 primary.wash)으로 칠해져서, 바탕색 테두리가 배지 둘레에 흰 테두리로 보입니다."
 />
 
 <Canvas of={CornerBadgeStories.DoMarginOnOuterBox} />
@@ -305,8 +307,10 @@ How `CornerBadge` behaves, as the stories on this page show.
 - **IconButton takes no ring.** The button fills with `primary.wash` /
   `primary.washActive` on hover and press, while `ringColor` stays the surface
   colour behind the button, so a ring would show as a border of that colour
-  around the badge. The IconButton stories leave `ringColor` off; see
-  `InteractionStates` and `InteractionStatesDark`.
+  around the badge. The same goes for any host whose background changes on
+  hover or press, such as a ghost `Button` or a drawer row. The IconButton
+  stories leave `ringColor` off; see `InteractionStates` and
+  `InteractionStatesDark`.
 - **Without `overlap="circular"`, a round Avatar's badge sits on the corner of
   the square box, not on the circle.** The gap grows with the avatar: a `sm`
   dot touches the circle on `xs`, floats about 2px clear of it on `md` and
@@ -348,7 +352,8 @@ How `CornerBadge` behaves, as the stories on this page show.
   자리에 놓입니다. 작은 버튼에서는 가장자리 밖으로, 큰 버튼에서는 한참 안쪽에 놓입니다.
 - **IconButton에는 테두리를 주지 않습니다.** 마우스를 올리거나 누르면 버튼이
   `primary.wash` / `primary.washActive`로 칠해지는데 `ringColor`는 여전히 버튼 뒤 바탕색이라,
-  테두리를 주면 배지 둘레에 그 색의 테두리가 드러납니다. IconButton 스토리는 `ringColor`를
+  테두리를 주면 배지 둘레에 그 색의 테두리가 드러납니다. ghost `Button`, 드로어 행처럼
+  마우스를 올리거나 누르면 배경이 바뀌는 호스트도 같습니다. IconButton 스토리는 `ringColor`를
   빼고 그렸습니다. `InteractionStates`, `InteractionStatesDark`를 보세요.
 - **`overlap="circular"`가 없으면 둥근 Avatar에서 배지가 원이 아니라 네모 상자의
   모서리에 놓입니다.** 아바타가 클수록 틈이 커집니다. `sm` 점은 `xs`에서는 원에 닿고,

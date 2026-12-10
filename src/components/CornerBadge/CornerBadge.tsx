@@ -13,8 +13,9 @@ import { CornerBadgeProps } from './CornerBadge.types';
  * a `<button>`. When the badge renders nothing (a 0 count, `invisible`), only
  * the icon shows.
  *
- * On an IconButton, `ringColor` is not passed: the button fills with
- * `primary.wash` on hover and press, so a fixed ring would show as a border.
+ * `ringColor` is not passed on a host whose background changes on hover or
+ * press (an IconButton, a ghost `Button`, a drawer row): the host fills with
+ * another colour, so a fixed ring would show as a border.
  *
  * @example
  * ```tsx
