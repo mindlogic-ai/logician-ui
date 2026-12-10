@@ -4,6 +4,17 @@ import { Box, Float } from '@chakra-ui/react';
 import { CountBadge } from '../CountBadge';
 import { CornerBadgeProps } from './CornerBadge.types';
 
+// On a circle, 14% moves the corner onto the circle's edge (MUI Badge uses the
+// same value). On a box, a dot sits just inside the corner and a number is
+// centred on it.
+const floatOffset = (
+  overlap: CornerBadgeProps['overlap'],
+  dot: CornerBadgeProps['dot']
+) => {
+  if (overlap === 'circular') return '14%';
+  return dot ? '0.5' : '0';
+};
+
 /**
  * CornerBadge — a CountBadge on the top-end corner of the icon or avatar
  * it wraps (an icon-only button, an account avatar). Next to text, use
@@ -28,17 +39,6 @@ import { CornerBadgeProps } from './CornerBadge.types';
  * </CornerBadge>
  * ```
  */
-// On a circle, 14% moves the corner onto the circle's edge (MUI Badge uses the
-// same value). On a box, a dot sits just inside the corner and a number is
-// centred on it.
-const floatOffset = (
-  overlap: CornerBadgeProps['overlap'],
-  dot: CornerBadgeProps['dot']
-) => {
-  if (overlap === 'circular') return '14%';
-  return dot ? '0.5' : '0';
-};
-
 export const CornerBadge = forwardRef(
   (
     {
