@@ -101,6 +101,22 @@ describe('CornerBadge', () => {
     });
   });
 
+  it("passes the app's own outline through to the badge", () => {
+    wrap(
+      <CornerBadge count={3} outline="1px solid" data-testid="b">
+        <svg />
+      </CornerBadge>
+    );
+    const classes = screen.getByTestId('b').className.split(' ');
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((s) => s.textContent)
+      .join('\n');
+    const hasOutline = classes.some((cls) =>
+      new RegExp(`\\.${cls}\\{[^}]*outline:1px solid`).test(css)
+    );
+    expect(hasOutline).toBe(true);
+  });
+
   it('nests no div, so it is valid inside a button', () => {
     const { container } = wrap(
       <button type="button" aria-label="알림, 읽지 않음 3개">

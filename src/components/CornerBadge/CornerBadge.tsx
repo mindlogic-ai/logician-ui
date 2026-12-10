@@ -13,9 +13,8 @@ import { CornerBadgeProps } from './CornerBadge.types';
  * a `<button>`. When the badge renders nothing (a 0 count, `invisible`), only
  * the icon shows.
  *
- * `ringColor` is not passed on a host whose background changes on hover or
- * press (an IconButton, a ghost `Button`, a drawer row): the host fills with
- * another colour, so a fixed ring would show as a border.
+ * The badge has no ring on any host: its fill alone sets it apart, the same
+ * on an icon, an IconButton in every state and an avatar.
  *
  * @example
  * ```tsx
@@ -24,12 +23,7 @@ import { CornerBadgeProps } from './CornerBadge.types';
  *     <BellIcon />
  *   </CornerBadge>
  * </IconButton>
- * <CornerBadge
- *   dot
- *   overlap="circular"
- *   invisible={!hasUnread}
- *   ringColor="bg.panel"
- * >
+ * <CornerBadge dot overlap="circular" invisible={!hasUnread}>
  *   <Avatar name={name} size="sm" aria-hidden />
  * </CornerBadge>
  * ```
@@ -49,7 +43,6 @@ export const CornerBadge = forwardRef(
   (
     {
       children,
-      ringColor,
       invisible = false,
       overlap = 'rectangular',
       ...badgeProps
@@ -68,14 +61,7 @@ export const CornerBadge = forwardRef(
             // CountBadge renders nothing at 0, so the float is left empty
             _empty={{ display: 'none' }}
           >
-            <CountBadge
-              {...badgeProps}
-              // outline, not border: a border sits inside the border-box and
-              // eats the fill (FactChat's 8px dot kept only 4px of red)
-              outline={ringColor ? '2px solid' : undefined}
-              outlineColor={ringColor}
-              ref={ref}
-            />
+            <CountBadge {...badgeProps} ref={ref} />
           </Float>
         )}
       </Box>
