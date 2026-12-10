@@ -10,8 +10,8 @@ import type { CornerBadgeProps } from './CornerBadge.types';
 
 /**
  * CornerBadge pins a `CountBadge` to the top-end corner of the icon or avatar
- * it wraps. Every prop except `children`, `ringColor`, `overlap` and
- * `invisible` goes to the `CountBadge`.
+ * it wraps. Every prop except `children`, `overlap` and `invisible` goes to
+ * the `CountBadge`. The badge has no ring on any host.
  *
  * Light / dark: use the toolbar's **Color mode**. The `…Dark` stories pin it
  * to dark with story-level `globals`, so both modes are one click apart.
@@ -23,7 +23,6 @@ const meta = {
   args: {
     count: 5,
     size: 'sm',
-    ringColor: 'bg.canvas',
     invisible: false,
     children: <BellIcon />,
   },
@@ -33,10 +32,6 @@ const meta = {
     size: { control: 'radio', options: ['sm', 'md', 'lg'] },
     max: { control: 'number' },
     showZero: { control: 'boolean' },
-    ringColor: {
-      control: 'select',
-      options: ['bg.canvas', 'bg.panel', 'bg.sunken', undefined],
-    },
     overlap: { control: 'radio', options: ['rectangular', 'circular'] },
     invisible: { control: 'boolean' },
     children: { control: false },
@@ -131,7 +126,7 @@ const ariaFor = (badge: BadgeProps) =>
 
 /**
  * Bare icon (`BellIcon`) at every `boxSize` the icon factory maps
- * (`2xs` 14px … `xl` 40px). `ringColor="bg.canvas"`.
+ * (`2xs` 14px … `xl` 40px).
  */
 export const MatrixOnIcon: Story = {
   parameters: { layout: 'padded' },
@@ -140,7 +135,7 @@ export const MatrixOnIcon: Story = {
       rows={ICON_SIZES.map((iconSize) => ({
         label: `icon boxSize=${iconSize}`,
         render: (badge) => (
-          <CornerBadge {...badge} ringColor="bg.canvas">
+          <CornerBadge {...badge}>
             <BellIcon boxSize={iconSize} />
           </CornerBadge>
         ),
@@ -152,8 +147,7 @@ export const MatrixOnIcon: Story = {
 /**
  * `IconButton` `ghost` and `secondary` at every size of the button recipe
  * (`2xs` … `2xl`). No `overflow` override, so any clipping by the button
- * would show here. No `ringColor`: the button fills on hover and press, so a
- * fixed ring would show (see `InteractionStates`).
+ * would show here.
  */
 export const MatrixOnIconButton: Story = {
   parameters: { layout: 'padded' },
@@ -193,7 +187,7 @@ export const MatrixOnAvatar: Story = {
         AVATAR_SIZES.map((size) => ({
           label: `${kind} · ${size}`,
           render: (badge: BadgeProps) => (
-            <CornerBadge {...badge} overlap="circular" ringColor="bg.canvas">
+            <CornerBadge {...badge} overlap="circular">
               <Avatar
                 name="김재경"
                 src={kind === 'image' ? AVATAR_IMAGE : undefined}
@@ -240,12 +234,7 @@ export const AvatarOverlap: Story = {
             {label}
           </Text>
           {OVERLAPS.map((overlap) => (
-            <CornerBadge
-              key={overlap}
-              {...badge}
-              overlap={overlap}
-              ringColor="bg.canvas"
-            >
+            <CornerBadge key={overlap} {...badge} overlap={overlap}>
               <Avatar name="김재경" src={AVATAR_IMAGE} size="md" aria-hidden />
             </CornerBadge>
           ))}
@@ -305,14 +294,13 @@ const StatesGrid = () => (
 );
 
 /**
- * Resting, hover and pressed, side by side, without `ringColor`.
+ * Resting, hover and pressed, side by side. The badge has no ring, so it looks
+ * the same in all three while the button fills behind it.
  *
  * The states are forced with the `data-hover` / `data-active` attributes,
  * which Chakra's `_hover` / `_active` conditions match alongside `:hover` /
  * `:active` (`storybook-addon-pseudo-states` is not installed). The button
- * fills with `primary.wash` / `washActive`, so a fixed `ringColor` such as
- * `bg.canvas` would show as a white border around the badge; on IconButton
- * the ring is left out.
+ * fills with `primary.wash` / `washActive`.
  */
 export const InteractionStates: Story = {
   parameters: { layout: 'padded' },
@@ -327,27 +315,22 @@ export const InteractionStatesDark: Story = {
 
 // ────────────────────────────── Backgrounds ───────────────────────────────
 
-const SURFACES = [
-  { token: 'bg.canvas', other: 'bg.panel' },
-  { token: 'bg.panel', other: 'bg.canvas' },
-  { token: 'bg.sunken', other: 'bg.canvas' },
-] as const;
+const SURFACES = ['bg.canvas', 'bg.panel', 'bg.sunken'] as const;
 
-// The IconButton sample takes no ring: the button fills on hover and press
-const Samples = ({ ringColor }: { ringColor?: string }) => (
+const Samples = () => (
   <HStack gap={5} align="center">
     <IconButton aria-label="알림, 읽지 않음 5개" variant="ghost">
       <CornerBadge count={5} size="sm">
         <BellIcon />
       </CornerBadge>
     </IconButton>
-    <CornerBadge count={12} size="sm" ringColor={ringColor}>
+    <CornerBadge count={12} size="sm">
       <MailIcon boxSize="lg" />
     </CornerBadge>
-    <CornerBadge dot overlap="circular" ringColor={ringColor}>
+    <CornerBadge dot overlap="circular">
       <Avatar name="김재경" size="sm" aria-hidden />
     </CornerBadge>
-    <CornerBadge count={3} overlap="circular" ringColor={ringColor}>
+    <CornerBadge count={3} overlap="circular">
       <Avatar name="김재경" src={AVATAR_IMAGE} size="md" aria-hidden />
     </CornerBadge>
   </HStack>
@@ -355,7 +338,7 @@ const Samples = ({ ringColor }: { ringColor?: string }) => (
 
 const BackgroundsGrid = () => (
   <Grid templateColumns={`repeat(${SURFACES.length}, 360px)`} gap={4}>
-    {SURFACES.map(({ token, other }) => (
+    {SURFACES.map((token) => (
       <Stack
         key={token}
         bg={token}
@@ -368,31 +351,15 @@ const BackgroundsGrid = () => (
         <Text fontWeight="bold" color="fg.default">
           on {token}
         </Text>
-        {[
-          { label: `ringColor="${token}" (matches)`, ring: token },
-          { label: `ringColor="${other}" (mismatch)`, ring: other },
-          { label: 'no ringColor', ring: undefined },
-        ].map(({ label, ring }) => (
-          <Stack key={label} gap={2}>
-            <Text textStyle="subtext" color="fg.muted">
-              {label}
-            </Text>
-            <Samples ringColor={ring} />
-          </Stack>
-        ))}
+        <Samples />
       </Stack>
     ))}
   </Grid>
 );
 
 /**
- * The same samples on three surfaces, each with the matching `ringColor`, a
- * mismatched one and none. The ring is there to cut the badge out of the
- * icon or avatar, so it only disappears when it equals the surface behind it.
- *
- * In light mode `bg.canvas` and `bg.panel` are both white, so a mix-up
- * between those two only shows in dark (`BackgroundsDark`); `bg.sunken` is
- * the light-mode case where a canvas ring shows up.
+ * The same samples (IconButton, icon, initials and photo Avatar) on the three
+ * surfaces. The badge has no ring, so it looks the same on every surface.
  */
 export const Backgrounds: Story = {
   parameters: { layout: 'padded' },
@@ -472,7 +439,7 @@ export const HiddenCases: Story = {
         {
           host: 'Avatar',
           render: (badge: BadgeProps) => (
-            <CornerBadge {...badge} ringColor="bg.canvas">
+            <CornerBadge {...badge}>
               <Avatar name="김재경" size="md" aria-hidden />
             </CornerBadge>
           ),
@@ -501,7 +468,7 @@ export const HiddenCases: Story = {
 /**
  * Style props on `CornerBadge` (`m`, `display`, `data-*`, …) go to the
  * `CountBadge`, not to the wrapper, because every prop apart from
- * `children`, `ringColor`, `overlap` and `invisible` is passed through. Here
+ * `children`, `overlap` and `invisible` is passed through. Here
  * `mt={4}` pushes the badge down off the corner while the host (dashed box)
  * stays put.
  * To space the whole thing, wrap it in your own `Box`.
@@ -511,18 +478,18 @@ export const StylePropsGoToBadge: Story = {
   render: () => (
     <HStack gap={10} align="start">
       <Outlined label="no style props">
-        <CornerBadge count={3} size="sm" ringColor="bg.canvas">
+        <CornerBadge count={3} size="sm">
           <BellIcon boxSize="lg" />
         </CornerBadge>
       </Outlined>
       <Outlined label="mt={4}">
-        <CornerBadge count={3} size="sm" ringColor="bg.canvas" mt={4}>
+        <CornerBadge count={3} size="sm" mt={4}>
           <BellIcon boxSize="lg" />
         </CornerBadge>
       </Outlined>
       <Outlined label="<Box mt={4}> around it">
         <Box mt={4}>
-          <CornerBadge count={3} size="sm" ringColor="bg.canvas">
+          <CornerBadge count={3} size="sm">
             <BellIcon boxSize="lg" />
           </CornerBadge>
         </Box>
@@ -534,9 +501,7 @@ export const StylePropsGoToBadge: Story = {
 // ───────────────────────────── Accessibility ──────────────────────────────
 
 /**
- * On an icon-only button, wrap the icon in `CornerBadge` without `ringColor`
- * (the button fills on hover and press, so a fixed ring would show). The
- * count belongs in the BUTTON's `aria-label`: that label replaces the
+ * On an icon-only button, wrap the icon in `CornerBadge`. The count belongs in the BUTTON's `aria-label`: that label replaces the
  * button's whole subtree as its accessible name, so a `label` on the badge
  * would never be announced.
  */
@@ -561,10 +526,10 @@ export const OnIconButton: Story = {
 export const DotOnAvatar: Story = {
   render: () => (
     <HStack gap={6}>
-      <CornerBadge dot overlap="circular" ringColor="bg.canvas">
+      <CornerBadge dot overlap="circular">
         <Avatar name="김재경" size="sm" aria-hidden />
       </CornerBadge>
-      <CornerBadge dot invisible overlap="circular" ringColor="bg.canvas">
+      <CornerBadge dot invisible overlap="circular">
         <Avatar name="김재경" size="sm" aria-hidden />
       </CornerBadge>
     </HStack>
@@ -576,51 +541,6 @@ export const DotOnAvatar: Story = {
 // sidebar (`!dev`); `tags` is written on each story because the indexer reads
 // CSF statically.
 
-export const DoRingMatchesSurface: Story = {
-  tags: ['!dev'],
-  parameters: { layout: 'padded' },
-  name: 'Usage / Do: ringColor is the surface colour',
-  render: () => (
-    <Box bg="bg.sunken" p={6} borderRadius="l3">
-      <Samples ringColor="bg.sunken" />
-    </Box>
-  ),
-};
-
-export const DontRingMismatch: Story = {
-  tags: ['!dev'],
-  parameters: { layout: 'padded' },
-  name: "Usage / Don't: a ring in another surface's colour",
-  render: () => (
-    <Box bg="bg.sunken" p={6} borderRadius="l3">
-      <Samples ringColor="bg.canvas" />
-    </Box>
-  ),
-};
-
-export const DontRingOnIconButton: Story = {
-  tags: ['!dev'],
-  parameters: { layout: 'padded' },
-  name: "Usage / Don't: ringColor on an IconButton",
-  render: () => (
-    <HStack gap={5}>
-      {STATES.map((state) => (
-        <IconButton
-          key={state.label}
-          aria-label="알림, 읽지 않음 5개"
-          variant="ghost"
-          size="lg"
-          {...state.attrs}
-        >
-          <CornerBadge count={5} size="sm" ringColor="bg.canvas">
-            <BellIcon />
-          </CornerBadge>
-        </IconButton>
-      ))}
-    </HStack>
-  ),
-};
-
 export const DontMarginOnCornerBadge: Story = {
   tags: ['!dev'],
   parameters: { layout: 'padded' },
@@ -630,7 +550,7 @@ export const DontMarginOnCornerBadge: Story = {
   // (mt={4} moved it 5px and looked like the Do).
   render: () => (
     <Outlined label="<CornerBadge mt={16}>">
-      <CornerBadge count={3} size="sm" ringColor="bg.canvas" mt={16}>
+      <CornerBadge count={3} size="sm" mt={16}>
         <BellIcon boxSize="lg" />
       </CornerBadge>
     </Outlined>
@@ -644,7 +564,7 @@ export const DoMarginOnOuterBox: Story = {
   render: () => (
     <Outlined label="<Box mt={4}> around it">
       <Box mt={4}>
-        <CornerBadge count={3} size="sm" ringColor="bg.canvas">
+        <CornerBadge count={3} size="sm">
           <BellIcon boxSize="lg" />
         </CornerBadge>
       </Box>
@@ -657,7 +577,7 @@ export const DontLargeBadgeOnSmallIcon: Story = {
   parameters: { layout: 'padded' },
   name: "Usage / Don't: a lg badge on a 2xs icon",
   render: () => (
-    <CornerBadge count={12} size="lg" ringColor="bg.canvas">
+    <CornerBadge count={12} size="lg">
       <BellIcon boxSize="2xs" />
     </CornerBadge>
   ),
@@ -668,7 +588,7 @@ export const DontNextToText: Story = {
   parameters: { layout: 'padded' },
   name: "Usage / Don't: CornerBadge on a text label",
   render: () => (
-    <CornerBadge count={12} ringColor="bg.canvas">
+    <CornerBadge count={12}>
       <Text>받은 편지함</Text>
     </CornerBadge>
   ),
