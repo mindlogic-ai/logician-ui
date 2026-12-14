@@ -10,7 +10,7 @@ import {
   warnLegacyButtonProps,
 } from '../Button/Button.legacy';
 import { buttonTransition, cssList } from '../Button/Button.styles';
-import { getIconButtonStyles } from './IconButton.styles';
+import { getIconButtonStyles, iconButtonHitArea } from './IconButton.styles';
 import {
   IconButtonOwnProps,
   IconButtonProps,
@@ -58,6 +58,15 @@ const IconButtonImpl = forwardRef(
     }
 
     const styles = getIconButtonStyles(variant, isDestructive);
+    // A call site that draws its own `::before` (a dot, a ring) keeps it:
+    // the touch area would otherwise replace its insets on touch screens.
+    const ownsBefore = usesBefore(rest) || usesBefore(cssProp);
+    // The area anchors itself with a zero-specificity `translate: 0 0`. A
+    // caller that sets `translate="none"` removes that anchor, and with a
+    // static position it cannot see (a class-merged `asChild` one) the area
+    // could resolve against an ancestor, so that call site gets no area.
+    const clearsAnchor =
+      setsNone(rest, 'translate') || setsNone(cssProp, 'translate');
 
     return (
       <ChakraIconButton
@@ -78,14 +87,72 @@ const IconButtonImpl = forwardRef(
         // The open state (`aria-expanded="true"`, see `withOpenState`) is a
         // nested selector, so it lives in `css`; merged so a call site's `css`
         // adds to it instead of dropping it. Passed as an array so Chakra
-        // normalizes each entry (responsive values survive).
-        css={cssList(styles.css, cssProp)}
+        // normalizes each entry (responsive values survive). The 44px touch
+        // area goes first so a call site can still override it.
+        css={cssList(
+          ownsBefore || clearsAnchor ? undefined : iconButtonHitArea,
+          cssList(styles.css, cssProp)
+        )}
       >
         {children}
       </ChakraIconButton>
     );
   }
 );
+
+/**
+ * Whether style props or a `css` value style the button's OWN `::before`:
+ * `_before`, `::before`, or a selector on the button itself such as
+ * `&::before` / `&:hover::before`, at any depth (state props such as
+ * `_focusVisible={{ _before }}` included). A descendant's `::before`
+ * (`& > span::before`) does not count.
+ */
+const OWN_BEFORE = /^&?[^\s>+~]*::before$/;
+/** Drop selector arguments (`:is(a, b)`) so their spaces aren't combinators. */
+const withoutArgs = (selector: string) => {
+  let out = selector;
+  for (let prev = ''; prev !== out; ) {
+    prev = out;
+    out = out.replace(/\([^()]*\)/g, '');
+  }
+  return out;
+};
+const usesBefore = (value: unknown, depth = 0): boolean => {
+  if (!value || typeof value !== 'object' || depth > 4) return false;
+  if (Array.isArray(value)) {
+    return value.some((entry) => usesBefore(entry, depth + 1));
+  }
+  return Object.entries(value).some(([key, entry]) => {
+    const own = withoutArgs(key);
+    return (
+      ((key === '_before' || OWN_BEFORE.test(own)) &&
+        !!entry &&
+        typeof entry === 'object') ||
+      ((key.startsWith('_') ||
+        key.startsWith('@') ||
+        (key.startsWith('&') && !/[\s>+~]/.test(own))) &&
+        usesBefore(entry, depth + 1))
+    );
+  });
+};
+
+/** Whether a style value is `none` at any breakpoint (string, array, object). */
+const isNone = (value: unknown): boolean => {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value === 'none';
+  if (Array.isArray(value)) return value.some(isNone);
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some(isNone);
+  }
+  return false;
+};
+
+/** `key: 'none'` as a style prop, or at the top level of a `css` value/array. */
+const setsNone = (value: unknown, key: string): boolean => {
+  if (!value || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some((v) => setsNone(v, key));
+  return isNone((value as Record<string, unknown>)[key]);
+};
 
 /** Type-level polymorphism over the same runtime — see the note on `Button`. */
 IconButtonImpl.displayName = 'IconButton';

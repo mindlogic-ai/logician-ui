@@ -15,7 +15,12 @@ import {
   TrashIcon,
 } from '../Icon';
 import { Tooltip } from '../Tooltip';
-import { IconButton, iconButtonVariants, iconButtonVariantStyles } from '.';
+import {
+  IconButton,
+  iconButtonRow,
+  iconButtonVariants,
+  iconButtonVariantStyles,
+} from '.';
 import { IconButtonVariant } from './IconButton.types';
 
 const meta = {
@@ -180,6 +185,126 @@ export const ActionSend: Story = {
       </IconButton>
     </HStack>
   ),
+};
+
+/**
+ * Touch hit area. On a touch screen (`pointer: coarse`) every IconButton
+ * under 44px gets an invisible target centred on it; the drawn size does not
+ * change. Turn on `showHitArea` to outline it (touch emulation in the
+ * browser's device toolbar, or a phone).
+ *
+ * In a tight row the area is 44px tall but only as wide as the button plus
+ * half of each gap: toward a neighbour it reaches half the gap declared with
+ * `iconButtonRow`, so neighbours meet at the midpoint. A full 44×44 in a row
+ * needs `44px − size` of gap (last specimen).
+ */
+export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
+  args: { showHitArea: true },
+  argTypes: {
+    showHitArea: {
+      control: 'boolean',
+      description: 'Outline the touch area (only drawn under pointer: coarse).',
+    },
+  },
+  render: ({ showHitArea }) => {
+    // Drawn from the wrapper: a `::before` style passed to an IconButton
+    // itself means "I draw my own ::before", and it then gets no area.
+    const outline = showHitArea
+      ? {
+          '@media (pointer: coarse)': {
+            '& button::before': {
+              outline: '1px dashed',
+              outlineColor: 'danger.fg',
+            },
+          },
+        }
+      : undefined;
+    return (
+      <VStack
+        align="start"
+        gap={8}
+        p={4}
+        data-testid="hit-area-specimens"
+        css={outline}
+      >
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="Row actions: xs (28px), gap 4px"
+              ko="행 동작: xs(28px), 간격 4px"
+            />
+          </Text>
+          <HStack {...iconButtonRow('4px')} data-testid="row-xs">
+            <IconButton aria-label="수정" size="xs">
+              <EditIcon />
+            </IconButton>
+            <IconButton aria-label="삭제" size="xs" isDestructive>
+              <TrashIcon />
+            </IconButton>
+          </HStack>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="Toolbar: sm (31.5px), gap 4px"
+              ko="툴바: sm(31.5px), 간격 4px"
+            />
+          </Text>
+          <HStack {...iconButtonRow('4px')} data-testid="row-sm">
+            <IconButton aria-label="복사" size="sm">
+              <CopyIcon />
+            </IconButton>
+            <IconButton aria-label="공유" size="sm">
+              <ShareIcon />
+            </IconButton>
+            <IconButton aria-label="내려받기" size="sm">
+              <DownloadIcon />
+            </IconButton>
+          </HStack>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="Full 44×44 in a row: xs (28px), gap 16px"
+              ko="행에서 44×44 전부: xs(28px), 간격 16px"
+            />
+          </Text>
+          <HStack {...iconButtonRow('16px')} data-testid="row-full">
+            <IconButton aria-label="수정" size="xs">
+              <EditIcon />
+            </IconButton>
+            <IconButton aria-label="삭제" size="xs" isDestructive>
+              <TrashIcon />
+            </IconButton>
+          </HStack>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T en="Alone: md (35px)" ko="단독: md(35px)" />
+          </Text>
+          <IconButton aria-label="추가" size="md" data-testid="alone-md">
+            <PlusIcon />
+          </IconButton>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="44px and larger: no extra area"
+              ko="44px 이상: 넓히지 않음"
+            />
+          </Text>
+          <IconButton
+            aria-label="보내기"
+            size="2xl"
+            variant="action"
+            data-testid="alone-xl"
+          >
+            <SendIcon />
+          </IconButton>
+        </VStack>
+      </VStack>
+    );
+  },
 };
 
 // ───────────────────────── Usage-page specimens ─────────────────────────

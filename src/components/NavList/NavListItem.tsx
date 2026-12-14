@@ -22,6 +22,7 @@ import {
   VisuallyHidden,
 } from '@chakra-ui/react';
 
+import { iconButtonHitLimit } from '@/components/IconButton';
 import { Tooltip } from '@/components/Tooltip';
 import { useTranslate } from '@/hooks/useTranslate';
 import { disabledText } from '@/utils/disabledControl';
@@ -529,6 +530,17 @@ export const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
             alignItems="center"
             flexShrink={0}
             pe={0.5}
+            // IconButton's 44px touch area would reach back over this row's
+            // link and up/down into the rows next to it (35px apart). Keep it
+            // to the button's own box, for every IconButton in the slot,
+            // wrapped or not.
+            css={iconButtonHitLimit({
+              block: '0px',
+              inlineStart: '0px',
+              // The slot has only `pe={0.5}`: reaching past it would add
+              // sideways scroll to an `overflow-y: auto` sidebar on touch.
+              inlineEnd: '0px',
+            })}
             // Over the row's end, above its fill and its focus ring.
             {...(overlaysAction && {
               gridRow: 1,

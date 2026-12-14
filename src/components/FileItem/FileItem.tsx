@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Box, Flex } from '@chakra-ui/react';
+import { Box, Flex, SystemStyleObject } from '@chakra-ui/react';
 
 import { FileItemProps } from '@/components/FileItem/FileItem.types';
 import {
@@ -9,14 +9,41 @@ import {
   FileIcon,
   TrashIcon,
 } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
+import {
+  IconButton,
+  iconButtonHitLimit,
+  iconButtonHitVars,
+} from '@/components/IconButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Subtext, Subtitle, Text } from '@/components/Typography';
 import { useTranslate } from '@/hooks/useTranslate';
 import { formatFileSize } from '@/utils/formatFileSize';
+import { mergeCss } from '@/utils/mergeCss';
 
 import { Spinner } from '../Spinner';
 import { Tooltip } from '../Tooltip';
+
+/**
+ * FileItem's `css`: the row's IconButton touch cap first, then the caller's
+ * styles, merged into one object so a caller's tighter `iconButtonHitLimit`
+ * still wins. An array is flattened in order, because Chakra 3.30 does not
+ * apply `css` arrays on a plain Flex (3.38 does; one object works on both).
+ */
+export const withRowHitCap = (
+  cssProp: FileItemProps['css']
+): SystemStyleObject => {
+  const entries = (Array.isArray(cssProp) ? cssProp : [cssProp]).filter(
+    (entry): entry is SystemStyleObject => !!entry && typeof entry === 'object'
+  );
+  return mergeCss(
+    iconButtonHitLimit({ block: '0.5em' }),
+    // The download/delete pair sits `gap={2}` apart, so each reaches half of
+    // that same token toward the other. The em token resolves at the smaller
+    // 2xs button, so it never overstates the real gap.
+    { [iconButtonHitVars.gap]: 'var(--chakra-spacing-2)' },
+    ...entries
+  );
+};
 
 export const FileItem = ({
   fileName,
@@ -27,6 +54,7 @@ export const FileItem = ({
   fileSize,
   isDeleting = false,
   isDownloading = false,
+  css: cssProp,
   ...rest
 }: FileItemProps) => {
   const translate = useTranslate();
@@ -56,6 +84,14 @@ export const FileItem = ({
         width: '3px',
         backgroundColor: error ? errorColor : 'transparent',
       }}
+      // Rows in a FileList are about 35px apart, so IconButton's 44px touch
+      // area would reach into the next row's buttons, and a tap just under a
+      // file's delete icon could land on the next file's. Cap its height at
+      // this row's padding (`py={2}` = 0.5em). The cap resolves at the
+      // button, whose 2xs type is smaller than the row's, so it never reaches
+      // past the padding. Merged first, so a caller's `css` (e.g. a tighter
+      // `iconButtonHitLimit` for `py={0}`) still wins.
+      css={withRowHitCap(cssProp)}
       {...rest}
     >
       <Flex w="60%" alignItems="center" gap={2}>
