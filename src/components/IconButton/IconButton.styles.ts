@@ -72,7 +72,15 @@ export const iconButtonHitVars = {
   block: '--icon-button-hit-block',
   inlineStart: '--icon-button-hit-inline-start',
   inlineEnd: '--icon-button-hit-inline-end',
+  /** The gap between controls in a row; set it with `iconButtonRow`. */
+  gap: '--icon-button-hit-gap',
 } as const;
+
+/** Set on the button itself when a control sits right next to it. */
+const NEIGHBOUR_START = '--icon-button-hit-neighbour-start';
+const NEIGHBOUR_END = '--icon-button-hit-neighbour-end';
+/** Half the declared row gap; 0 when no gap was declared. */
+const HALF_GAP = `calc(var(${iconButtonHitVars.gap}, 0px) / 2)`;
 
 /**
  * How far the area reaches past one edge: half the shortfall to 44px (0 once
@@ -82,8 +90,11 @@ export const iconButtonHitVars = {
  * Insets are negative outward, hence `max` of two negatives = the smaller
  * reach.
  */
-const hitOutset = (capVar: string) =>
-  `max(min(0px, calc((100% - ${ICON_BUTTON_MIN_HIT}) / 2)), calc(-1 * var(${capVar}, ${ICON_BUTTON_MIN_HIT})))`;
+const hitOutset = (...capVars: string[]) =>
+  `max(${[
+    `min(0px, calc((100% - ${ICON_BUTTON_MIN_HIT}) / 2))`,
+    ...capVars.map((v) => `calc(-1 * var(${v}, ${ICON_BUTTON_MIN_HIT}))`),
+  ].join(', ')})`;
 
 /**
  * Cap the touch area of every IconButton inside an element, for dense rows
@@ -131,20 +142,16 @@ const CONTROLS =
  * same reasoning, as `noZoomOnFocus` and the Select clear trigger: it is a
  * property of the input device, not of the viewport width.
  *
- * **Neighbours in a row.** Chakra's button is `position: relative` +
- * `isolation: isolate`, so each button paints and hit-tests as one layer in
- * DOM order: a later button's area would sit on top of the earlier button's
- * visible edge when the gap is under the reach (6px for a 32px button), and
- * no z-index inside that isolated layer can lift the earlier one back. So:
- * - an IconButton right after a control does not reach back toward it; the
- *   earlier control's own area fills the gap and paints under this button;
- * - an IconButton right before a control that is usually not positioned (an
- *   input, link, label) does not reach forward over it, because that control
- *   would paint under this button's `::before`.
- * Every visible box therefore keeps its own taps. The cost is a shorter area
- * on that side, even where the gap would have had room: CSS cannot measure
- * the gap. A row that needs the full 44px on every button needs
- * `44px − size` of gap between them.
+ * **In a tight row the area is 44px tall but only as wide as the button
+ * plus half of each gap.** Toward a control right before or after it, an
+ * IconButton reaches half the row gap declared with `iconButtonRow` (0 when
+ * none is declared), so neighbours meet at the midpoint and every area is
+ * centred on its icon. This has to be declared because CSS cannot measure the
+ * gap, and guessing would let one area cover the next button: Chakra's button
+ * is `position: relative` + `isolation: isolate`, so a later button paints
+ * and hit-tests over an earlier one. Free sides, top and bottom reach the
+ * full amount. A row that needs a full 44×44 on every button needs
+ * `44px − size` of gap.
  *
  * **Rows stacked closer than 44px** (file lists, nav lists, menus) need a cap
  * from the parent, `iconButtonHitLimit` — `FileItem` and `NavListItem` set
@@ -163,34 +170,60 @@ export const iconButtonHitArea: SystemStyleObject = {
       content: '""',
       position: 'absolute',
       insetBlock: hitOutset(iconButtonHitVars.block),
-      insetInlineStart: hitOutset(iconButtonHitVars.inlineStart),
-      insetInlineEnd: hitOutset(iconButtonHitVars.inlineEnd),
+      insetInlineStart: hitOutset(
+        iconButtonHitVars.inlineStart,
+        NEIGHBOUR_START
+      ),
+      insetInlineEnd: hitOutset(iconButtonHitVars.inlineEnd, NEIGHBOUR_END),
     },
+    // Toward a control right before or after it (a hidden element between
+    // takes no space, so up to two are skipped), the area reaches half the
+    // declared row gap: neighbours meet at the midpoint, each area centred
+    // on its own icon, and no area covers another control's visible box
+    // whatever the paint order. No declared gap = no reach toward it.
     // Nested rather than `… + &::before`: Chakra's selector type only accepts
-    // text on one side of `&`. Set on the button, so it overrides an
-    // inherited cap only by making it tighter (0).
-    // A visible control right before, or before one or two hidden elements
-    // (which take no space, so the control is still the real neighbour).
-    // A hidden control alone does not count.
-    [`*${CONTROLS}:not([hidden]) + &`]: {
-      [iconButtonHitVars.inlineStart]: '0px',
-    },
+    // text on one side of `&`.
+    [`*${CONTROLS}:not([hidden]) + &`]: { [NEIGHBOUR_START]: HALF_GAP },
     [`*${CONTROLS}:not([hidden]) + [hidden] + &`]: {
-      [iconButtonHitVars.inlineStart]: '0px',
+      [NEIGHBOUR_START]: HALF_GAP,
     },
-    // Two hidden in between; three or more are not detected.
     [`*${CONTROLS}:not([hidden]) + [hidden] + [hidden] + &`]: {
-      [iconButtonHitVars.inlineStart]: '0px',
+      [NEIGHBOUR_START]: HALF_GAP,
     },
-    [`&:has(+ :is(input, select, textarea, a[href], label, summary):not([hidden]))`]:
-      {
-        [iconButtonHitVars.inlineEnd]: '0px',
-      },
+    [`&:has(+ ${CONTROLS}:not([hidden]))`]: { [NEIGHBOUR_END]: HALF_GAP },
+    [`&:has(+ [hidden] + ${CONTROLS}:not([hidden]))`]: {
+      [NEIGHBOUR_END]: HALF_GAP,
+    },
+    [`&:has(+ [hidden] + [hidden] + ${CONTROLS}:not([hidden]))`]: {
+      [NEIGHBOUR_END]: HALF_GAP,
+    },
     '&:is(:disabled, [aria-disabled="true"])::before': {
       pointerEvents: 'none',
     },
   },
 };
+
+/**
+ * Props for a row of controls: its `gap`, and the same gap told to its
+ * IconButtons, so each touch area reaches half of it toward its neighbour and
+ * the areas meet at the midpoint, centred on their icons. Spread it, so the
+ * gap is a style prop and wins over a Stack's default gap (a `gap` inside
+ * `css` loses to it, and the areas would then assume the wrong gap). Use a
+ * length that does not depend on the button's font (px or rem).
+ *
+ * ```tsx
+ * <HStack {...iconButtonRow('4px')}>…</HStack>
+ * ```
+ *
+ * In a tight row the area is 44px tall but only as wide as the button plus
+ * half of each gap; a full 44×44 needs `44px − size` of gap.
+ */
+export const iconButtonRow = (
+  gap: string
+): { gap: string; css: SystemStyleObject } => ({
+  gap,
+  css: { [iconButtonHitVars.gap]: gap },
+});
 
 export const iconButtonVariants: IconButtonVariant[] = [
   'ghost',

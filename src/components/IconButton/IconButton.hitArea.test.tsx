@@ -8,7 +8,7 @@ import { withRowHitCap } from '../FileItem/FileItem';
 import { TrashIcon } from '../Icon';
 import { NavList } from '../NavList';
 import { IconButton } from './IconButton';
-import { iconButtonHitLimit } from './IconButton.styles';
+import { iconButtonHitLimit, iconButtonRow } from './IconButton.styles';
 
 /**
  * The 44px touch target is a centred `::before`, inside `@media (pointer:
@@ -86,9 +86,9 @@ describe('IconButton touch hit area', () => {
     }
   });
 
-  it('does not reach back over a control right before it, whatever its class', () => {
+  it('reaches only half the declared gap toward a control before it, whatever its class', () => {
     wrap(
-      <HStack gap={1}>
+      <HStack {...iconButtonRow('4px')} data-testid="row">
         <IconButton aria-label="수정" size="sm">
           <TrashIcon />
         </IconButton>
@@ -98,9 +98,7 @@ describe('IconButton touch hit area', () => {
       </HStack>
     );
     const second = screen.getByRole('button', { name: '삭제' });
-    const sibling = varRules(second, '--icon-button-hit-inline-start').filter(
-      (r) => r.selectorText.includes('+')
-    );
+    const sibling = varRules(second, '--icon-button-hit-neighbour-start');
 
     // Right after a visible control, or after one or two hidden elements.
     expect(sibling).toHaveLength(3);
@@ -110,8 +108,8 @@ describe('IconButton touch hit area', () => {
     for (const rule of sibling) {
       expect(inCoarseMedia(rule)).toBe(true);
       expect(
-        rule.style.getPropertyValue('--icon-button-hit-inline-start').trim()
-      ).toBe('0px');
+        rule.style.getPropertyValue('--icon-button-hit-neighbour-start').trim()
+      ).toBe('calc(var(--icon-button-hit-gap, 0px) / 2)');
       // 수정 (ghost) and 삭제 (destructive) have different classes, so the
       // neighbour must be matched by element/role, not by this button's class.
       const [neighbour] = rule.selectorText.split('+');
@@ -121,19 +119,32 @@ describe('IconButton touch hit area', () => {
         expect(neighbour).not.toContain(`.${c}`);
       }
     }
+    // The ::before takes the tighter of the cap and the neighbour half-gap.
+    const before = rulesFor(second, '::before').find(
+      (r) => r.style.getPropertyValue('position') === 'absolute'
+    )!;
+    expect(before.style.cssText).toContain(
+      'var(--icon-button-hit-neighbour-start, 44px)'
+    );
+    // The row tells its buttons the gap it lays out with.
+    const row = screen.getByTestId('row');
+    expect(varRules(row, '--icon-button-hit-gap')).toHaveLength(1);
   });
 
-  it('does not reach forward over an input or link right after it', () => {
+  it('reaches only half the declared gap toward a control after it', () => {
     wrap(
       <IconButton aria-label="검색" size="sm">
         <TrashIcon />
       </IconButton>
     );
     const button = screen.getByRole('button', { name: '검색' });
-    const ahead = varRules(button, '--icon-button-hit-inline-end');
-    expect(ahead).toHaveLength(1);
-    expect(ahead[0].selectorText).toMatch(/:has\(\+/);
-    expect(ahead[0].selectorText).toMatch(/input/);
+    const ahead = varRules(button, '--icon-button-hit-neighbour-end');
+    expect(ahead).toHaveLength(3);
+    for (const rule of ahead) {
+      expect(rule.selectorText).toMatch(/:has\(\+/);
+      expect(rule.selectorText).toMatch(/button/);
+      expect(rule.selectorText).toMatch(/input/);
+    }
   });
 
   it('keeps the ink size the call site chose', () => {
@@ -246,12 +257,28 @@ describe('IconButton touch hit area', () => {
   });
 });
 
+describe('iconButtonRow', () => {
+  it('sets the flex gap and the gap the hit areas read, to the same value', () => {
+    expect(iconButtonRow('4px')).toEqual({
+      gap: '4px',
+      css: { '--icon-button-hit-gap': '4px' },
+    });
+  });
+});
+
 describe('iconButtonHitLimit', () => {
   it('FileItem merges its cap and a caller css array into one object, caller last', () => {
     expect(
       withRowHitCap([{ color: 'red' }, iconButtonHitLimit({ block: '0px' })])
-    ).toEqual({ '--icon-button-hit-block': '0px', color: 'red' });
-    expect(withRowHitCap([])).toEqual({ '--icon-button-hit-block': '0.5em' });
+    ).toEqual({
+      '--icon-button-hit-block': '0px',
+      '--icon-button-hit-gap': '0.5em',
+      color: 'red',
+    });
+    expect(withRowHitCap([])).toEqual({
+      '--icon-button-hit-block': '0.5em',
+      '--icon-button-hit-gap': '0.5em',
+    });
     wrap(
       <>
         <FileItem

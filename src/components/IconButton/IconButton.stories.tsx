@@ -15,7 +15,12 @@ import {
   TrashIcon,
 } from '../Icon';
 import { Tooltip } from '../Tooltip';
-import { IconButton, iconButtonVariants, iconButtonVariantStyles } from '.';
+import {
+  IconButton,
+  iconButtonRow,
+  iconButtonVariants,
+  iconButtonVariantStyles,
+} from '.';
 import { IconButtonVariant } from './IconButton.types';
 
 const meta = {
@@ -184,11 +189,14 @@ export const ActionSend: Story = {
 
 /**
  * Touch hit area. On a touch screen (`pointer: coarse`) every IconButton
- * under 44px gets an invisible 44×44 target centred on it; the drawn size does
- * not change. Turn on `showHitArea` to outline it (touch emulation in the
- * browser's device toolbar, or a phone). An IconButton right after another
- * control does not reach back over it, so in the 수정 · 삭제 row the gap
- * belongs to 수정 and each icon keeps its own taps.
+ * under 44px gets an invisible target centred on it; the drawn size does not
+ * change. Turn on `showHitArea` to outline it (touch emulation in the
+ * browser's device toolbar, or a phone).
+ *
+ * In a tight row the area is 44px tall but only as wide as the button plus
+ * half of each gap: toward a neighbour it reaches half the gap declared with
+ * `iconButtonRow`, so neighbours meet at the midpoint. A full 44×44 in a row
+ * needs `44px − size` of gap (last specimen).
  */
 export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
   args: { showHitArea: true },
@@ -226,7 +234,7 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
               ko="행 동작: xs(28px), 간격 4px"
             />
           </Text>
-          <HStack gap={1} data-testid="row-xs">
+          <HStack {...iconButtonRow('4px')} data-testid="row-xs">
             <IconButton aria-label="수정" size="xs">
               <EditIcon />
             </IconButton>
@@ -238,11 +246,11 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
         <VStack align="start" gap={2}>
           <Text fontSize="sm" color="fg.muted">
             <T
-              en="Toolbar: sm (31.5px), gap 3.5px"
-              ko="툴바: sm(31.5px), 간격 3.5px"
+              en="Toolbar: sm (31.5px), gap 4px"
+              ko="툴바: sm(31.5px), 간격 4px"
             />
           </Text>
-          <HStack gap={1} data-testid="row-sm">
+          <HStack {...iconButtonRow('4px')} data-testid="row-sm">
             <IconButton aria-label="복사" size="sm">
               <CopyIcon />
             </IconButton>
@@ -251,6 +259,22 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
             </IconButton>
             <IconButton aria-label="내려받기" size="sm">
               <DownloadIcon />
+            </IconButton>
+          </HStack>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="Full 44×44 in a row: xs (28px), gap 16px"
+              ko="행에서 44×44 전부: xs(28px), 간격 16px"
+            />
+          </Text>
+          <HStack {...iconButtonRow('16px')} data-testid="row-full">
+            <IconButton aria-label="수정" size="xs">
+              <EditIcon />
+            </IconButton>
+            <IconButton aria-label="삭제" size="xs" isDestructive>
+              <TrashIcon />
             </IconButton>
           </HStack>
         </VStack>

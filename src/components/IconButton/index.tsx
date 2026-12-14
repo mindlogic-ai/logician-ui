@@ -7,6 +7,7 @@ export {
   iconButtonHitArea,
   iconButtonHitLimit,
   iconButtonHitVars,
+  iconButtonRow,
   iconButtonVariants,
   iconButtonVariantStyles,
 } from './IconButton.styles';

@@ -9,7 +9,11 @@ import {
   FileIcon,
   TrashIcon,
 } from '@/components/Icon';
-import { IconButton, iconButtonHitLimit } from '@/components/IconButton';
+import {
+  IconButton,
+  iconButtonHitLimit,
+  iconButtonHitVars,
+} from '@/components/IconButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Subtext, Subtitle, Text } from '@/components/Typography';
 import { useTranslate } from '@/hooks/useTranslate';
@@ -31,7 +35,14 @@ export const withRowHitCap = (
   const entries = (Array.isArray(cssProp) ? cssProp : [cssProp]).filter(
     (entry): entry is SystemStyleObject => !!entry && typeof entry === 'object'
   );
-  return mergeCss(iconButtonHitLimit({ block: '0.5em' }), ...entries);
+  return mergeCss(
+    iconButtonHitLimit({ block: '0.5em' }),
+    // The download/delete pair sits `gap={2}` apart (0.5em), so each reaches
+    // half of it toward the other. It resolves at the smaller 2xs button, so
+    // it never overstates the real gap.
+    { [iconButtonHitVars.gap]: '0.5em' },
+    ...entries
+  );
 };
 
 export const FileItem = ({
