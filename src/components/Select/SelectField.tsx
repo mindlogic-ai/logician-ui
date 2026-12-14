@@ -62,13 +62,15 @@ export function SelectField<T = string>({
   const closeOnDetach = positioning?.hideWhenDetached ?? true;
   useEffect(() => {
     const el = positionerRef.current;
-    if (!open || !el || !closeOnDetach) return;
+    if (!open || !el) return;
     // zag leaves `visibility: hidden` on the positioner when the menu closes
     // detached (kept until now so the exit animation stays hidden). Clear it
-    // as the menu reopens; the next placement sets it again if the trigger is
+    // as the menu reopens — also after a caller opts out, since zag stops
+    // touching it then. The next placement sets it again if the trigger is
     // still out of view, and that transition closes the menu.
     el.style.removeProperty('visibility');
     el.style.removeProperty('pointer-events');
+    if (!closeOnDetach) return;
     let wasHidden = false;
     const observer = new MutationObserver(() => {
       const hidden = el.style.visibility === 'hidden';
