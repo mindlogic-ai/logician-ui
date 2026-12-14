@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { CSSProperties, Fragment } from 'react';
 import { Box, Flex, SystemStyleObject } from '@chakra-ui/react';
 
 import { FileItemProps } from '@/components/FileItem/FileItem.types';
@@ -29,6 +29,7 @@ export const FileItem = ({
   isDeleting = false,
   isDownloading = false,
   css: cssProp,
+  style,
   ...rest
 }: FileItemProps) => {
   const translate = useTranslate();
@@ -66,7 +67,7 @@ export const FileItem = ({
       // past the padding. Merged first, so a caller's `css` (e.g. a tighter
       // `iconButtonHitLimit` for `py={0}`) still wins.
       // A `css` array is passed through as before (Chakra 3.30 does not apply
-      // arrays on a plain Flex, so there is nothing to merge into).
+      // arrays on a plain Flex), and the cap then rides on `style` instead.
       css={
         Array.isArray(cssProp)
           ? cssProp
@@ -74,6 +75,14 @@ export const FileItem = ({
               iconButtonHitLimit({ block: '0.5em' }),
               cssProp as SystemStyleObject | undefined
             )
+      }
+      style={
+        Array.isArray(cssProp)
+          ? {
+              ...(iconButtonHitLimit({ block: '0.5em' }) as CSSProperties),
+              ...style,
+            }
+          : style
       }
       {...rest}
     >

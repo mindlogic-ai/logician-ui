@@ -277,6 +277,12 @@ describe('iconButtonHitLimit', () => {
       <>
         <FileItem data-testid="file" fileName="a.pdf" onFileDelete={() => {}} />
         <FileItem
+          data-testid="arr"
+          fileName="c.pdf"
+          onFileDelete={() => {}}
+          css={[]}
+        />
+        <FileItem
           data-testid="tight"
           fileName="b.pdf"
           py={0}
@@ -290,6 +296,11 @@ describe('iconButtonHitLimit', () => {
         r.style.getPropertyValue('--icon-button-hit-block').trim()
       );
     expect(cap('file')).toEqual(['0.5em']);
+    expect(
+      screen
+        .getByTestId('arr')
+        .style.getPropertyValue('--icon-button-hit-block')
+    ).toBe('0.5em');
     expect(cap('tight')).toEqual(['0px']);
     expect(getComputedStyle(screen.getByTestId('tight')).color).toBe(
       'rgb(255, 0, 0)'
