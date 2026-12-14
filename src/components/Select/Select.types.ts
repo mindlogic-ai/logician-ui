@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { FieldPositioning } from './fieldPositioning';
+
 export type SelectSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
@@ -49,6 +51,16 @@ interface FieldBaseProps<T> {
   required?: boolean;
   name?: string;
   width?: string | number;
+  /**
+   * Floating-menu placement, passed to the root's `positioning`. Merged over
+   * the field default `{ hideWhenDetached: true }` (plus `sameWidth: true` on
+   * `SelectField`). When a scroll container clips the trigger out of view —
+   * e.g. under a fixed header — `SelectField` closes its menu and
+   * `ComboboxField` hides it until the trigger comes back, instead of leaving
+   * the menu floating over the header. Pass `{ hideWhenDetached: false }` to
+   * opt out.
+   */
+  positioning?: FieldPositioning;
 }
 
 export interface SelectFieldProps<T = string> extends FieldBaseProps<T> {

@@ -1,11 +1,16 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createListCollection, Portal } from '@chakra-ui/react';
 
 import { staggerProps } from '@/utils/staggerProps';
 
+import { fieldPositioning } from './fieldPositioning';
 import { Select } from './Select';
 import { ghostContentStyles } from './Select.styles';
 import { SelectFieldProps } from './Select.types';
+
+// Chakra's Select.Root sets `sameWidth` through its own default `positioning`
+// prop, which any explicit `positioning` replaces rather than merges with.
+const SELECT_DEFAULT_POSITIONING = { sameWidth: true } as const;
 
 /**
  * Single-select dropdown with the Logician design-system styling applied.
@@ -32,6 +37,7 @@ export function SelectField<T = string>({
   variant = 'outline',
   width = variant === 'ghost' ? 'auto' : 'full',
   stagger = false,
+  positioning,
 }: SelectFieldProps<T>) {
   const collection = useMemo(
     () =>
@@ -44,12 +50,46 @@ export function SelectField<T = string>({
     [options]
   );
 
+  // Close the menu once it detaches. `hideWhenDetached` only sets
+  // `visibility: hidden` on the positioner, which drops the listbox's keyboard
+  // focus (Chakra moves focus into it on open) and leaves an open, hidden
+  // listbox that announces as expanded. Watching for that style and closing
+  // keeps the open state honest; zag returns focus to the trigger with
+  // `preventScroll`, so the page does not jump back. Off when the caller opts
+  // out of `hideWhenDetached`, so caller-managed visibility never closes it.
+  const [open, setOpen] = useState(false);
+  const positionerRef = useRef<HTMLDivElement>(null);
+  const closeOnDetach = positioning?.hideWhenDetached ?? true;
+  useEffect(() => {
+    const el = positionerRef.current;
+    if (!open || !el) return;
+    // zag leaves `visibility: hidden` on the positioner when the menu closes
+    // detached (kept until now so the exit animation stays hidden). Clear it
+    // as the menu reopens — also after a caller opts out, since zag stops
+    // touching it then. The next placement sets it again if the trigger is
+    // still out of view, and that transition closes the menu.
+    el.style.removeProperty('visibility');
+    el.style.removeProperty('pointer-events');
+    if (!closeOnDetach) return;
+    let wasHidden = false;
+    const observer = new MutationObserver(() => {
+      const hidden = el.style.visibility === 'hidden';
+      if (hidden && !wasHidden) setOpen(false);
+      wasHidden = hidden;
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ['style'] });
+    return () => observer.disconnect();
+  }, [open, closeOnDetach]);
+
   const toKeys = (val: T | null | undefined) =>
     val === null || val === undefined ? [] : [String(val)];
 
   return (
     <Select.Root
       collection={collection}
+      positioning={fieldPositioning(positioning, SELECT_DEFAULT_POSITIONING)}
+      open={open}
+      onOpenChange={(details) => setOpen(details.open)}
       size={size}
       width={width}
       invalid={invalid}
@@ -89,7 +129,7 @@ export function SelectField<T = string>({
         </Select.IndicatorGroup>
       </Select.Control>
       <Portal>
-        <Select.Positioner>
+        <Select.Positioner ref={positionerRef}>
           <Select.Content
             css={variant === 'ghost' ? ghostContentStyles : undefined}
           >

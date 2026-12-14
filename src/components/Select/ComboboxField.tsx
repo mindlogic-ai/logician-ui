@@ -1,6 +1,7 @@
 import { Portal, useFilter, useListCollection } from '@chakra-ui/react';
 
 import { Combobox } from './Combobox';
+import { fieldPositioning } from './fieldPositioning';
 import { ComboboxFieldProps, SelectOption } from './Select.types';
 
 /**
@@ -28,6 +29,7 @@ export function ComboboxField<T = string>({
   name,
   width = 'full',
   emptyText = 'No results found',
+  positioning,
 }: ComboboxFieldProps<T>) {
   const { contains } = useFilter({ sensitivity: 'base' });
   const { collection, filter } = useListCollection<SelectOption<T>>({
@@ -44,6 +46,7 @@ export function ComboboxField<T = string>({
   return (
     <Combobox.Root
       collection={collection}
+      positioning={fieldPositioning(positioning)}
       size={size}
       width={width}
       invalid={invalid}

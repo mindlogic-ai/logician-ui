@@ -96,6 +96,12 @@ Other props: `size` (`xs`–`lg`, default `md`), `invalid`, `disabled`,
 `null` when the selection is cleared. `ComboboxField` adds `emptyText`; it has
 no `variant` or `stagger`.
 
+`positioning` is passed to the root and merged over the default
+`{ hideWhenDetached: true }`. When a scroll moves the trigger out of view,
+`SelectField` closes its menu and `ComboboxField` hides it until the trigger
+comes back, instead of leaving it floating over the page header. Pass
+`{ hideWhenDetached: false }` to opt out.
+
 ## Clearing the value
 
 When "nothing chosen" is a valid value, let the user empty the field again: a
@@ -137,6 +143,11 @@ height. Do not pass a size, a colour or your own divider.
 `required`, `name`, `width`. `onChange`는 고른 값을 받고, 선택을 지우면 `null`을
 받습니다. `ComboboxField`에는 `emptyText`가 더 있고, `variant`와 `stagger`는
 없습니다.
+
+`positioning`은 루트에 그대로 전달되며 기본값 `{ hideWhenDetached: true }` 위에
+덮어씁니다. 스크롤로 트리거가 화면 밖으로 나가면 `SelectField`는 메뉴를 닫고,
+`ComboboxField`는 트리거가 다시 보일 때까지 메뉴를 숨깁니다. 메뉴가 페이지 헤더
+위에 떠 있지 않습니다. 끄려면 `{ hideWhenDetached: false }`를 넘깁니다.
 
 ## 선택 지우기
 
