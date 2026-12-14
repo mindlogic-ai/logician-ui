@@ -111,11 +111,10 @@ export const iconButtonHitLimit = (limit: {
 /**
  * Controls an IconButton's area must not cover. `*` first: stylis glues a
  * selector that starts with `:` onto the button's own class, which would only
- * match a neighbour with the identical style hash. Hidden controls do not
- * count.
+ * match a neighbour with the identical style hash.
  */
 const CONTROLS =
-  ':is(button, a[href], input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"], [role="combobox"]):not([hidden])';
+  ':is(button, a[href], input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"], [role="combobox"])';
 
 /**
  * A touch target of at least 44×44 around every IconButton, without changing
@@ -170,6 +169,8 @@ export const iconButtonHitArea: SystemStyleObject = {
     // Nested rather than `… + &::before`: Chakra's selector type only accepts
     // text on one side of `&`. Set on the button, so it overrides an
     // inherited cap only by making it tighter (0).
+    // A hidden control still counts: it takes no space, so the visible
+    // control before it is the real neighbour, and capping is the safe side.
     [`*${CONTROLS} + &`]: {
       [iconButtonHitVars.inlineStart]: '0px',
     },

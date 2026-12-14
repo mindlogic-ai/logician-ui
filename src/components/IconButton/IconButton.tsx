@@ -95,10 +95,13 @@ const IconButtonImpl = forwardRef(
 );
 
 /**
- * Whether style props or a `css` value style `::before` anywhere: `_before`,
- * or a `&::before` / `::before` selector, at any depth (state props such as
- * `_focusVisible={{ _before }}` included).
+ * Whether style props or a `css` value style the button's OWN `::before`:
+ * `_before`, `::before`, or a selector on the button itself such as
+ * `&::before` / `&:hover::before`, at any depth (state props such as
+ * `_focusVisible={{ _before }}` included). A descendant's `::before`
+ * (`& > span::before`) does not count.
  */
+const OWN_BEFORE = /^&?[^\s>+~]*::before$/;
 const usesBefore = (value: unknown, depth = 0): boolean => {
   if (!value || typeof value !== 'object' || depth > 4) return false;
   if (Array.isArray(value)) {
@@ -106,10 +109,12 @@ const usesBefore = (value: unknown, depth = 0): boolean => {
   }
   return Object.entries(value).some(
     ([key, entry]) =>
-      ((key === '_before' || key.includes('::before')) &&
+      ((key === '_before' || OWN_BEFORE.test(key)) &&
         !!entry &&
         typeof entry === 'object') ||
-      ((key.startsWith('_') || key.startsWith('&') || key.startsWith('@')) &&
+      ((key.startsWith('_') ||
+        key.startsWith('@') ||
+        (key.startsWith('&') && !/[\s>+~]/.test(key))) &&
         usesBefore(entry, depth + 1))
   );
 };

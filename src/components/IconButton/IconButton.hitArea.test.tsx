@@ -181,6 +181,23 @@ describe('IconButton touch hit area', () => {
     expect(area).toHaveLength(0);
   });
 
+  it("styling a child's ::before keeps the area", () => {
+    wrap(
+      <IconButton
+        aria-label="알림"
+        css={{ '& > span::before': { content: '"•"' } }}
+      >
+        <span />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '알림' });
+    const area = rulesFor(button, '::before').filter(
+      (r) =>
+        inCoarseMedia(r) && r.style.getPropertyValue('position') === 'absolute'
+    );
+    expect(area).toHaveLength(1);
+  });
+
   it('a call-site css can still turn it off', () => {
     wrap(
       <IconButton
@@ -227,21 +244,21 @@ describe('iconButtonHitLimit', () => {
     expect(varRules(row, '--icon-button-hit-block')).toHaveLength(1);
   });
 
-  it('FileItem caps its buttons at the row padding, and a caller css adds to it', () => {
+  it("FileItem caps its buttons at the row padding and leaves the caller's css alone", () => {
     wrap(
       <FileItem
         data-testid="file"
         fileName="a.pdf"
         onFileDelete={() => {}}
-        css={{ '&:hover': { bg: 'bg.muted' } }}
+        css={{ color: 'red' }}
+        style={{ opacity: 0.9 }}
       />
     );
     const row = screen.getByTestId('file');
-    const caps = varRules(row, '--icon-button-hit-block');
-    expect(caps).toHaveLength(1);
-    expect(
-      caps[0].style.getPropertyValue('--icon-button-hit-block').trim()
-    ).toBe('0.5rem');
+    // Set as an inline custom property, so it never goes through `css`.
+    expect(row.style.getPropertyValue('--icon-button-hit-block')).toBe('0.5em');
+    expect(row.style.opacity).toBe('0.9');
+    expect(getComputedStyle(row).color).toBe('rgb(255, 0, 0)');
   });
 
   it('NavList keeps a trailing action to its own height and the space after it', () => {
