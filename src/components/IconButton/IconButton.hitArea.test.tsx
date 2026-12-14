@@ -134,7 +134,7 @@ describe('IconButton touch hit area', () => {
     expect(gapRules[0].selectorText).toMatch(/>\s*:is\(button/);
   });
 
-  it('reaches only half the declared gap toward a control after it', () => {
+  it('reaches only half the declared gap toward a control after it (or after hidden ones)', () => {
     wrap(
       <IconButton aria-label="검색" size="sm">
         <TrashIcon />
@@ -142,12 +142,14 @@ describe('IconButton touch hit area', () => {
     );
     const button = screen.getByRole('button', { name: '검색' });
     const ahead = varRules(button, '--icon-button-hit-neighbour-end');
-    expect(ahead).toHaveLength(3);
-    for (const rule of ahead) {
-      expect(rule.selectorText).toMatch(/:has\(\+/);
-      expect(rule.selectorText).toMatch(/button/);
-      expect(rule.selectorText).toMatch(/input/);
-    }
+    expect(ahead).toHaveLength(1);
+    expect(ahead[0].selectorText).toMatch(/:has\(\+/);
+    // the direct neighbour and up to two hidden elements in between
+    expect(ahead[0].selectorText.match(/\+/g)?.length).toBe(6);
+    // half the declared gap plus the border; no gap declared = 0 + border
+    expect(
+      ahead[0].style.getPropertyValue('--icon-button-hit-neighbour-end').trim()
+    ).toBe('calc(var(--icon-button-hit-gap, 0px) / 2 + 1px)');
   });
 
   it('keeps the ink size the call site chose', () => {

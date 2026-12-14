@@ -195,13 +195,9 @@ export const iconButtonHitArea: SystemStyleObject = {
     [`*${CONTROLS}:not([hidden]) + [hidden] + [hidden] + &`]: {
       [NEIGHBOUR_START]: HALF_GAP,
     },
-    [`&:has(+ ${CONTROLS}:not([hidden]))`]: { [NEIGHBOUR_END]: HALF_GAP },
-    [`&:has(+ [hidden] + ${CONTROLS}:not([hidden]))`]: {
-      [NEIGHBOUR_END]: HALF_GAP,
-    },
-    [`&:has(+ [hidden] + [hidden] + ${CONTROLS}:not([hidden]))`]: {
-      [NEIGHBOUR_END]: HALF_GAP,
-    },
+    // One `:has()` with a relative selector list, not three rules.
+    [`&:has(+ ${CONTROLS}:not([hidden]), + [hidden] + ${CONTROLS}:not([hidden]), + [hidden] + [hidden] + ${CONTROLS}:not([hidden]))`]:
+      { [NEIGHBOUR_END]: HALF_GAP },
     '&:is(:disabled, [aria-disabled="true"])::before': {
       pointerEvents: 'none',
     },
@@ -211,10 +207,10 @@ export const iconButtonHitArea: SystemStyleObject = {
 /**
  * Props for a row of controls: its `gap`, and the same gap told to its
  * IconButtons, so each touch area reaches half of it toward its neighbour and
- * the areas meet at the midpoint, centred on their icons. Spread it, so the
- * gap is a style prop and wins over a Stack's default gap (a `gap` inside
- * `css` loses to it, and the areas would then assume the wrong gap). Use a
- * length that does not depend on the button's font (px or rem).
+ * the areas meet at the midpoint, centred on their icons. Spread it first and
+ * pass no `gap` or `css` after it: the gap is a style prop so it wins over a
+ * Stack's default gap (a `gap` inside `css` loses to it), and a later `gap`
+ * or `css` would leave the areas assuming the wrong gap. px or rem only.
  *
  * ```tsx
  * <HStack {...iconButtonRow('4px')}>…</HStack>
@@ -223,8 +219,15 @@ export const iconButtonHitArea: SystemStyleObject = {
  * In a tight row the area is 44px tall but only as wide as the button plus
  * half of each gap; a full 44×44 needs `44px − size` of gap.
  */
+/**
+ * A plain CSS length. A spacing token (`'1'`) would set the flex gap but
+ * leave the hit areas an invalid `calc()`, which collapses them, so tokens
+ * are refused by the type.
+ */
+export type IconButtonRowGap = `${number}px` | `${number}rem`;
+
 export const iconButtonRow = (
-  gap: string
+  gap: IconButtonRowGap
 ): { gap: string; css: SystemStyleObject } => ({
   gap,
   // Set on the row's own buttons and links, not on the row: the property
