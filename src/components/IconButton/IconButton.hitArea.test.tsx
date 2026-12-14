@@ -247,15 +247,36 @@ describe('IconButton touch hit area', () => {
 });
 
 describe('iconButtonHitLimit', () => {
-  it('FileItem puts its cap before a caller css array, so the caller wins', () => {
-    expect(withRowHitCap([iconButtonHitLimit({ block: '0px' })])).toEqual([
-      { '--icon-button-hit-block': '0.5em' },
-      { '--icon-button-hit-block': '0px' },
-    ]);
-    expect(withRowHitCap({ color: 'red' })).toEqual({
-      '--icon-button-hit-block': '0.5em',
-      color: 'red',
-    });
+  it('FileItem merges its cap and a caller css array into one object, caller last', () => {
+    expect(
+      withRowHitCap([{ color: 'red' }, iconButtonHitLimit({ block: '0px' })])
+    ).toEqual({ '--icon-button-hit-block': '0px', color: 'red' });
+    expect(withRowHitCap([])).toEqual({ '--icon-button-hit-block': '0.5em' });
+    wrap(
+      <>
+        <FileItem
+          data-testid="arr-empty"
+          fileName="a.pdf"
+          onFileDelete={() => {}}
+          css={[]}
+        />
+        <FileItem
+          data-testid="arr-tight"
+          fileName="b.pdf"
+          onFileDelete={() => {}}
+          css={[{ color: 'red' }, iconButtonHitLimit({ block: '0px' })]}
+        />
+      </>
+    );
+    const cap = (id: string) =>
+      varRules(screen.getByTestId(id), '--icon-button-hit-block').map((r) =>
+        r.style.getPropertyValue('--icon-button-hit-block').trim()
+      );
+    expect(cap('arr-empty')).toEqual(['0.5em']);
+    expect(cap('arr-tight')).toEqual(['0px']);
+    expect(getComputedStyle(screen.getByTestId('arr-tight')).color).toBe(
+      'rgb(255, 0, 0)'
+    );
   });
 
   it('sets only the sides it is given', () => {

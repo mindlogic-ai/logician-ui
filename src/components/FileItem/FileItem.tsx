@@ -21,17 +21,17 @@ import { Tooltip } from '../Tooltip';
 
 /**
  * FileItem's `css`: the row's IconButton touch cap first, then the caller's
- * styles, so a caller's tighter `iconButtonHitLimit` still wins. An array
- * keeps its shape with the cap as its first entry (Chakra 3.38 applies
- * arrays on a plain Flex; 3.30 does not).
+ * styles, merged into one object so a caller's tighter `iconButtonHitLimit`
+ * still wins. An array is flattened in order, because Chakra 3.30 does not
+ * apply `css` arrays on a plain Flex (3.38 does; one object works on both).
  */
 export const withRowHitCap = (
   cssProp: FileItemProps['css']
-): FileItemProps['css'] => {
-  const cap = iconButtonHitLimit({ block: '0.5em' });
-  return Array.isArray(cssProp)
-    ? [cap, ...cssProp]
-    : mergeCss(cap, cssProp as SystemStyleObject | undefined);
+): SystemStyleObject => {
+  const entries = (Array.isArray(cssProp) ? cssProp : [cssProp]).filter(
+    (entry): entry is SystemStyleObject => !!entry && typeof entry === 'object'
+  );
+  return mergeCss(iconButtonHitLimit({ block: '0.5em' }), ...entries);
 };
 
 export const FileItem = ({
