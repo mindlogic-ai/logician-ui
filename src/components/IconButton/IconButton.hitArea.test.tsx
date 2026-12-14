@@ -1,10 +1,13 @@
-import { ChakraProvider, HStack } from '@chakra-ui/react';
+import { ChakraProvider, Flex, HStack } from '@chakra-ui/react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { system } from '../../theme';
+import { FileItem } from '../FileItem';
 import { TrashIcon } from '../Icon';
+import { NavList } from '../NavList';
 import { IconButton } from './IconButton';
+import { iconButtonHitLimit } from './IconButton.styles';
 
 /**
  * The 44px touch target is a centred `::before`, inside `@media (pointer:
@@ -52,8 +55,12 @@ const inCoarseMedia = (rule: CSSRule) => {
   return false;
 };
 
+/** Rules for `el`'s own classes that set at least one custom property. */
+const varRules = (el: HTMLElement, name: string) =>
+  rulesFor(el, '').filter((r) => r.style.getPropertyValue(name) !== '');
+
 describe('IconButton touch hit area', () => {
-  it('adds a centred 44px ::before, on coarse pointers only', () => {
+  it('adds a centred ::before capped by the inherited limits, on coarse pointers only', () => {
     wrap(
       <IconButton aria-label="삭제" size="sm">
         <TrashIcon />
@@ -61,18 +68,24 @@ describe('IconButton touch hit area', () => {
     );
     const button = screen.getByRole('button', { name: '삭제' });
     const before = rulesFor(button, '::before').filter(
-      (r) => !r.selectorText.includes('+')
+      (r) => r.style.getPropertyValue('position') === 'absolute'
     );
 
-    expect(before.length).toBeGreaterThan(0);
-    expect(before.every(inCoarseMedia)).toBe(true);
-    const style = before[0].style;
-    expect(style.getPropertyValue('position')).toBe('absolute');
-    expect(style.getPropertyValue('content')).toMatch(/""|''/);
-    expect(style.cssText).toContain('min(0px, calc((100% - 44px) / 2))');
+    expect(before).toHaveLength(1);
+    expect(inCoarseMedia(before[0])).toBe(true);
+    const css = before[0].style.cssText;
+    expect(css).toMatch(/content:\s*(""|'')/);
+    expect(css).toContain('min(0px, calc((100% - 44px) / 2))');
+    for (const cap of [
+      '--icon-button-hit-block',
+      '--icon-button-hit-inline-start',
+      '--icon-button-hit-inline-end',
+    ]) {
+      expect(css).toContain(`var(${cap}, 44px)`);
+    }
   });
 
-  it('does not reach back over a control right before it', () => {
+  it('does not reach back over a control right before it, whatever its class', () => {
     wrap(
       <HStack gap={1}>
         <IconButton aria-label="수정" size="sm">
@@ -84,21 +97,35 @@ describe('IconButton touch hit area', () => {
       </HStack>
     );
     const second = screen.getByRole('button', { name: '삭제' });
-    const sibling = rulesFor(second, '::before').filter((r) =>
-      r.selectorText.includes('+')
+    const sibling = varRules(second, '--icon-button-hit-inline-start').filter(
+      (r) => r.selectorText.includes('+')
     );
 
-    expect(sibling.length).toBeGreaterThan(0);
-    expect(sibling.every(inCoarseMedia)).toBe(true);
-    // The neighbour is matched by element/role, not by this button's own
-    // class: 수정 (ghost) and 삭제 (destructive) have different classes.
-    const [ownClass] = Array.from(second.classList).filter((c) =>
-      sibling[0].selectorText.includes(`.${c}`)
-    );
+    expect(sibling).toHaveLength(1);
+    expect(inCoarseMedia(sibling[0])).toBe(true);
+    expect(
+      sibling[0].style.getPropertyValue('--icon-button-hit-inline-start').trim()
+    ).toBe('0px');
+    // 수정 (ghost) and 삭제 (destructive) have different classes, so the
+    // neighbour must be matched by element/role, not by this button's class.
     const [neighbour] = sibling[0].selectorText.split('+');
     expect(neighbour).toMatch(/button/);
-    expect(neighbour).not.toContain(`.${ownClass}`);
-    expect(sibling[0].style.cssText).toMatch(/inset-inline-start:\s*0/);
+    for (const c of Array.from(second.classList)) {
+      expect(neighbour).not.toContain(`.${c}`);
+    }
+  });
+
+  it('does not reach forward over an input or link right after it', () => {
+    wrap(
+      <IconButton aria-label="검색" size="sm">
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '검색' });
+    const ahead = varRules(button, '--icon-button-hit-inline-end');
+    expect(ahead).toHaveLength(1);
+    expect(ahead[0].selectorText).toMatch(/:has\(\+/);
+    expect(ahead[0].selectorText).toMatch(/input/);
   });
 
   it('keeps the ink size the call site chose', () => {
@@ -108,11 +135,50 @@ describe('IconButton touch hit area', () => {
       </IconButton>
     );
     const button = screen.getByRole('button', { name: '삭제' });
-    // No min-width/height or padding is added to the button itself.
+    // The coarse-pointer rules on the button itself set only custom
+    // properties: no size, padding or margin.
     const own = rulesFor(button, '').filter(
       (r) => !r.selectorText.includes('::before') && inCoarseMedia(r)
     );
-    expect(own).toHaveLength(0);
+    for (const rule of own) {
+      for (const prop of Array.from(rule.style)) {
+        expect(prop.startsWith('--')).toBe(true);
+      }
+    }
+  });
+
+  it("a disabled button's extra area takes no taps", () => {
+    wrap(
+      <IconButton aria-label="이전" size="sm" disabled>
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '이전' });
+    const off = rulesFor(button, '::before').filter(
+      (r) => r.style.getPropertyValue('pointer-events') === 'none'
+    );
+    expect(off).toHaveLength(1);
+    expect(off[0].selectorText).toMatch(/disabled/);
+  });
+
+  it('a call site that styles _before keeps it and gets no area', () => {
+    wrap(
+      <IconButton
+        aria-label="알림"
+        _before={{
+          content: '""',
+          position: 'absolute',
+          top: '-1',
+          right: '-1',
+          boxSize: '2',
+        }}
+      >
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '알림' });
+    const area = rulesFor(button, '::before').filter(inCoarseMedia);
+    expect(area).toHaveLength(0);
   });
 
   it('a call-site css can still turn it off', () => {
@@ -131,5 +197,72 @@ describe('IconButton touch hit area', () => {
       (r) => r.style.getPropertyValue('display') === 'none'
     );
     expect(hidden.length).toBeGreaterThan(0);
+  });
+});
+
+describe('iconButtonHitLimit', () => {
+  it('sets only the sides it is given', () => {
+    expect(iconButtonHitLimit({ block: '0px' })).toEqual({
+      '--icon-button-hit-block': '0px',
+    });
+    expect(
+      iconButtonHitLimit({ inlineStart: '0px', inlineEnd: '4px' })
+    ).toEqual({
+      '--icon-button-hit-inline-start': '0px',
+      '--icon-button-hit-inline-end': '4px',
+    });
+  });
+
+  it('reaches IconButtons through a wrapper', () => {
+    wrap(
+      <Flex data-testid="row" css={iconButtonHitLimit({ block: '0px' })}>
+        <span>
+          <IconButton aria-label="삭제" size="sm">
+            <TrashIcon />
+          </IconButton>
+        </span>
+      </Flex>
+    );
+    const row = screen.getByTestId('row');
+    expect(varRules(row, '--icon-button-hit-block')).toHaveLength(1);
+  });
+
+  it('FileItem caps its buttons at the row padding, and a caller css adds to it', () => {
+    wrap(
+      <FileItem
+        data-testid="file"
+        fileName="a.pdf"
+        onFileDelete={() => {}}
+        css={{ '&:hover': { bg: 'bg.muted' } }}
+      />
+    );
+    const row = screen.getByTestId('file');
+    const caps = varRules(row, '--icon-button-hit-block');
+    expect(caps).toHaveLength(1);
+    expect(
+      caps[0].style.getPropertyValue('--icon-button-hit-block').trim()
+    ).toBe('0.5rem');
+  });
+
+  it('NavList keeps a trailing action to its own height and the space after it', () => {
+    wrap(
+      <NavList aria-label="최근 대화">
+        <NavList.Item
+          href="#a"
+          trailingAction={
+            <IconButton aria-label="더 보기" size="xs">
+              <TrashIcon />
+            </IconButton>
+          }
+        >
+          보고서
+        </NavList.Item>
+      </NavList>
+    );
+    const slot = document.querySelector<HTMLElement>(
+      '[data-part="trailing-action"]'
+    )!;
+    expect(varRules(slot, '--icon-button-hit-block')).toHaveLength(1);
+    expect(varRules(slot, '--icon-button-hit-inline-start')).toHaveLength(1);
   });
 });

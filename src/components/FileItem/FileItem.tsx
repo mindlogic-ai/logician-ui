@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Box, Flex } from '@chakra-ui/react';
+import { Box, Flex, SystemStyleObject } from '@chakra-ui/react';
 
 import { FileItemProps } from '@/components/FileItem/FileItem.types';
 import {
@@ -9,11 +9,12 @@ import {
   FileIcon,
   TrashIcon,
 } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
+import { IconButton, iconButtonHitLimit } from '@/components/IconButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Subtext, Subtitle, Text } from '@/components/Typography';
 import { useTranslate } from '@/hooks/useTranslate';
 import { formatFileSize } from '@/utils/formatFileSize';
+import { mergeCss } from '@/utils/mergeCss';
 
 import { Spinner } from '../Spinner';
 import { Tooltip } from '../Tooltip';
@@ -27,6 +28,7 @@ export const FileItem = ({
   fileSize,
   isDeleting = false,
   isDownloading = false,
+  css: cssProp,
   ...rest
 }: FileItemProps) => {
   const translate = useTranslate();
@@ -58,13 +60,13 @@ export const FileItem = ({
       }}
       // Rows in a FileList are about 35px apart, so IconButton's 44px touch
       // area would reach into the next row's buttons, and a tap just under a
-      // file's delete icon could land on the next file's. Keep the area's
-      // height inside this row's own padding (`py`).
-      css={{
-        '@media (pointer: coarse)': {
-          '& button::before': { insetBlock: '-2' },
-        },
-      }}
+      // file's delete icon could land on the next file's. Cap its height at
+      // this row's own padding (`py={2}` = 0.5rem). A caller's `css` adds to
+      // it rather than replacing it.
+      css={mergeCss(
+        iconButtonHitLimit({ block: '0.5rem' }),
+        cssProp as SystemStyleObject | undefined
+      )}
       {...rest}
     >
       <Flex w="60%" alignItems="center" gap={2}>

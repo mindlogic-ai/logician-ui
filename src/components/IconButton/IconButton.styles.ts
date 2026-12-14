@@ -63,20 +63,59 @@ export const iconButtonVariantStyles: Record<IconButtonVariant, StyleProps> = {
 export const ICON_BUTTON_MIN_HIT = '44px';
 
 /**
- * How far the hit area reaches past each edge of a button smaller than
- * 44px: half the shortfall, and 0 once the button is 44px or larger. Top and
- * bottom percentages resolve against the button's height and left/right
- * against its width, so one value centres the area on both axes.
+ * The custom properties a parent sets to cap how far its IconButtons' touch
+ * area may reach past their drawn edge. Custom properties inherit, so a cap
+ * set on a row or slot reaches every IconButton inside it, through any
+ * wrapper, and touches nothing else. Set them with `iconButtonHitLimit`.
  */
-const HIT_OUTSET = `min(0px, calc((100% - ${ICON_BUTTON_MIN_HIT}) / 2))`;
+export const iconButtonHitVars = {
+  block: '--icon-button-hit-block',
+  inlineStart: '--icon-button-hit-inline-start',
+  inlineEnd: '--icon-button-hit-inline-end',
+} as const;
 
 /**
- * A control a following IconButton's hit area must not cover. The leading `*`
- * matters: stylis glues a selector that starts with `:` onto the button's own
- * class, which would only match a neighbour with the identical style hash.
+ * How far the area reaches past one edge: half the shortfall to 44px (0 once
+ * the button is 44px or larger), and never more than the parent's cap.
+ * Top/bottom percentages resolve against the button's height and
+ * left/right against its width, so the same value centres it on both axes.
+ * Insets are negative outward, hence `max` of two negatives = the smaller
+ * reach.
  */
-const PRECEDING_CONTROL =
-  '*:is(button, a[href], input, select, textarea, [role="button"], [role="checkbox"], [role="switch"], [role="tab"])';
+const hitOutset = (capVar: string) =>
+  `max(min(0px, calc((100% - ${ICON_BUTTON_MIN_HIT}) / 2)), calc(-1 * var(${capVar}, ${ICON_BUTTON_MIN_HIT})))`;
+
+/**
+ * Cap the touch area of every IconButton inside an element, for dense rows
+ * where 44px would reach into the next row or over the row's own control.
+ * Values are lengths past the drawn edge (`'0px'` = none on that side).
+ *
+ * ```tsx
+ * <Flex py={2} css={iconButtonHitLimit({ block: '0.5rem' })}>…</Flex>
+ * ```
+ */
+export const iconButtonHitLimit = (limit: {
+  block?: string;
+  inlineStart?: string;
+  inlineEnd?: string;
+}): SystemStyleObject => ({
+  ...(limit.block !== undefined && { [iconButtonHitVars.block]: limit.block }),
+  ...(limit.inlineStart !== undefined && {
+    [iconButtonHitVars.inlineStart]: limit.inlineStart,
+  }),
+  ...(limit.inlineEnd !== undefined && {
+    [iconButtonHitVars.inlineEnd]: limit.inlineEnd,
+  }),
+});
+
+/**
+ * Controls an IconButton's area must not cover. `*` first: stylis glues a
+ * selector that starts with `:` onto the button's own class, which would only
+ * match a neighbour with the identical style hash. Hidden controls do not
+ * count.
+ */
+const CONTROLS =
+  ':is(button, a[href], input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"], [role="combobox"]):not([hidden])';
 
 /**
  * A touch target of at least 44×44 around every IconButton, without changing
@@ -93,34 +132,50 @@ const PRECEDING_CONTROL =
  * same reasoning, as `noZoomOnFocus` and the Select clear trigger: it is a
  * property of the input device, not of the viewport width.
  *
- * **Neighbours.** Chakra's button is `position: relative` + `isolation:
- * isolate`, so each button paints and hit-tests as one layer in DOM order: a
- * later button's area would sit on top of the earlier button's visible edge
- * when the gap between them is under the outset (6px for a 32px button). A
- * z-index cannot lift the earlier one back over it from inside that isolated
- * layer. So an IconButton directly after another control does not reach back
- * toward it (`inset-inline-start: 0`); the earlier control's own area fills
- * the gap and is painted under this button's visible box. Every visible box
- * therefore keeps its own taps. The cost is that such a button's area is
- * shorter on its leading side.
+ * **Neighbours in a row.** Chakra's button is `position: relative` +
+ * `isolation: isolate`, so each button paints and hit-tests as one layer in
+ * DOM order: a later button's area would sit on top of the earlier button's
+ * visible edge when the gap is under the reach (6px for a 32px button), and
+ * no z-index inside that isolated layer can lift the earlier one back. So:
+ * - an IconButton right after a control does not reach back toward it; the
+ *   earlier control's own area fills the gap and paints under this button;
+ * - an IconButton right before a control that is usually not positioned (an
+ *   input, link, label) does not reach forward over it, because that control
+ *   would paint under this button's `::before`.
+ * Every visible box therefore keeps its own taps. The cost is a shorter area
+ * on that side.
  *
- * A component that puts an IconButton in a tight slot next to its own
- * control, where the button is not a direct sibling of it, confines the area
- * itself: `NavListItem`'s trailing action is the case in this library.
+ * **Rows stacked closer than 44px** (file lists, nav lists, menus) need a cap
+ * from the parent, `iconButtonHitLimit` — `FileItem` and `NavListItem` set
+ * one. Vertical stacks of bare IconButtons closer than the reach, and
+ * `row-reverse` rows, are not detected; cap them the same way.
  *
- * An ancestor with `overflow: hidden` clips the area like anything else.
+ * A disabled IconButton's extra area does not take taps. A call site that
+ * styles `_before` itself gets no area (see `IconButton`). Like any
+ * absolutely positioned box, the area adds to a scroll container's
+ * overflow when it reaches past the container's padding edge.
  */
 export const iconButtonHitArea: SystemStyleObject = {
   '@media (pointer: coarse)': {
     '&::before': {
       content: '""',
       position: 'absolute',
-      inset: HIT_OUTSET,
+      insetBlock: hitOutset(iconButtonHitVars.block),
+      insetInlineStart: hitOutset(iconButtonHitVars.inlineStart),
+      insetInlineEnd: hitOutset(iconButtonHitVars.inlineEnd),
     },
-    // Nested rather than `… + &::before`: Chakra's selector type only
-    // accepts text on one side of `&`. The emitted CSS is the same.
-    [`${PRECEDING_CONTROL} + &`]: {
-      '&::before': { insetInlineStart: 0 },
+    // Nested rather than `… + &::before`: Chakra's selector type only accepts
+    // text on one side of `&`. Set on the button, so it overrides an
+    // inherited cap only by making it tighter (0).
+    [`*${CONTROLS} + &`]: {
+      [iconButtonHitVars.inlineStart]: '0px',
+    },
+    [`&:has(+ :is(input, select, textarea, a[href], label, summary):not([hidden]))`]:
+      {
+        [iconButtonHitVars.inlineEnd]: '0px',
+      },
+    '&:is(:disabled, [aria-disabled="true"])::before': {
+      pointerEvents: 'none',
     },
   },
 };

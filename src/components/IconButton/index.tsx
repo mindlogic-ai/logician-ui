@@ -5,6 +5,8 @@ export {
   iconButtonColorPalettes,
   iconButtonColorPaletteStyles,
   iconButtonHitArea,
+  iconButtonHitLimit,
+  iconButtonHitVars,
   iconButtonVariants,
   iconButtonVariantStyles,
 } from './IconButton.styles';

@@ -58,6 +58,9 @@ const IconButtonImpl = forwardRef(
     }
 
     const styles = getIconButtonStyles(variant, isDestructive);
+    // A call site that draws its own `::before` (a dot, a ring) keeps it:
+    // the touch area would otherwise replace its insets on touch screens.
+    const ownsBefore = usesBefore(rest) || usesBefore(cssProp);
 
     return (
       <ChakraIconButton
@@ -80,13 +83,36 @@ const IconButtonImpl = forwardRef(
         // adds to it instead of dropping it. Passed as an array so Chakra
         // normalizes each entry (responsive values survive). The 44px touch
         // area goes first so a call site can still override it.
-        css={cssList(iconButtonHitArea, cssList(styles.css, cssProp))}
+        css={cssList(
+          ownsBefore ? undefined : iconButtonHitArea,
+          cssList(styles.css, cssProp)
+        )}
       >
         {children}
       </ChakraIconButton>
     );
   }
 );
+
+/**
+ * Whether style props or a `css` value style `::before` anywhere: `_before`,
+ * or a `&::before` / `::before` selector, at any depth (state props such as
+ * `_focusVisible={{ _before }}` included).
+ */
+const usesBefore = (value: unknown, depth = 0): boolean => {
+  if (!value || typeof value !== 'object' || depth > 4) return false;
+  if (Array.isArray(value)) {
+    return value.some((entry) => usesBefore(entry, depth + 1));
+  }
+  return Object.entries(value).some(
+    ([key, entry]) =>
+      ((key === '_before' || key.includes('::before')) &&
+        !!entry &&
+        typeof entry === 'object') ||
+      ((key.startsWith('_') || key.startsWith('&') || key.startsWith('@')) &&
+        usesBefore(entry, depth + 1))
+  );
+};
 
 /** Type-level polymorphism over the same runtime — see the note on `Button`. */
 IconButtonImpl.displayName = 'IconButton';

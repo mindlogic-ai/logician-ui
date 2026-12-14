@@ -199,10 +199,12 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
     },
   },
   render: ({ showHitArea }) => {
+    // Drawn from the wrapper: a `::before` style passed to an IconButton
+    // itself means "I draw my own ::before", and it then gets no area.
     const outline = showHitArea
       ? {
           '@media (pointer: coarse)': {
-            '&::before': {
+            '& button::before': {
               outline: '1px dashed',
               outlineColor: 'danger.fg',
             },
@@ -210,7 +212,13 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
         }
       : undefined;
     return (
-      <VStack align="start" gap={8} p={4} data-testid="hit-area-specimens">
+      <VStack
+        align="start"
+        gap={8}
+        p={4}
+        data-testid="hit-area-specimens"
+        css={outline}
+      >
         <VStack align="start" gap={2}>
           <Text fontSize="sm" color="fg.muted">
             <T
@@ -219,10 +227,10 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
             />
           </Text>
           <HStack gap={1} data-testid="row-xs">
-            <IconButton aria-label="수정" size="xs" css={outline}>
+            <IconButton aria-label="수정" size="xs">
               <EditIcon />
             </IconButton>
-            <IconButton aria-label="삭제" size="xs" isDestructive css={outline}>
+            <IconButton aria-label="삭제" size="xs" isDestructive>
               <TrashIcon />
             </IconButton>
           </HStack>
@@ -235,13 +243,13 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
             />
           </Text>
           <HStack gap={1} data-testid="row-sm">
-            <IconButton aria-label="복사" size="sm" css={outline}>
+            <IconButton aria-label="복사" size="sm">
               <CopyIcon />
             </IconButton>
-            <IconButton aria-label="공유" size="sm" css={outline}>
+            <IconButton aria-label="공유" size="sm">
               <ShareIcon />
             </IconButton>
-            <IconButton aria-label="내려받기" size="sm" css={outline}>
+            <IconButton aria-label="내려받기" size="sm">
               <DownloadIcon />
             </IconButton>
           </HStack>
@@ -250,12 +258,7 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
           <Text fontSize="sm" color="fg.muted">
             <T en="Alone: md (35px)" ko="단독: md(35px)" />
           </Text>
-          <IconButton
-            aria-label="추가"
-            size="md"
-            css={outline}
-            data-testid="alone-md"
-          >
+          <IconButton aria-label="추가" size="md" data-testid="alone-md">
             <PlusIcon />
           </IconButton>
         </VStack>
@@ -270,7 +273,6 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
             aria-label="보내기"
             size="2xl"
             variant="action"
-            css={outline}
             data-testid="alone-xl"
           >
             <SendIcon />
