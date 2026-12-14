@@ -55,30 +55,29 @@ export function SelectField<T = string>({
   // focus (Chakra moves focus into it on open) and leaves an open, hidden
   // listbox that announces as expanded. Watching for that style and closing
   // keeps the open state honest; zag returns focus to the trigger with
-  // `preventScroll`, so the page does not jump back. A caller that opts out of
-  // `hideWhenDetached` never gets the style, so this never fires for them.
+  // `preventScroll`, so the page does not jump back. Off when the caller opts
+  // out of `hideWhenDetached`, so caller-managed visibility never closes it.
   const [open, setOpen] = useState(false);
   const positionerRef = useRef<HTMLDivElement>(null);
+  const closeOnDetach = positioning?.hideWhenDetached ?? true;
   useEffect(() => {
     const el = positionerRef.current;
-    if (!open || !el) return;
-    // React to the visible -> hidden transition only. A `hidden` left over from
-    // an earlier detach must not close a menu that was just reopened; the first
-    // placement clears it when the trigger is in view.
-    let wasHidden = el.style.visibility === 'hidden';
+    if (!open || !el || !closeOnDetach) return;
+    // zag leaves `visibility: hidden` on the positioner when the menu closes
+    // detached (kept until now so the exit animation stays hidden). Clear it
+    // as the menu reopens; the next placement sets it again if the trigger is
+    // still out of view, and that transition closes the menu.
+    el.style.removeProperty('visibility');
+    el.style.removeProperty('pointer-events');
+    let wasHidden = false;
     const observer = new MutationObserver(() => {
       const hidden = el.style.visibility === 'hidden';
       if (hidden && !wasHidden) setOpen(false);
       wasHidden = hidden;
     });
     observer.observe(el, { attributes: true, attributeFilter: ['style'] });
-    return () => {
-      observer.disconnect();
-      // zag leaves these on the positioner when the menu closes detached.
-      el.style.removeProperty('visibility');
-      el.style.removeProperty('pointer-events');
-    };
-  }, [open]);
+    return () => observer.disconnect();
+  }, [open, closeOnDetach]);
 
   const toKeys = (val: T | null | undefined) =>
     val === null || val === undefined ? [] : [String(val)];
