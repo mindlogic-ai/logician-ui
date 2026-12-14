@@ -181,7 +181,9 @@ export const iconButtonHitArea: SystemStyleObject = {
     // containing block too and moves nothing, so the area anchors itself.
     // `:where()` keeps it at zero specificity: a caller's own `translate`
     // (centring with `0 -50%`) always wins, and any value but `none` anchors.
-    '*:where(&)': { translate: '0 0' },
+    // Chakra's selector type wants `&` at an end; the emitted `:where()` is
+    // what keeps the specificity at zero, so the type is widened here only.
+    ...({ '*:where(&)': { translate: '0 0' } } as unknown as SystemStyleObject),
     '&::before': {
       content: '""',
       position: 'absolute',
