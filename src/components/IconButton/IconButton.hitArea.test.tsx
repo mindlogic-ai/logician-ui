@@ -212,13 +212,45 @@ describe('IconButton touch hit area', () => {
     const anchor = rulesFor(button, '').filter(
       (r) =>
         inCoarseMedia(r) &&
-        !r.selectorText.includes('::before') &&
+        r.selectorText.includes(':where(') &&
         r.style.getPropertyValue('translate') !== ''
     );
     expect(anchor.map((r) => r.style.getPropertyValue('translate'))).toEqual([
       '0 0',
     ]);
   });
+
+  it("a caller's translate wins over the anchor (zero specificity)", () => {
+    wrap(
+      <IconButton aria-label="닫기" translate="0 -50%">
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '닫기' });
+    const anchor = rulesFor(button, '').find(
+      (r) => inCoarseMedia(r) && r.style.getPropertyValue('translate') === '0 0'
+    );
+    expect(anchor?.selectorText).toMatch(/^\*?:where\(\./);
+    expect(areaRules(button)).toHaveLength(1);
+  });
+
+  it.each([
+    ['translate="none"', { translate: 'none' }],
+    ['css', { css: { translate: 'none' } }],
+    ['responsive', { translate: { base: 'none', md: '0 0' } }],
+  ])(
+    'a call site that clears the translate anchor (%s) gets no area',
+    (_name, props) => {
+      wrap(
+        <IconButton aria-label="닫기" {...(props as object)}>
+          <TrashIcon />
+        </IconButton>
+      );
+      expect(
+        areaRules(screen.getByRole('button', { name: '닫기' }))
+      ).toHaveLength(0);
+    }
+  );
 
   it('position="relative" (or absolute) keeps the area', () => {
     wrap(

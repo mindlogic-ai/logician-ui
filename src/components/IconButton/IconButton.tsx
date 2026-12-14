@@ -61,6 +61,12 @@ const IconButtonImpl = forwardRef(
     // A call site that draws its own `::before` (a dot, a ring) keeps it:
     // the touch area would otherwise replace its insets on touch screens.
     const ownsBefore = usesBefore(rest) || usesBefore(cssProp);
+    // The area anchors itself with a zero-specificity `translate: 0 0`. A
+    // caller that sets `translate="none"` removes that anchor, and with a
+    // static position it cannot see (a class-merged `asChild` one) the area
+    // could resolve against an ancestor, so that call site gets no area.
+    const clearsAnchor =
+      setsNone(rest, 'translate') || setsNone(cssProp, 'translate');
 
     return (
       <ChakraIconButton
@@ -84,7 +90,7 @@ const IconButtonImpl = forwardRef(
         // normalizes each entry (responsive values survive). The 44px touch
         // area goes first so a call site can still override it.
         css={cssList(
-          ownsBefore ? undefined : iconButtonHitArea,
+          ownsBefore || clearsAnchor ? undefined : iconButtonHitArea,
           cssList(styles.css, cssProp)
         )}
       >
@@ -128,6 +134,24 @@ const usesBefore = (value: unknown, depth = 0): boolean => {
         usesBefore(entry, depth + 1))
     );
   });
+};
+
+/** Whether a style value is `none` at any breakpoint (string, array, object). */
+const isNone = (value: unknown): boolean => {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value === 'none';
+  if (Array.isArray(value)) return value.some(isNone);
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some(isNone);
+  }
+  return false;
+};
+
+/** `key: 'none'` as a style prop, or at the top level of a `css` value/array. */
+const setsNone = (value: unknown, key: string): boolean => {
+  if (!value || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some((v) => setsNone(v, key));
+  return isNone((value as Record<string, unknown>)[key]);
 };
 
 /** Type-level polymorphism over the same runtime — see the note on `Button`. */

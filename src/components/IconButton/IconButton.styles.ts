@@ -179,7 +179,9 @@ export const iconButtonHitArea: SystemStyleObject = {
     // `<Drawer.CloseTrigger asChild position="static">` arrives as a merged
     // class that IconButton never sees. A non-`none` `translate` is a
     // containing block too and moves nothing, so the area anchors itself.
-    translate: '0 0',
+    // `:where()` keeps it at zero specificity: a caller's own `translate`
+    // (centring with `0 -50%`) always wins, and any value but `none` anchors.
+    '*:where(&)': { translate: '0 0' },
     '&::before': {
       content: '""',
       position: 'absolute',
