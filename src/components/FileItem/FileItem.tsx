@@ -65,10 +65,16 @@ export const FileItem = ({
       // button, whose 2xs type is smaller than the row's, so it never reaches
       // past the padding. Merged first, so a caller's `css` (e.g. a tighter
       // `iconButtonHitLimit` for `py={0}`) still wins.
-      css={mergeCss(
-        iconButtonHitLimit({ block: '0.5em' }),
-        cssProp as SystemStyleObject | undefined
-      )}
+      // A `css` array is passed through as before (Chakra 3.30 does not apply
+      // arrays on a plain Flex, so there is nothing to merge into).
+      css={
+        Array.isArray(cssProp)
+          ? cssProp
+          : mergeCss(
+              iconButtonHitLimit({ block: '0.5em' }),
+              cssProp as SystemStyleObject | undefined
+            )
+      }
       {...rest}
     >
       <Flex w="60%" alignItems="center" gap={2}>

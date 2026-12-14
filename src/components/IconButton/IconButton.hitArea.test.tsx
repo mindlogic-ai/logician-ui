@@ -101,10 +101,10 @@ describe('IconButton touch hit area', () => {
       (r) => r.selectorText.includes('+')
     );
 
-    // Right after a visible control, or after one hidden element after it.
-    expect(sibling).toHaveLength(2);
+    // Right after a visible control, or after one or two hidden elements.
+    expect(sibling).toHaveLength(3);
     expect(sibling.map((r) => r.selectorText.split('+').length)).toEqual(
-      expect.arrayContaining([2, 3])
+      expect.arrayContaining([2, 3, 4])
     );
     for (const rule of sibling) {
       expect(inCoarseMedia(rule)).toBe(true);
