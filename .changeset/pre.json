@@ -45,6 +45,7 @@
     "segmented-control-xs-padding",
     "select-clear-divider-gap",
     "select-clear-trigger",
+    "select-field-hide-when-detached",
     "select-ghost-variant",
     "switch-disabled-track",
     "switch-off-state-contrast",
