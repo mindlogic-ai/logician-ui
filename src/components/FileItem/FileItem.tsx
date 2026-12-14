@@ -1,5 +1,5 @@
-import { CSSProperties, Fragment } from 'react';
-import { Box, Flex } from '@chakra-ui/react';
+import { Fragment } from 'react';
+import { Box, Flex, SystemStyleObject } from '@chakra-ui/react';
 
 import { FileItemProps } from '@/components/FileItem/FileItem.types';
 import {
@@ -14,6 +14,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { Subtext, Subtitle, Text } from '@/components/Typography';
 import { useTranslate } from '@/hooks/useTranslate';
 import { formatFileSize } from '@/utils/formatFileSize';
+import { mergeCss } from '@/utils/mergeCss';
 
 import { Spinner } from '../Spinner';
 import { Tooltip } from '../Tooltip';
@@ -27,7 +28,7 @@ export const FileItem = ({
   fileSize,
   isDeleting = false,
   isDownloading = false,
-  style,
+  css: cssProp,
   ...rest
 }: FileItemProps) => {
   const translate = useTranslate();
@@ -62,12 +63,12 @@ export const FileItem = ({
       // file's delete icon could land on the next file's. Cap its height at
       // this row's padding (`py={2}` = 0.5em). The cap resolves at the
       // button, whose 2xs type is smaller than the row's, so it never reaches
-      // past the padding. Set through `style` (custom properties inherit),
-      // so a caller's `css`, array or object, passes through untouched.
-      style={{
-        ...(iconButtonHitLimit({ block: '0.5em' }) as CSSProperties),
-        ...style,
-      }}
+      // past the padding. Merged first, so a caller's `css` (e.g. a tighter
+      // `iconButtonHitLimit` for `py={0}`) still wins.
+      css={mergeCss(
+        iconButtonHitLimit({ block: '0.5em' }),
+        cssProp as SystemStyleObject | undefined
+      )}
       {...rest}
     >
       <Flex w="60%" alignItems="center" gap={2}>

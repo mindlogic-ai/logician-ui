@@ -101,17 +101,24 @@ describe('IconButton touch hit area', () => {
       (r) => r.selectorText.includes('+')
     );
 
-    expect(sibling).toHaveLength(1);
-    expect(inCoarseMedia(sibling[0])).toBe(true);
-    expect(
-      sibling[0].style.getPropertyValue('--icon-button-hit-inline-start').trim()
-    ).toBe('0px');
-    // 수정 (ghost) and 삭제 (destructive) have different classes, so the
-    // neighbour must be matched by element/role, not by this button's class.
-    const [neighbour] = sibling[0].selectorText.split('+');
-    expect(neighbour).toMatch(/button/);
-    for (const c of Array.from(second.classList)) {
-      expect(neighbour).not.toContain(`.${c}`);
+    // Right after a visible control, or after one hidden element after it.
+    expect(sibling).toHaveLength(2);
+    expect(sibling.map((r) => r.selectorText.split('+').length)).toEqual(
+      expect.arrayContaining([2, 3])
+    );
+    for (const rule of sibling) {
+      expect(inCoarseMedia(rule)).toBe(true);
+      expect(
+        rule.style.getPropertyValue('--icon-button-hit-inline-start').trim()
+      ).toBe('0px');
+      // 수정 (ghost) and 삭제 (destructive) have different classes, so the
+      // neighbour must be matched by element/role, not by this button's class.
+      const [neighbour] = rule.selectorText.split('+');
+      expect(neighbour).toMatch(/button/);
+      expect(neighbour).toMatch(/:not\(\[hidden\]\)/);
+      for (const c of Array.from(second.classList)) {
+        expect(neighbour).not.toContain(`.${c}`);
+      }
     }
   });
 
@@ -181,6 +188,27 @@ describe('IconButton touch hit area', () => {
     expect(area).toHaveLength(0);
   });
 
+  it('a compound selector on its own ::before still opts out', () => {
+    wrap(
+      <IconButton
+        aria-label="고정"
+        css={{
+          '&:is([aria-pressed="true"], [aria-expanded="true"])::before': {
+            content: '""',
+          },
+        }}
+      >
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '고정' });
+    const area = rulesFor(button, '::before').filter(
+      (r) =>
+        inCoarseMedia(r) && r.style.getPropertyValue('position') === 'absolute'
+    );
+    expect(area).toHaveLength(0);
+  });
+
   it("styling a child's ::before keeps the area", () => {
     wrap(
       <IconButton
@@ -244,21 +272,28 @@ describe('iconButtonHitLimit', () => {
     expect(varRules(row, '--icon-button-hit-block')).toHaveLength(1);
   });
 
-  it("FileItem caps its buttons at the row padding and leaves the caller's css alone", () => {
+  it('FileItem caps its buttons at the row padding; a caller css cap wins', () => {
     wrap(
-      <FileItem
-        data-testid="file"
-        fileName="a.pdf"
-        onFileDelete={() => {}}
-        css={{ color: 'red' }}
-        style={{ opacity: 0.9 }}
-      />
+      <>
+        <FileItem data-testid="file" fileName="a.pdf" onFileDelete={() => {}} />
+        <FileItem
+          data-testid="tight"
+          fileName="b.pdf"
+          py={0}
+          onFileDelete={() => {}}
+          css={{ color: 'red', ...iconButtonHitLimit({ block: '0px' }) }}
+        />
+      </>
     );
-    const row = screen.getByTestId('file');
-    // Set as an inline custom property, so it never goes through `css`.
-    expect(row.style.getPropertyValue('--icon-button-hit-block')).toBe('0.5em');
-    expect(row.style.opacity).toBe('0.9');
-    expect(getComputedStyle(row).color).toBe('rgb(255, 0, 0)');
+    const cap = (id: string) =>
+      varRules(screen.getByTestId(id), '--icon-button-hit-block').map((r) =>
+        r.style.getPropertyValue('--icon-button-hit-block').trim()
+      );
+    expect(cap('file')).toEqual(['0.5em']);
+    expect(cap('tight')).toEqual(['0px']);
+    expect(getComputedStyle(screen.getByTestId('tight')).color).toBe(
+      'rgb(255, 0, 0)'
+    );
   });
 
   it('NavList keeps a trailing action to its own height and the space after it', () => {

@@ -102,21 +102,32 @@ const IconButtonImpl = forwardRef(
  * (`& > span::before`) does not count.
  */
 const OWN_BEFORE = /^&?[^\s>+~]*::before$/;
+/** Drop selector arguments (`:is(a, b)`) so their spaces aren't combinators. */
+const withoutArgs = (selector: string) => {
+  let out = selector;
+  for (let prev = ''; prev !== out; ) {
+    prev = out;
+    out = out.replace(/\([^()]*\)/g, '');
+  }
+  return out;
+};
 const usesBefore = (value: unknown, depth = 0): boolean => {
   if (!value || typeof value !== 'object' || depth > 4) return false;
   if (Array.isArray(value)) {
     return value.some((entry) => usesBefore(entry, depth + 1));
   }
-  return Object.entries(value).some(
-    ([key, entry]) =>
-      ((key === '_before' || OWN_BEFORE.test(key)) &&
+  return Object.entries(value).some(([key, entry]) => {
+    const own = withoutArgs(key);
+    return (
+      ((key === '_before' || OWN_BEFORE.test(own)) &&
         !!entry &&
         typeof entry === 'object') ||
       ((key.startsWith('_') ||
         key.startsWith('@') ||
-        (key.startsWith('&') && !/[\s>+~]/.test(key))) &&
+        (key.startsWith('&') && !/[\s>+~]/.test(own))) &&
         usesBefore(entry, depth + 1))
-  );
+    );
+  });
 };
 
 /** Type-level polymorphism over the same runtime — see the note on `Button`. */

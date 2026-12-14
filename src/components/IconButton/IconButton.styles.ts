@@ -169,9 +169,13 @@ export const iconButtonHitArea: SystemStyleObject = {
     // Nested rather than `… + &::before`: Chakra's selector type only accepts
     // text on one side of `&`. Set on the button, so it overrides an
     // inherited cap only by making it tighter (0).
-    // A hidden control still counts: it takes no space, so the visible
-    // control before it is the real neighbour, and capping is the safe side.
-    [`*${CONTROLS} + &`]: {
+    // A visible control right before, or right before one hidden element
+    // (which takes no space, so the control is still the real neighbour).
+    // A hidden control alone does not count.
+    [`*${CONTROLS}:not([hidden]) + &`]: {
+      [iconButtonHitVars.inlineStart]: '0px',
+    },
+    [`*${CONTROLS}:not([hidden]) + [hidden] + &`]: {
       [iconButtonHitVars.inlineStart]: '0px',
     },
     [`&:has(+ :is(input, select, textarea, a[href], label, summary):not([hidden]))`]:
