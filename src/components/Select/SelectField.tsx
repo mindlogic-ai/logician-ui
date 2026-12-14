@@ -3,7 +3,7 @@ import { createListCollection, Portal } from '@chakra-ui/react';
 
 import { staggerProps } from '@/utils/staggerProps';
 
-import { FIELD_POSITIONING } from './fieldPositioning';
+import { fieldPositioning } from './fieldPositioning';
 import { Select } from './Select';
 import { ghostContentStyles } from './Select.styles';
 import { SelectFieldProps } from './Select.types';
@@ -52,7 +52,7 @@ export function SelectField<T = string>({
   return (
     <Select.Root
       collection={collection}
-      positioning={{ ...FIELD_POSITIONING, ...positioning }}
+      positioning={fieldPositioning(positioning)}
       size={size}
       width={width}
       invalid={invalid}

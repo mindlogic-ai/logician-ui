@@ -1,7 +1,7 @@
 import { Portal, useFilter, useListCollection } from '@chakra-ui/react';
 
 import { Combobox } from './Combobox';
-import { FIELD_POSITIONING } from './fieldPositioning';
+import { fieldPositioning } from './fieldPositioning';
 import { ComboboxFieldProps, SelectOption } from './Select.types';
 
 /**
@@ -46,7 +46,7 @@ export function ComboboxField<T = string>({
   return (
     <Combobox.Root
       collection={collection}
-      positioning={{ ...FIELD_POSITIONING, ...positioning }}
+      positioning={fieldPositioning(positioning)}
       size={size}
       width={width}
       invalid={invalid}

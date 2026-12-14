@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { PositioningOptions } from '@chakra-ui/react';
+
+import type { FieldPositioning } from './fieldPositioning';
 
 export type SelectSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -52,16 +53,12 @@ interface FieldBaseProps<T> {
   width?: string | number;
   /**
    * Floating-menu placement, passed to the root's `positioning`. Merged over
-   * the field default `{ hideWhenDetached: true }`.
-   *
-   * The menu is portalled to `<body>`, so when the page scrolls with it open
-   * and the trigger leaves the viewport, floating-ui keeps clamping the menu
-   * inside the viewport — it ends up pinned over the app header, detached
-   * from anything. `hideWhenDetached` hides it once the trigger is out of view
-   * and shows it again when the trigger scrolls back. Pass
-   * `{ hideWhenDetached: false }` to opt out.
+   * the field default `{ hideWhenDetached: true }`, which hides the open menu
+   * while its trigger is scrolled out of view inside a scroll container (so it
+   * does not float over a fixed header) and shows it when the trigger comes
+   * back. Pass `{ hideWhenDetached: false }` to opt out.
    */
-  positioning?: PositioningOptions;
+  positioning?: FieldPositioning;
 }
 
 export interface SelectFieldProps<T = string> extends FieldBaseProps<T> {
