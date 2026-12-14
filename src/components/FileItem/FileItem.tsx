@@ -56,6 +56,15 @@ export const FileItem = ({
         width: '3px',
         backgroundColor: error ? errorColor : 'transparent',
       }}
+      // Rows in a FileList are about 35px apart, so IconButton's 44px touch
+      // area would reach into the next row's buttons, and a tap just under a
+      // file's delete icon could land on the next file's. Keep the area's
+      // height inside this row's own padding (`py`).
+      css={{
+        '@media (pointer: coarse)': {
+          '& button::before': { insetBlock: '-2' },
+        },
+      }}
       {...rest}
     >
       <Flex w="60%" alignItems="center" gap={2}>

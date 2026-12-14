@@ -268,7 +268,7 @@ export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
           </Text>
           <IconButton
             aria-label="보내기"
-            size="xl"
+            size="2xl"
             variant="action"
             css={outline}
             data-testid="alone-xl"

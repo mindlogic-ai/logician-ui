@@ -529,6 +529,17 @@ export const NavListItem = forwardRef<HTMLElement, NavListItemProps>(
             alignItems="center"
             flexShrink={0}
             pe={0.5}
+            // IconButton's 44px touch area would reach back over this row's
+            // link and up/down into the rows next to it (35px apart). Keep it
+            // to the button's own height and the space after it.
+            css={{
+              '@media (pointer: coarse)': {
+                '& > :is(button, a)::before': {
+                  insetInlineStart: 0,
+                  insetBlock: 0,
+                },
+              },
+            }}
             // Over the row's end, above its fill and its focus ring.
             {...(overlaysAction && {
               gridRow: 1,

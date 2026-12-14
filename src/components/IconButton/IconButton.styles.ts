@@ -102,8 +102,11 @@ const PRECEDING_CONTROL =
  * toward it (`inset-inline-start: 0`); the earlier control's own area fills
  * the gap and is painted under this button's visible box. Every visible box
  * therefore keeps its own taps. The cost is that such a button's area is
- * shorter on its leading side. Vertical stacks with less than the outset
- * between buttons are not handled; none ship today.
+ * shorter on its leading side.
+ *
+ * A component that puts an IconButton in a tight slot next to its own
+ * control, where the button is not a direct sibling of it, confines the area
+ * itself: `NavListItem`'s trailing action is the case in this library.
  *
  * An ancestor with `overflow: hidden` clips the area like anything else.
  */
@@ -114,8 +117,10 @@ export const iconButtonHitArea: SystemStyleObject = {
       position: 'absolute',
       inset: HIT_OUTSET,
     },
-    [`${PRECEDING_CONTROL} + &::before`]: {
-      insetInlineStart: 0,
+    // Nested rather than `… + &::before`: Chakra's selector type only
+    // accepts text on one side of `&`. The emitted CSS is the same.
+    [`${PRECEDING_CONTROL} + &`]: {
+      '&::before': { insetInlineStart: 0 },
     },
   },
 };
