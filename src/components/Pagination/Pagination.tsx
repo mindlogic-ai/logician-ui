@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Flex } from '@chakra-ui/react';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
+import { IconButton, iconButtonHitLimit } from '@/components/IconButton';
 import { Subtext, Subtitle } from '@/components/Typography';
 import { useTranslate } from '@/hooks/useTranslate';
 
@@ -121,6 +121,10 @@ export const Pagination = ({
               onClick={handleNext}
               disabled={currentPage >= maxPage}
               color={currentPage === maxPage ? 'fg.subtle' : 'fg.muted'}
+              // Pagination often runs full-bleed, so this button can sit on
+              // the viewport edge: a touch area reaching past it would make
+              // the page pan sideways.
+              css={iconButtonHitLimit({ inlineEnd: '0px' })}
             >
               <ChevronRightIcon boxSize="sm" />
             </IconButton>

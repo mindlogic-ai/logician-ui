@@ -143,7 +143,9 @@ const CONTROLS =
  *   input, link, label) does not reach forward over it, because that control
  *   would paint under this button's `::before`.
  * Every visible box therefore keeps its own taps. The cost is a shorter area
- * on that side.
+ * on that side, even where the gap would have had room: CSS cannot measure
+ * the gap. A row that needs the full 44px on every button needs
+ * `44px − size` of gap between them.
  *
  * **Rows stacked closer than 44px** (file lists, nav lists, menus) need a cap
  * from the parent, `iconButtonHitLimit` — `FileItem` and `NavListItem` set
@@ -153,7 +155,8 @@ const CONTROLS =
  * A disabled IconButton's extra area does not take taps. A call site that
  * styles `_before` itself gets no area (see `IconButton`). Like any
  * absolutely positioned box, the area adds to a scroll container's
- * overflow when it reaches past the container's padding edge.
+ * overflow when it reaches past the container's padding edge; a button flush
+ * with a viewport or panel edge caps that side (`Pagination`'s next button).
  */
 export const iconButtonHitArea: SystemStyleObject = {
   '@media (pointer: coarse)': {
