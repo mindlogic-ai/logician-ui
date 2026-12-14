@@ -53,10 +53,12 @@ interface FieldBaseProps<T> {
   width?: string | number;
   /**
    * Floating-menu placement, passed to the root's `positioning`. Merged over
-   * the field default `{ hideWhenDetached: true }`, which hides the open menu
-   * while its trigger is scrolled out of view inside a scroll container (so it
-   * does not float over a fixed header) and shows it when the trigger comes
-   * back. Pass `{ hideWhenDetached: false }` to opt out.
+   * the field default `{ hideWhenDetached: true }` (plus `sameWidth: true` on
+   * `SelectField`). When a scroll container clips the trigger out of view —
+   * e.g. under a fixed header — `SelectField` closes its menu and
+   * `ComboboxField` hides it until the trigger comes back, instead of leaving
+   * the menu floating over the header. Pass `{ hideWhenDetached: false }` to
+   * opt out.
    */
   positioning?: FieldPositioning;
 }

@@ -97,9 +97,10 @@ Other props: `size` (`xs`–`lg`, default `md`), `invalid`, `disabled`,
 no `variant` or `stagger`.
 
 `positioning` is passed to the root and merged over the default
-`{ hideWhenDetached: true }`: when a scroll moves the trigger out of view, the
-open menu hides instead of floating over the page header, and it comes back
-when the trigger scrolls back. Pass `{ hideWhenDetached: false }` to opt out.
+`{ hideWhenDetached: true }`. When a scroll moves the trigger out of view,
+`SelectField` closes its menu and `ComboboxField` hides it until the trigger
+comes back, instead of leaving it floating over the page header. Pass
+`{ hideWhenDetached: false }` to opt out.
 
 ## Clearing the value
 
@@ -144,9 +145,9 @@ height. Do not pass a size, a colour or your own divider.
 없습니다.
 
 `positioning`은 루트에 그대로 전달되며 기본값 `{ hideWhenDetached: true }` 위에
-덮어씁니다. 스크롤로 트리거가 화면 밖으로 나가면 열린 메뉴가 페이지 헤더 위에 떠
-있지 않고 숨고, 트리거가 다시 보이면 메뉴도 다시 나타납니다. 끄려면
-`{ hideWhenDetached: false }`를 넘깁니다.
+덮어씁니다. 스크롤로 트리거가 화면 밖으로 나가면 `SelectField`는 메뉴를 닫고,
+`ComboboxField`는 트리거가 다시 보일 때까지 메뉴를 숨깁니다. 메뉴가 페이지 헤더
+위에 떠 있지 않습니다. 끄려면 `{ hideWhenDetached: false }`를 넘깁니다.
 
 ## 선택 지우기
 
