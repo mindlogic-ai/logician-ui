@@ -1,4 +1,4 @@
-import { CSSProperties, Fragment } from 'react';
+import { Fragment } from 'react';
 import { Box, Flex, SystemStyleObject } from '@chakra-ui/react';
 
 import { FileItemProps } from '@/components/FileItem/FileItem.types';
@@ -19,6 +19,21 @@ import { mergeCss } from '@/utils/mergeCss';
 import { Spinner } from '../Spinner';
 import { Tooltip } from '../Tooltip';
 
+/**
+ * FileItem's `css`: the row's IconButton touch cap first, then the caller's
+ * styles, so a caller's tighter `iconButtonHitLimit` still wins. An array
+ * keeps its shape with the cap as its first entry (Chakra 3.38 applies
+ * arrays on a plain Flex; 3.30 does not).
+ */
+export const withRowHitCap = (
+  cssProp: FileItemProps['css']
+): FileItemProps['css'] => {
+  const cap = iconButtonHitLimit({ block: '0.5em' });
+  return Array.isArray(cssProp)
+    ? [cap, ...cssProp]
+    : mergeCss(cap, cssProp as SystemStyleObject | undefined);
+};
+
 export const FileItem = ({
   fileName,
   error,
@@ -29,7 +44,6 @@ export const FileItem = ({
   isDeleting = false,
   isDownloading = false,
   css: cssProp,
-  style,
   ...rest
 }: FileItemProps) => {
   const translate = useTranslate();
@@ -66,24 +80,7 @@ export const FileItem = ({
       // button, whose 2xs type is smaller than the row's, so it never reaches
       // past the padding. Merged first, so a caller's `css` (e.g. a tighter
       // `iconButtonHitLimit` for `py={0}`) still wins.
-      // A `css` array is passed through as before (Chakra 3.30 does not apply
-      // arrays on a plain Flex), and the cap then rides on `style` instead.
-      css={
-        Array.isArray(cssProp)
-          ? cssProp
-          : mergeCss(
-              iconButtonHitLimit({ block: '0.5em' }),
-              cssProp as SystemStyleObject | undefined
-            )
-      }
-      style={
-        Array.isArray(cssProp)
-          ? {
-              ...(iconButtonHitLimit({ block: '0.5em' }) as CSSProperties),
-              ...style,
-            }
-          : style
-      }
+      css={withRowHitCap(cssProp)}
       {...rest}
     >
       <Flex w="60%" alignItems="center" gap={2}>
