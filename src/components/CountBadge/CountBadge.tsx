@@ -25,12 +25,14 @@ import { CountBadgeProps } from './CountBadge.types';
  * NOT on an icon-only button: the button's `aria-label` replaces its whole
  * subtree as the accessible name, so the badge's hidden label is never
  * announced. Put the count in the button's `aria-label` instead and leave
- * the badge unlabelled (it is then only the visible number):
+ * the badge unlabelled (it is then only the visible number). Wrap the icon in
+ * `CornerBadge`, which puts the badge on its corner:
  *
  * ```tsx
  * <IconButton aria-label={`알림, 읽지 않음 ${n}개`} variant="ghost">
- *   <BellIcon />
- *   <CountBadge count={n} position="absolute" top={0} right={0} />
+ *   <CornerBadge count={n} size="sm">
+ *     <BellIcon />
+ *   </CornerBadge>
  * </IconButton>
  * ```
  *
