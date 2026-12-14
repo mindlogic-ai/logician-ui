@@ -79,8 +79,13 @@ export const iconButtonHitVars = {
 /** Set on the button itself when a control sits right next to it. */
 const NEIGHBOUR_START = '--icon-button-hit-neighbour-start';
 const NEIGHBOUR_END = '--icon-button-hit-neighbour-end';
-/** Half the declared row gap; 0 when no gap was declared. */
-const HALF_GAP = `calc(var(${iconButtonHitVars.gap}, 0px) / 2)`;
+/**
+ * Half the declared row gap, plus the button's own 1px border: insets are
+ * measured from the padding box, so without it the two areas would stop 1px
+ * short of the midpoint each. With no declared gap the area ends at the
+ * button's border.
+ */
+const HALF_GAP = `calc(var(${iconButtonHitVars.gap}, 0px) / 2 + 1px)`;
 
 /**
  * How far the area reaches past one edge: half the shortfall to 44px (0 once
@@ -222,7 +227,13 @@ export const iconButtonRow = (
   gap: string
 ): { gap: string; css: SystemStyleObject } => ({
   gap,
-  css: { [iconButtonHitVars.gap]: gap },
+  // Set on the row's own buttons and links, not on the row: the property
+  // inherits, and a nested row with a different (or no) gap must not see it.
+  // A button inside a wrapper gets no declared gap, so it does not reach
+  // toward its neighbour at all.
+  css: {
+    '& > :is(button, a, [role="button"])': { [iconButtonHitVars.gap]: gap },
+  },
 });
 
 export const iconButtonVariants: IconButtonVariant[] = [

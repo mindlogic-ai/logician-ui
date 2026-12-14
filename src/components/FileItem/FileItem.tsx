@@ -37,10 +37,10 @@ export const withRowHitCap = (
   );
   return mergeCss(
     iconButtonHitLimit({ block: '0.5em' }),
-    // The download/delete pair sits `gap={2}` apart (0.5em), so each reaches
-    // half of it toward the other. It resolves at the smaller 2xs button, so
-    // it never overstates the real gap.
-    { [iconButtonHitVars.gap]: '0.5em' },
+    // The download/delete pair sits `gap={2}` apart, so each reaches half of
+    // that same token toward the other. The em token resolves at the smaller
+    // 2xs button, so it never overstates the real gap.
+    { [iconButtonHitVars.gap]: 'var(--chakra-spacing-2)' },
     ...entries
   );
 };

@@ -109,7 +109,7 @@ describe('IconButton touch hit area', () => {
       expect(inCoarseMedia(rule)).toBe(true);
       expect(
         rule.style.getPropertyValue('--icon-button-hit-neighbour-start').trim()
-      ).toBe('calc(var(--icon-button-hit-gap, 0px) / 2)');
+      ).toBe('calc(var(--icon-button-hit-gap, 0px) / 2 + 1px)');
       // 수정 (ghost) and 삭제 (destructive) have different classes, so the
       // neighbour must be matched by element/role, not by this button's class.
       const [neighbour] = rule.selectorText.split('+');
@@ -126,9 +126,12 @@ describe('IconButton touch hit area', () => {
     expect(before.style.cssText).toContain(
       'var(--icon-button-hit-neighbour-start, 44px)'
     );
-    // The row tells its buttons the gap it lays out with.
+    // The row tells its own buttons (not the row, so nested rows don't
+    // inherit it) the gap it lays out with.
     const row = screen.getByTestId('row');
-    expect(varRules(row, '--icon-button-hit-gap')).toHaveLength(1);
+    const gapRules = varRules(row, '--icon-button-hit-gap');
+    expect(gapRules).toHaveLength(1);
+    expect(gapRules[0].selectorText).toMatch(/>\s*:is\(button/);
   });
 
   it('reaches only half the declared gap toward a control after it', () => {
@@ -261,7 +264,11 @@ describe('iconButtonRow', () => {
   it('sets the flex gap and the gap the hit areas read, to the same value', () => {
     expect(iconButtonRow('4px')).toEqual({
       gap: '4px',
-      css: { '--icon-button-hit-gap': '4px' },
+      css: {
+        '& > :is(button, a, [role="button"])': {
+          '--icon-button-hit-gap': '4px',
+        },
+      },
     });
   });
 });
@@ -272,12 +279,12 @@ describe('iconButtonHitLimit', () => {
       withRowHitCap([{ color: 'red' }, iconButtonHitLimit({ block: '0px' })])
     ).toEqual({
       '--icon-button-hit-block': '0px',
-      '--icon-button-hit-gap': '0.5em',
+      '--icon-button-hit-gap': 'var(--chakra-spacing-2)',
       color: 'red',
     });
     expect(withRowHitCap([])).toEqual({
       '--icon-button-hit-block': '0.5em',
-      '--icon-button-hit-gap': '0.5em',
+      '--icon-button-hit-gap': 'var(--chakra-spacing-2)',
     });
     wrap(
       <>
