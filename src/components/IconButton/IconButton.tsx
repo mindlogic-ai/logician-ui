@@ -10,7 +10,7 @@ import {
   warnLegacyButtonProps,
 } from '../Button/Button.legacy';
 import { buttonTransition, cssList } from '../Button/Button.styles';
-import { getIconButtonStyles } from './IconButton.styles';
+import { getIconButtonStyles, iconButtonHitArea } from './IconButton.styles';
 import {
   IconButtonOwnProps,
   IconButtonProps,
@@ -78,8 +78,9 @@ const IconButtonImpl = forwardRef(
         // The open state (`aria-expanded="true"`, see `withOpenState`) is a
         // nested selector, so it lives in `css`; merged so a call site's `css`
         // adds to it instead of dropping it. Passed as an array so Chakra
-        // normalizes each entry (responsive values survive).
-        css={cssList(styles.css, cssProp)}
+        // normalizes each entry (responsive values survive). The 44px touch
+        // area goes first so a call site can still override it.
+        css={cssList(iconButtonHitArea, cssList(styles.css, cssProp))}
       >
         {children}
       </ChakraIconButton>

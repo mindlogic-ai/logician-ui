@@ -182,6 +182,105 @@ export const ActionSend: Story = {
   ),
 };
 
+/**
+ * Touch hit area. On a touch screen (`pointer: coarse`) every IconButton
+ * under 44px gets an invisible 44×44 target centred on it; the drawn size does
+ * not change. Turn on `showHitArea` to outline it (touch emulation in the
+ * browser's device toolbar, or a phone). An IconButton right after another
+ * control does not reach back over it, so in the 수정 · 삭제 row the gap
+ * belongs to 수정 and each icon keeps its own taps.
+ */
+export const TouchHitArea: StoryObj<{ showHitArea: boolean }> = {
+  args: { showHitArea: true },
+  argTypes: {
+    showHitArea: {
+      control: 'boolean',
+      description: 'Outline the touch area (only drawn under pointer: coarse).',
+    },
+  },
+  render: ({ showHitArea }) => {
+    const outline = showHitArea
+      ? {
+          '@media (pointer: coarse)': {
+            '&::before': {
+              outline: '1px dashed',
+              outlineColor: 'danger.fg',
+            },
+          },
+        }
+      : undefined;
+    return (
+      <VStack align="start" gap={8} p={4} data-testid="hit-area-specimens">
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="Row actions: xs (28px), gap 4px"
+              ko="행 동작: xs(28px), 간격 4px"
+            />
+          </Text>
+          <HStack gap={1} data-testid="row-xs">
+            <IconButton aria-label="수정" size="xs" css={outline}>
+              <EditIcon />
+            </IconButton>
+            <IconButton aria-label="삭제" size="xs" isDestructive css={outline}>
+              <TrashIcon />
+            </IconButton>
+          </HStack>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="Toolbar: sm (31.5px), gap 3.5px"
+              ko="툴바: sm(31.5px), 간격 3.5px"
+            />
+          </Text>
+          <HStack gap={1} data-testid="row-sm">
+            <IconButton aria-label="복사" size="sm" css={outline}>
+              <CopyIcon />
+            </IconButton>
+            <IconButton aria-label="공유" size="sm" css={outline}>
+              <ShareIcon />
+            </IconButton>
+            <IconButton aria-label="내려받기" size="sm" css={outline}>
+              <DownloadIcon />
+            </IconButton>
+          </HStack>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T en="Alone: md (35px)" ko="단독: md(35px)" />
+          </Text>
+          <IconButton
+            aria-label="추가"
+            size="md"
+            css={outline}
+            data-testid="alone-md"
+          >
+            <PlusIcon />
+          </IconButton>
+        </VStack>
+        <VStack align="start" gap={2}>
+          <Text fontSize="sm" color="fg.muted">
+            <T
+              en="44px and larger: no extra area"
+              ko="44px 이상: 넓히지 않음"
+            />
+          </Text>
+          <IconButton
+            aria-label="보내기"
+            size="xl"
+            variant="action"
+            css={outline}
+            data-testid="alone-xl"
+          >
+            <SendIcon />
+          </IconButton>
+        </VStack>
+      </VStack>
+    );
+  },
+};
+
 // ───────────────────────── Usage-page specimens ─────────────────────────
 // Pulled into `IconButton.usage.mdx` with <Canvas of={…} />. Hidden from the
 // sidebar (`!dev`); `tags` is written out on each story because the indexer

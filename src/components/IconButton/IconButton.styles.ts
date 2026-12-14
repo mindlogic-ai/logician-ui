@@ -1,4 +1,7 @@
-import { ButtonProps as ChakraButtonProps } from '@chakra-ui/react';
+import {
+  ButtonProps as ChakraButtonProps,
+  SystemStyleObject,
+} from '@chakra-ui/react';
 
 import { disabledControl, disabledText } from '@/utils/disabledControl';
 
@@ -53,6 +56,67 @@ export const iconButtonVariantStyles: Record<IconButtonVariant, StyleProps> = {
     _hover: { bgColor: 'send.bgHover' },
     _active: { bgColor: 'send.bgActive', scale: PRESSED },
     _disabled: { ...disabledControl },
+  },
+};
+
+/** WCAG 2.5.5 / Apple HIG minimum touch target. */
+export const ICON_BUTTON_MIN_HIT = '44px';
+
+/**
+ * How far the hit area reaches past each edge of a button smaller than
+ * 44px: half the shortfall, and 0 once the button is 44px or larger. Top and
+ * bottom percentages resolve against the button's height and left/right
+ * against its width, so one value centres the area on both axes.
+ */
+const HIT_OUTSET = `min(0px, calc((100% - ${ICON_BUTTON_MIN_HIT}) / 2))`;
+
+/**
+ * A control a following IconButton's hit area must not cover. The leading `*`
+ * matters: stylis glues a selector that starts with `:` onto the button's own
+ * class, which would only match a neighbour with the identical style hash.
+ */
+const PRECEDING_CONTROL =
+  '*:is(button, a[href], input, select, textarea, [role="button"], [role="checkbox"], [role="switch"], [role="tab"])';
+
+/**
+ * A touch target of at least 44×44 around every IconButton, without changing
+ * what it draws.
+ *
+ * The ink stays the size the call site chose (a 32px row icon stays 32px);
+ * the extra target is an invisible, centred `::before`. A pseudo-element
+ * hit-tests as its button, so a tap in that band activates the button, and
+ * `elementFromPoint` there returns it.
+ *
+ * **Touch only (`pointer: coarse`).** A mouse does not need the extra area,
+ * and dense desktop toolbars (gap 1–4px) would otherwise have overlapping
+ * areas with a hover wash that starts outside the icon. Same scoping, and the
+ * same reasoning, as `noZoomOnFocus` and the Select clear trigger: it is a
+ * property of the input device, not of the viewport width.
+ *
+ * **Neighbours.** Chakra's button is `position: relative` + `isolation:
+ * isolate`, so each button paints and hit-tests as one layer in DOM order: a
+ * later button's area would sit on top of the earlier button's visible edge
+ * when the gap between them is under the outset (6px for a 32px button). A
+ * z-index cannot lift the earlier one back over it from inside that isolated
+ * layer. So an IconButton directly after another control does not reach back
+ * toward it (`inset-inline-start: 0`); the earlier control's own area fills
+ * the gap and is painted under this button's visible box. Every visible box
+ * therefore keeps its own taps. The cost is that such a button's area is
+ * shorter on its leading side. Vertical stacks with less than the outset
+ * between buttons are not handled; none ship today.
+ *
+ * An ancestor with `overflow: hidden` clips the area like anything else.
+ */
+export const iconButtonHitArea: SystemStyleObject = {
+  '@media (pointer: coarse)': {
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      inset: HIT_OUTSET,
+    },
+    [`${PRECEDING_CONTROL} + &::before`]: {
+      insetInlineStart: 0,
+    },
   },
 };
 

@@ -174,6 +174,11 @@ What IconButton does for you:
 - Disabled is a fixed colour pair, not opacity, and does not react to hover or
   press. `ghost` has no fill to grey out, so its disabled glyph is the lighter
   `disabled.fgGhost` — `disabled.fg` sat too close to the resting `fg.icon`.
+- On a touch screen (`pointer: coarse`) every IconButton under 44px gets an
+  invisible, centred 44×44 hit area (WCAG 2.5.5). What it draws does not
+  change, so a 32px row icon stays 32px. An IconButton right after another
+  control does not reach back over it, so 수정 and 삭제 side by side each keep
+  their own icon. A mouse gets no extra area. See the `TouchHitArea` story.
 
 What you still have to do:
 
@@ -226,6 +231,11 @@ IconButton이 알아서 하는 일
 - 비활성 상태는 투명도가 아니라 고정된 색 한 쌍이며, 마우스를 올리거나 눌러도 변하지
   않습니다. `ghost`는 회색으로 바꿀 바탕이 없어서 비활성 아이콘을 더 옅은
   `disabled.fgGhost`로 칠합니다. `disabled.fg`는 평소 아이콘 색 `fg.icon`과 거의 같아 보였습니다.
+- 터치 화면(`pointer: coarse`)에서는 44px보다 작은 IconButton마다 보이지 않는 44×44
+  터치 영역을 가운데에 둡니다(WCAG 2.5.5). 그려지는 크기는 그대로라서 32px 행
+  아이콘은 32px로 남습니다. 다른 컨트롤 바로 뒤의 IconButton은 앞쪽으로 넓히지 않으므로,
+  나란히 놓인 수정·삭제가 서로의 아이콘을 가로채지 않습니다. 마우스에서는 넓히지 않습니다.
+  `TouchHitArea` 스토리에서 볼 수 있습니다.
 
 직접 챙겨야 하는 일
 
