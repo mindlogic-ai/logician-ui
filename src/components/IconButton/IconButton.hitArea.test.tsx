@@ -160,13 +160,14 @@ describe('IconButton touch hit area', () => {
     );
     const button = screen.getByRole('button', { name: '삭제' });
     // The coarse-pointer rules on the button itself set only custom
-    // properties: no size, padding or margin.
+    // properties and the anchoring `translate: 0 0`: no size, padding or
+    // margin.
     const own = rulesFor(button, '').filter(
       (r) => !r.selectorText.includes('::before') && inCoarseMedia(r)
     );
     for (const rule of own) {
       for (const prop of Array.from(rule.style)) {
-        expect(prop.startsWith('--')).toBe(true);
+        expect(prop).toMatch(/^(--|(-[a-z]+-)?translate$)/);
       }
     }
   });
@@ -191,43 +192,33 @@ describe('IconButton touch hit area', () => {
         inCoarseMedia(r) && r.style.getPropertyValue('position') === 'absolute'
     );
 
-  it('rests at scale 1, which keeps the area on the button even when static', () => {
-    // `scale` other than `none` makes the button the containing block, so
-    // `position: static` (or Drawer.CloseTrigger's class-merged asChild form,
-    // which never reaches IconButton as a prop) cannot move the area.
+  it.each([
+    ['position="static"', { position: 'static' }],
+    ['position="static" scale="none"', { position: 'static', scale: 'none' }],
+    ['css', { css: { position: 'static', scale: 'none' } }],
+    ['responsive', { scale: { base: '1', md: 'none' } }],
+  ])('keeps the area anchored to the button (%s)', (_name, props) => {
+    // The insets are percentages of the containing block. `translate: 0 0`
+    // in the touch rule makes the button one whatever its `position` or
+    // `scale` — including Drawer.CloseTrigger's class-merged `asChild`
+    // `position="static"`, which never reaches IconButton as a prop.
     wrap(
-      <IconButton aria-label="닫기" position="static">
+      <IconButton aria-label="닫기" {...(props as object)}>
         <TrashIcon />
       </IconButton>
     );
     const button = screen.getByRole('button', { name: '닫기' });
     expect(areaRules(button)).toHaveLength(1);
-    const rest = rulesFor(button, '').filter(
-      (r) => r.style.getPropertyValue('scale') === '1'
+    const anchor = rulesFor(button, '').filter(
+      (r) =>
+        inCoarseMedia(r) &&
+        !r.selectorText.includes('::before') &&
+        r.style.getPropertyValue('translate') !== ''
     );
-    expect(rest.length).toBeGreaterThan(0);
+    expect(anchor.map((r) => r.style.getPropertyValue('translate'))).toEqual([
+      '0 0',
+    ]);
   });
-
-  it.each([
-    ['scale="none"', { scale: 'none' }],
-    ['with position="static"', { position: 'static', scale: 'none' }],
-    ['responsive', { scale: ['1', 'none'] }],
-    ['css', { css: { scale: 'none' } }],
-  ])(
-    'an IconButton that clears its resting scale (%s) gets no area',
-    (_name, props) => {
-      // A class-merged static position is invisible here, so clearing the
-      // scale alone opts out rather than risk the area covering an ancestor.
-      wrap(
-        <IconButton aria-label="닫기" {...(props as object)}>
-          <TrashIcon />
-        </IconButton>
-      );
-      expect(
-        areaRules(screen.getByRole('button', { name: '닫기' }))
-      ).toHaveLength(0);
-    }
-  );
 
   it('position="relative" (or absolute) keeps the area', () => {
     wrap(

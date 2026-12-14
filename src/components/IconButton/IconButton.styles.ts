@@ -164,15 +164,22 @@ const CONTROLS =
  * `row-reverse` rows, are not detected; cap them the same way.
  *
  * A disabled IconButton's extra area does not take taps. A call site that
- * styles `_before` itself, or sets `scale="none"` (the resting `scale: 1`
- * is what keeps the area on a `position: static` button), gets no area (see
- * `IconButton`). Like any
+ * styles `_before` itself gets no area (see `IconButton`). The area anchors
+ * itself (`translate: 0 0`), so a `position: static` button keeps it on its
+ * own box. Like any
  * absolutely positioned box, the area adds to a scroll container's
  * overflow when it reaches past the container's padding edge; a button flush
  * with a viewport or panel edge caps that side (`Pagination`'s next button).
  */
 export const iconButtonHitArea: SystemStyleObject = {
   '@media (pointer: coarse)': {
+    // The area's insets are percentages of its containing block, which must
+    // be the button. Chakra's `position: relative` and the resting
+    // `scale="1"` both make it one, but a call site can clear either —
+    // `<Drawer.CloseTrigger asChild position="static">` arrives as a merged
+    // class that IconButton never sees. A non-`none` `translate` is a
+    // containing block too and moves nothing, so the area anchors itself.
+    translate: '0 0',
     '&::before': {
       content: '""',
       position: 'absolute',
