@@ -61,6 +61,17 @@ const IconButtonImpl = forwardRef(
     // A call site that draws its own `::before` (a dot, a ring) keeps it:
     // the touch area would otherwise replace its insets on touch screens.
     const ownsBefore = usesBefore(rest) || usesBefore(cssProp);
+    // The area is `position: absolute`, so `100%` must be the button. Two
+    // things make it the containing block: Chakra's `position: relative`,
+    // and the resting `scale="1"` below (any `scale` but `none` is a
+    // containing block). The second keeps the area on the button when a
+    // caller forces `position: static`, including the class-merged form
+    // `<Drawer.CloseTrigger asChild position="static">` that never reaches
+    // this component as a prop. So a call site that clears the scale gets no
+    // area: with a static position we cannot see, the area would resolve
+    // against a positioned ancestor and cover it.
+    const unanchored =
+      clearsScale(rest as Record<string, unknown>) || clearsScale(cssProp);
 
     return (
       <ChakraIconButton
@@ -84,7 +95,7 @@ const IconButtonImpl = forwardRef(
         // normalizes each entry (responsive values survive). The 44px touch
         // area goes first so a call site can still override it.
         css={cssList(
-          ownsBefore ? undefined : iconButtonHitArea,
+          ownsBefore || unanchored ? undefined : iconButtonHitArea,
           cssList(styles.css, cssProp)
         )}
       >
@@ -128,6 +139,24 @@ const usesBefore = (value: unknown, depth = 0): boolean => {
         usesBefore(entry, depth + 1))
     );
   });
+};
+
+/** Whether `scale` is `none` at any breakpoint (string, array, object). */
+const isNone = (value: unknown): boolean => {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value === 'none';
+  if (Array.isArray(value)) return value.some(isNone);
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some(isNone);
+  }
+  return false;
+};
+
+/** `scale="none"` as a style prop, or at the top level of a `css` value/array. */
+const clearsScale = (value: unknown): boolean => {
+  if (!value || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some(clearsScale);
+  return isNone((value as Record<string, unknown>).scale);
 };
 
 /** Type-level polymorphism over the same runtime — see the note on `Button`. */

@@ -164,7 +164,9 @@ const CONTROLS =
  * `row-reverse` rows, are not detected; cap them the same way.
  *
  * A disabled IconButton's extra area does not take taps. A call site that
- * styles `_before` itself gets no area (see `IconButton`). Like any
+ * styles `_before` itself, or sets `scale="none"` (the resting `scale: 1`
+ * is what keeps the area on a `position: static` button), gets no area (see
+ * `IconButton`). Like any
  * absolutely positioned box, the area adds to a scroll container's
  * overflow when it reaches past the container's padding edge; a button flush
  * with a viewport or panel edge caps that side (`Pagination`'s next button).

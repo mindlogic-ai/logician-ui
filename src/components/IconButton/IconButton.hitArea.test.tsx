@@ -185,6 +185,64 @@ describe('IconButton touch hit area', () => {
     expect(off[0].selectorText).toMatch(/disabled/);
   });
 
+  const areaRules = (button: HTMLElement) =>
+    rulesFor(button, '::before').filter(
+      (r) =>
+        inCoarseMedia(r) && r.style.getPropertyValue('position') === 'absolute'
+    );
+
+  it('rests at scale 1, which keeps the area on the button even when static', () => {
+    // `scale` other than `none` makes the button the containing block, so
+    // `position: static` (or Drawer.CloseTrigger's class-merged asChild form,
+    // which never reaches IconButton as a prop) cannot move the area.
+    wrap(
+      <IconButton aria-label="닫기" position="static">
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '닫기' });
+    expect(areaRules(button)).toHaveLength(1);
+    const rest = rulesFor(button, '').filter(
+      (r) => r.style.getPropertyValue('scale') === '1'
+    );
+    expect(rest.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['scale="none"', { scale: 'none' }],
+    ['with position="static"', { position: 'static', scale: 'none' }],
+    ['responsive', { scale: ['1', 'none'] }],
+    ['css', { css: { scale: 'none' } }],
+  ])(
+    'an IconButton that clears its resting scale (%s) gets no area',
+    (_name, props) => {
+      // A class-merged static position is invisible here, so clearing the
+      // scale alone opts out rather than risk the area covering an ancestor.
+      wrap(
+        <IconButton aria-label="닫기" {...(props as object)}>
+          <TrashIcon />
+        </IconButton>
+      );
+      expect(
+        areaRules(screen.getByRole('button', { name: '닫기' }))
+      ).toHaveLength(0);
+    }
+  );
+
+  it('position="relative" (or absolute) keeps the area', () => {
+    wrap(
+      <IconButton aria-label="닫기" position="absolute">
+        <TrashIcon />
+      </IconButton>
+    );
+    const button = screen.getByRole('button', { name: '닫기' });
+    const area = rulesFor(button, '::before').filter(
+      (r) =>
+        inCoarseMedia(r) && r.style.getPropertyValue('position') === 'absolute'
+    );
+    expect(area).toHaveLength(1);
+  });
+
   it('a call site that styles _before keeps it and gets no area', () => {
     wrap(
       <IconButton
@@ -385,5 +443,6 @@ describe('iconButtonHitLimit', () => {
     )!;
     expect(varRules(slot, '--icon-button-hit-block')).toHaveLength(1);
     expect(varRules(slot, '--icon-button-hit-inline-start')).toHaveLength(1);
+    expect(varRules(slot, '--icon-button-hit-inline-end')).toHaveLength(1);
   });
 });
