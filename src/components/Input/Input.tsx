@@ -1,4 +1,5 @@
 import {
+  ClipboardEvent,
   CompositionEvent,
   ForwardedRef,
   forwardRef,
@@ -8,7 +9,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Input as ChakraInput, InputGroup, mergeRefs } from '@chakra-ui/react';
+import {
+  Input as ChakraInput,
+  InputGroup,
+  mergeRefs,
+  useFieldContext,
+} from '@chakra-ui/react';
 
 import { useTranslate } from '@/hooks/useTranslate';
 import { noZoomOnFocus } from '@/theme/formControls';
@@ -68,6 +74,7 @@ export const Input = forwardRef(
       onKeyDown,
       onCompositionEnd,
       onCompositionStart,
+      onPaste,
       maxLength,
       value: propValue,
       onChange,
@@ -104,6 +111,24 @@ export const Input = forwardRef(
     const [clearing, setClearing] = useState(false);
     const clearTimer = useRef<ReturnType<typeof setTimeout>>();
     useEffect(() => () => clearTimeout(clearTimer.current), []);
+    // A surrounding `Field` (FieldRow, FormControl) can disable or lock the
+    // input through context without either prop reaching us; the × has to
+    // honour the same state the native input does.
+    const field = useFieldContext();
+    const isDisabled = !!(disabled || field?.disabled);
+    const isReadOnly = !!(readOnly || field?.readOnly);
+
+    // The end of a clear: empty the field and tell the caller. Runs when the
+    // dissolve has played, or early if the user starts editing during it. The
+    // DOM value is emptied directly too, so an edit that triggered this lands
+    // in an empty field before React re-renders.
+    const finishClear = () => {
+      clearTimeout(clearTimer.current);
+      if (inputRef.current) inputRef.current.value = '';
+      setClearing(false);
+      setCurrentValue('');
+      onClear?.();
+    };
 
     useEffect(() => {
       if (rightElementRef.current) {
@@ -158,6 +183,7 @@ export const Input = forwardRef(
 
     // 한글 타이핑 관련 버그 해결을 위해 composition event handler들을 사용합니다
     const handleCompositionStart = (e: CompositionEvent<HTMLInputElement>) => {
+      if (clearing) finishClear();
       isComposing.current = true;
       if (onCompositionStart) onCompositionStart(e);
     };
@@ -168,6 +194,17 @@ export const Input = forwardRef(
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+      // Typing while the old text dissolves: finish the clear now, so the key
+      // lands in an empty field instead of being wiped by the pending timer.
+      if (
+        clearing &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')
+      ) {
+        finishClear();
+      }
+
       if (e.key === 'Enter') {
         if (isComposing.current) {
           e.preventDefault();
@@ -312,25 +349,29 @@ export const Input = forwardRef(
       }
     };
 
+    // Uncontrolled fields start from `defaultValue`; `currentValue` only
+    // follows `value` until the first edit.
+    const shownValue = currentValue ?? rest.defaultValue;
     const hasValue =
-      currentValue !== undefined &&
-      currentValue !== null &&
-      String(currentValue) !== '';
-    const canClear = !!onClear && hasValue && !disabled && !readOnly;
+      shownValue !== undefined &&
+      shownValue !== null &&
+      String(shownValue) !== '';
+    const canClear = !!onClear && hasValue && !isDisabled && !isReadOnly;
 
     // The text dissolves first (`data-clearing`, one `fast` beat), then the
     // value goes. Focus is put back in the field before anything moves, so a
     // keyboard user who pressed the × lands where they will type next, and a
     // pointer user never leaves it (the button refuses focus on mouse down).
     const handleClear = () => {
-      if (!onClear || clearing) return;
+      if (!canClear || clearing) return;
       inputRef.current?.focus();
       setClearing(true);
-      clearTimer.current = setTimeout(() => {
-        setClearing(false);
-        setCurrentValue('');
-        onClear();
-      }, MOTION_DURATION_MS.fast);
+      clearTimer.current = setTimeout(finishClear, MOTION_DURATION_MS.fast);
+    };
+
+    const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
+      if (clearing) finishClear();
+      onPaste?.(e);
     };
 
     const clearButton = onClear ? (
@@ -381,6 +422,7 @@ export const Input = forwardRef(
           onCompositionStart={handleCompositionStart}
           onCompositionEnd={handleCompositionEnd}
           onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
           type={inputType}
           disabled={disabled}
           readOnly={readOnly}
