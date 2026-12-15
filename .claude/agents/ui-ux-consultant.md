@@ -108,6 +108,11 @@ Questions to ask:
 - "Are there mobile-specific interactions we should consider?"
 
 ### Accessibility
+Every option you present should already meet the polish checklist in
+factchat-nextjs `docs/design-laws.md` (component items: **Design polish
+checklist** in `src/components/claude.md`). Say which items an option would
+break.
+
 Questions to ask:
 - "Is this keyboard navigable?"
 - "Do we have proper ARIA labels?"

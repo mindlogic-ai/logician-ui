@@ -194,6 +194,16 @@ What you still have to do:
   match (WCAG 2.5.3).
 - **Hide nothing behind colour.** `isDestructive` and `danger` colour the
   glyph; the label (삭제) is what carries the meaning (WCAG 1.4.1).
+- **Keep the focus ring when you restyle focus.** A `_focusVisible` prop
+  replaces IconButton's whole focus object, ring included, and
+  `_focusVisible={{ boxShadow: 'none' }}` removes it on purpose. Put extra
+  focus styles under `css={{ '&:focus-visible': { … } }}`, which is merged
+  with the ring (factchat-nextjs #5946).
+- **Reveal on focus, not only on hover.** An IconButton collapsed to
+  `width: 0` and shown on row hover must also open on `:focus-visible`,
+  or a keyboard user lands on an invisible button. Open it to the control's
+  size: inside `css`, a raw sizes key such as `'6'` does not resolve, so use
+  `var(--chakra-sizes-6)`.
 - **No IconButton inside another control** (ACCESSIBILITY.md §3, axe
   `nested-interactive`). A delete icon on a clickable card goes next to the
   card's link, not inside it.
@@ -251,6 +261,14 @@ IconButton이 알아서 하는 일
   음성으로 부르는 말이 같게 합니다(WCAG 2.5.3).
 - **색에 뜻을 숨기지 않습니다.** `isDestructive`와 `danger`는 아이콘 색만 바꾸고, 뜻은
   "삭제" 같은 라벨이 전합니다(WCAG 1.4.1).
+- **초점 모양을 바꿀 때 초점 링을 지우지 않습니다.** `_focusVisible` prop은 초점 링을
+  포함한 IconButton의 초점 스타일 전체를 바꿔 버리고, `_focusVisible={{ boxShadow:
+  'none' }}`은 링을 아예 지웁니다. 더할 초점 스타일은 `css={{ '&:focus-visible': {
+  … } }}`에 넣습니다. 이쪽은 링과 합쳐집니다(factchat-nextjs #5946).
+- **마우스를 올릴 때만이 아니라 초점을 받을 때도 펼칩니다.** `width: 0`으로 접어 두고 행에
+  마우스를 올리면 보이는 IconButton은 `:focus-visible`에서도 펼쳐야 합니다. 그렇지
+  않으면 키보드 사용자가 보이지 않는 버튼에 머뭅니다. 펼칠 때는 컨트롤 크기로 엽니다.
+  `css` 안에서는 `'6'` 같은 sizes 키가 풀리지 않으므로 `var(--chakra-sizes-6)`을 씁니다.
 - **컨트롤 안에 IconButton을 넣지 않습니다**(ACCESSIBILITY.md 3절, axe
   `nested-interactive`). 누를 수 있는 카드의 삭제 아이콘은 카드 링크 안이 아니라
   옆에 둡니다.
