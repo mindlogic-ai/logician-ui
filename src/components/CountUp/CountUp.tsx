@@ -7,8 +7,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { chakra, useBreakpointValue, VisuallyHidden } from '@chakra-ui/react';
+import { chakra, VisuallyHidden } from '@chakra-ui/react';
 
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { cubicBezier } from '@/utils/cubicBezier';
 
 import { MOTION_DURATION_MS, MOTION_STAGGER_MAX } from '../../theme/motion';
@@ -78,12 +79,9 @@ export const CountUp = forwardRef(
     }: CountUpProps,
     ref?: ForwardedRef<HTMLSpanElement>
   ) => {
-    // Chakra resolves this from the same media query the `_motionReduce`
-    // condition compiles to, so the JS branch and the CSS branch cannot drift.
-    const reduced = useBreakpointValue(
-      { base: false, _motionReduce: true },
-      { ssr: false }
-    );
+    // The same media query the `_motionReduce` condition compiles to, so the JS
+    // branch and the CSS branch cannot drift.
+    const reduced = usePrefersReducedMotion();
 
     // The displayed value lives in a ref and paints through a forced render, so
     // the ~60 frames of a count do not each rebuild the subtree. Only this node

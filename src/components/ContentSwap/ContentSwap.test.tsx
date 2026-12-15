@@ -52,4 +52,24 @@ describe('ContentSwap', () => {
     expect(animationOf(screen.getByTestId('box'))).toBe('appear-in');
     expect(screen.getByTestId('box')).not.toHaveAttribute('aria-busy');
   });
+
+  it('under reduced motion, swaps straight to the content', () => {
+    // jsdom has no matchMedia; stand one in that reports the OS setting.
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const { rerender } = render(ui(true));
+      rerender(ui(false));
+      expect(screen.getByText('rows')).toBeInTheDocument();
+      expect(screen.queryByText('skeleton')).toBeNull();
+      expect(animationOf(screen.getByTestId('box'))).toBeFalsy();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });

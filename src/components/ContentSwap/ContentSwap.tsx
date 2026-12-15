@@ -1,6 +1,7 @@
 import { ForwardedRef, forwardRef, useEffect, useState } from 'react';
-import { Box, useBreakpointValue } from '@chakra-ui/react';
+import { Box } from '@chakra-ui/react';
 
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { MOTION_DURATION_MS } from '@/theme/motion';
 import { mergeCss } from '@/utils/mergeCss';
 
@@ -46,11 +47,9 @@ export const ContentSwap = forwardRef(
     { loading, fallback, children, css, ...rest }: ContentSwapProps,
     ref?: ForwardedRef<HTMLDivElement>
   ) => {
-    // Same source as the `_motionReduce` condition — see `CountUp`.
-    const reduced = useBreakpointValue(
-      { base: false, _motionReduce: true },
-      { ssr: false }
-    );
+    // The same media query as the `_motionReduce` condition — see
+    // `usePrefersReducedMotion`.
+    const reduced = usePrefersReducedMotion();
     const [phase, setPhase] = useState<Phase>(loading ? 'fallback' : 'settled');
 
     // Derived during render so the exit starts in the same commit `loading`
