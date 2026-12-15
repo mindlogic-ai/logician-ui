@@ -158,6 +158,14 @@ import { focusRing } from '@/utils/focusRing';
 _focusVisible = { focusRing }; // inner bg.canvas band + outer focus.ring
 ```
 
+Rows packed into a list or a sideways-scrolling row use the inset variant
+(`FOCUS_RING_INSET_SHADOW`), because the outer ring is clipped there.
+
+A consumer's `_focusVisible` prop replaces the component's whole focus object,
+ring included. Merge the consumer's `css` prop after your own styles (see
+IconButton's `cssList`), and tell consumers in the usage page to add focus
+styles under `css: { '&:focus-visible': … }`.
+
 #### Disabled / Read-Only States
 
 ```tsx
@@ -377,6 +385,33 @@ When adding to `src/index.ts`, follow these categories:
 - **File Components**: FileInput, FileItem, FileList
 - **Icon Components**: Icon, IconButton
 - **Loading Components**: Loaders, Spinner, Progress
+
+## Design polish checklist (component changes)
+
+FactChat's polish checklist lives in factchat-nextjs `docs/design-laws.md`
+(24 items from three staging audit rounds, December 2026). These are the items
+a component owns, so a component change meets them before it ships:
+
+- [ ] **Touch target**: an icon-only or small control has a 44px hit area under
+      `pointer: coarse` without growing what it draws (`iconButtonHitArea`,
+      `ICON_BUTTON_MIN_HIT`; rows declare their gap with `iconButtonRow(gap)`).
+- [ ] **Focus ring**: `focusRing` on `:focus-visible` only, or the inset variant
+      in packed rows. Nothing in the component sets `boxShadow: 'none'` on focus.
+- [ ] **Reveal on focus**: anything shown on hover is also shown on
+      `:focus-visible`.
+- [ ] **Labels**: a button label does not wrap at its smallest documented
+      width; truncation, if any, is documented in the usage page.
+- [ ] **Padding**: pills, badges and highlights keep horizontal padding; text
+      never touches the edge.
+- [ ] **Contrast**: text 4.5:1, non-text graphics 3:1, in light and dark mode.
+      Only disabled colours may be fainter.
+- [ ] **Colour is not the only signal**: a state also changes an icon, a label
+      or a shape.
+- [ ] **Motion**: durations and curves from `src/theme/motion.ts`; enters on
+      `base`, exits about half, ease-out, nothing over 300ms for product UI;
+      hover scale at most 1.02.
+- [ ] **Sizes inside `css`**: raw sizes keys (`'6'`) do not resolve inside a
+      `css` object; use `var(--chakra-sizes-6)`.
 
 ## Testing Checklist
 

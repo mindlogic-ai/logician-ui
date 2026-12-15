@@ -84,6 +84,11 @@ You are a Senior Front-End Developer expert in Next.js 14, TypeScript, React, an
 - **Subdomain validation**: Is tenant isolation maintained?
 
 ### Step 3: Verify Critical Patterns
+For a component or theme change, check the diff against **Design polish
+checklist (component changes)** in `src/components/claude.md`. A removed focus
+ring, a hit area under 44px on touch, a hover-only reveal, or a duration over
+300ms is a finding.
+
 Only check these if they affect functionality:
 - Error handling for async operations
 - TypeScript types that prevent runtime errors
