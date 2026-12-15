@@ -189,7 +189,13 @@ describe('motion pack (BZ-6816)', () => {
     // not travel.
     const reduced = reducedOf(toastMotion);
     expect(reduced.transition).toMatch(/^opacity /);
-    expect((reduced._closed as Styles).transition).toMatch(/^opacity /);
+    const reducedClosed = (reduced._closed as Styles).transition as string;
+    expect(reducedClosed).toMatch(/^opacity /);
+    // ...and on the way out the position jumps only once the fade is done,
+    // so the fade plays where the toast is rather than off-screen.
+    expect(reducedClosed).toContain(
+      'translate 0s var(--chakra-durations-fast) linear'
+    );
   });
 
   it('exits the crossfaded glyph on the short clock', () => {

@@ -185,7 +185,10 @@ const transition = (
  * - **Reduced motion**: a fade both ways. Translate and scale still change —
  *   the toast still ends up where it belongs — but they jump, and only the
  *   opacity is interpolated. A toast that popped in with no transition at all
- *   would read as a layout glitch.
+ *   would read as a layout glitch. On the way out the jump waits until the
+ *   fade has finished (a zero-length transition delayed by `fast`): jumping
+ *   first would put the toast off-screen at full opacity and the fade would
+ *   play where nobody can see it.
  *
  * A style object rather than a preset: it has one caller, and its two clocks
  * on one element are exactly the `composite` case — but `composite` would
@@ -201,6 +204,12 @@ export const toastMotion: SystemStyleObject = {
   },
   _motionReduce: {
     transition: transition(['opacity'], BASE, EMPHASIZED),
-    _closed: { transition: transition(['opacity'], FAST, STANDARD) },
+    _closed: {
+      transition: [
+        transition(['opacity'], FAST, STANDARD),
+        // Jump only after the fade — see above.
+        transition(['translate', 'scale'], `0s ${FAST}`, 'linear'),
+      ].join(', '),
+    },
   },
 };
