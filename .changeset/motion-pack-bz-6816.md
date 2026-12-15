@@ -10,10 +10,10 @@ Retimed, no API change:
   `distance`), so it settles instead of wobbling. Same 300ms.
 - `SeeMoreButton`: the chevron nudges 3px down on hover and keyboard focus
   (`fast` · `emphasized`). None under reduced motion.
-- `Menu` and `Combobox` content grows from the trigger: the recipe's slide and
-  fade plus a `.95 → 1` scale around `--transform-origin`, still on the
-  `presence-anchored` 200 / 100ms clock. Popover already scaled from its
-  origin; Tooltip and Select are unchanged.
+- `Menu`, `Combobox` and `Select` content grows from the trigger: the recipe's
+  slide and fade plus a `.95 → 1` scale around `--transform-origin`, still on
+  the `presence-anchored` 200 / 100ms clock. Popover already scaled from its
+  origin; Tooltip is unchanged.
 - `Toast`: enters on `motion.base` · `emphasized` and leaves in `fast` ·
   `standard` (was 400ms both ways); a fade under reduced motion.
 

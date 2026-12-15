@@ -3,7 +3,7 @@ import type { SystemStyleObject } from '@chakra-ui/react';
 /**
  * Which way the recipe slides the content in for each side of the trigger it
  * opens on — copied from Chakra's `slide-fade-in` / `slide-fade-out`, which
- * both Menu's and Combobox's recipes name.
+ * Menu's, Combobox's and Select's recipes all name.
  */
 const SLIDE = {
   top: { in: 'slide-from-bottom', out: 'slide-to-bottom' },
@@ -44,7 +44,7 @@ const perPlacement = (name: (side: Side) => string) =>
  * applies to every name in the list, so `presence-anchored` (200 / 100ms)
  * still times all three. Popover needs none of this — its recipe already
  * scales from `--transform-origin` (`scale-fade-in`), which is the movement
- * this gives Menu and Combobox. Tooltip stays on its plain fade.
+ * this gives Menu, Combobox and Select. Tooltip stays on its plain fade.
  *
  * ## Why the reduced-motion branch is restated too
  *

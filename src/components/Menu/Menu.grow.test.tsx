@@ -3,11 +3,11 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { system } from '../../theme';
-import { Combobox } from '../Select';
+import { Combobox, Select } from '../Select';
 import { Menu } from '.';
 
 /**
- * Menu and Combobox content grow out of their trigger: the recipe's slide and
+ * Menu, Combobox and Select content grow out of their trigger: the recipe's slide and
  * fade, plus a scale. The recipe names its keyframes as a list, so the only way
  * to add a third is to restate the list — these pin that the restated list
  * keeps the recipe's two, and that reduced motion still wins over it.
@@ -100,5 +100,34 @@ describe('anchored popups grow from their trigger', () => {
     );
 
     expect(rules).toContain('animation-name:slide-from-top,fade-in,scale-in');
+  });
+
+  it('Select content grows the same way, and keeps the reduced-motion fade', () => {
+    const rules = unlayeredRulesFor(
+      contentOf(
+        <Select.Root
+          collection={createListCollection({ items: ['a'] })}
+          defaultOpen
+        >
+          <Select.Content>x</Select.Content>
+        </Select.Root>
+      )
+    );
+
+    expect(rules).toContain('transform-origin:var(--transform-origin)');
+    expect(rules).toContain('animation-name:slide-from-top,fade-in,scale-in');
+    expect(rules).toContain(
+      'animation-name:slide-to-bottom,fade-out,scale-out'
+    );
+    expect(rules).toContain(
+      'animation-duration:var(--chakra-durations-moderate)'
+    );
+    const reduced = rules.slice(
+      rules.indexOf('@media (prefers-reduced-motion: reduce)')
+    );
+    expect(reduced).toMatch(
+      /\[data-state=open\]\)\[data-placement\]\{[^}]*animation-name:fade-in/
+    );
+    expect(reduced).not.toContain('scale-in');
   });
 });
