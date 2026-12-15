@@ -75,4 +75,17 @@ describe('CountUp mode="digits"', () => {
         .join('')
     ).toBe('1250원');
   });
+
+  it('keeps a space from `format` visible inside its own box', () => {
+    wrap(
+      <CountUp
+        to={1250}
+        mode="digits"
+        format={(n) => `${n} credits`}
+        data-testid="n"
+      />
+    );
+    const space = glyphs().find((g) => g.textContent === ' ')!;
+    expect(getComputedStyle(space).whiteSpace).toBe('pre');
+  });
 });

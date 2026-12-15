@@ -23,6 +23,9 @@ import { MOTION_STAGGER_MAX } from '@/theme/motion';
  */
 export const digitIn: SystemStyleObject = {
   display: 'inline-block',
+  // A space from the formatter ("1,250 credits") is its own box; without
+  // `pre` it would collapse to nothing inside it.
+  whiteSpace: 'pre',
   '--stagger-max': String(MOTION_STAGGER_MAX),
   animationName: 'digit-in',
   animationDuration: 'motion.slow',
@@ -38,4 +41,7 @@ export const digitIn: SystemStyleObject = {
 };
 
 /** A digit that did not change: laid out like the others, never animated. */
-export const digitStill: SystemStyleObject = { display: 'inline-block' };
+export const digitStill: SystemStyleObject = {
+  display: 'inline-block',
+  whiteSpace: 'pre',
+};

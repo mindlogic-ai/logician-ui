@@ -127,15 +127,18 @@ export const CountUp = forwardRef(
         latest.current.onEnd?.();
         return;
       }
+      // Under reduced motion the changed digits fade in together, with no
+      // stagger (see `digitIn`), so the number has landed one `slow` in.
+      const stagger = reduced
+        ? 0
+        : Math.min(changedCount - 1, MOTION_STAGGER_MAX) *
+          MOTION_DURATION_MS.staggerStep;
       const timer = setTimeout(
         () => latest.current.onEnd?.(),
-        latest.current.delayMs +
-          MOTION_DURATION_MS.slow +
-          Math.min(changedCount - 1, MOTION_STAGGER_MAX) *
-            MOTION_DURATION_MS.staggerStep
+        latest.current.delayMs + MOTION_DURATION_MS.slow + stagger
       );
       return () => clearTimeout(timer);
-    }, [digits, swap.play, changedCount]);
+    }, [digits, swap.play, changedCount, reduced]);
 
     useEffect(() => {
       // Digits mode shows the value at once; there is nothing to count.
