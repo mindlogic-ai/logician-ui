@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0-alpha.46
+
+### Patch Changes
+
+- 88b4a76: Docs: `IconButton` usage page (en/ko) explains how to keep the focus ring when
+  restyling focus (`css` `'&:focus-visible'`, not a `_focusVisible` prop) and that
+  a hover-revealed IconButton must also open on `:focus-visible`. The component
+  guide gains a design polish checklist for component changes. No code changes.
+
 ## 5.0.0-alpha.45
 
 ### Minor Changes
