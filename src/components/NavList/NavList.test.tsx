@@ -1122,6 +1122,29 @@ describe('NavList', () => {
       expect(row).toHaveAttribute('data-nav-list-row');
       expect(row.querySelector('[style*="direction"]')).toBeNull();
     });
+
+    it('reads the list direction on mount and when a pointer enters, not on every render', () => {
+      const list = (label: string) => (
+        <ChakraProvider value={system}>
+          <NavList aria-label="메뉴">
+            <NavList.Item href="/1">{label}</NavList.Item>
+          </NavList>
+        </ChakraProvider>
+      );
+      const spy = vi.spyOn(window, 'getComputedStyle');
+      const { rerender } = render(list('홈'));
+      const ul = screen.getByRole('list');
+      const reads = () => spy.mock.calls.filter(([el]) => el === ul).length;
+      const afterMount = reads();
+      expect(afterMount).toBeGreaterThan(0);
+
+      rerender(list('대시보드'));
+      expect(reads()).toBe(afterMount);
+
+      fireEvent.pointerEnter(ul);
+      expect(reads()).toBe(afterMount + 1);
+      spy.mockRestore();
+    });
   });
 
   describe('rail toggle', () => {

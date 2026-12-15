@@ -66,6 +66,8 @@ const NavListRoot = forwardRef<HTMLUListElement, NavListProps>(
       children,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
+      onPointerEnter,
+      onFocus,
       ...rest
     },
     ref
@@ -103,13 +105,19 @@ const NavListRoot = forwardRef<HTMLUListElement, NavListProps>(
     // Only the rows' TOOLTIPS need it in JS — zag stamps `dir` on their
     // portalled content from Ark's locale, and a popper placement is
     // physical — and a tooltip only opens after hydration, when this is known.
+    //
+    // Read on mount and again when a pointer or focus enters the list, the
+    // two ways a row's tooltip opens. Not in a layout effect after every
+    // render: `getComputedStyle` there forced a style recalculation inside
+    // each commit, and an app rail re-renders on every list update. A page
+    // that switches `dir` after mount is picked up before the next tooltip.
     const [tooltipDir, setTooltipDir] = useState<'ltr' | 'rtl'>('ltr');
-    useIsomorphicLayoutEffect(() => {
+    const syncTooltipDir = useCallback(() => {
       const list = listRef.current;
       if (!list) return;
-      const next = getComputedStyle(list).direction === 'rtl' ? 'rtl' : 'ltr';
-      if (next !== tooltipDir) setTooltipDir(next);
-    });
+      setTooltipDir(getComputedStyle(list).direction === 'rtl' ? 'rtl' : 'ltr');
+    }, []);
+    useIsomorphicLayoutEffect(syncTooltipDir, [syncTooltipDir]);
 
     const context = useMemo(
       () => ({
@@ -127,6 +135,14 @@ const NavListRoot = forwardRef<HTMLUListElement, NavListProps>(
         {...listStyles(axis)}
         overflowX={byOrientation(axis, 'visible', 'auto')}
         overflowY={byOrientation(axis, 'visible', 'hidden')}
+        onPointerEnter={(event) => {
+          syncTooltipDir();
+          onPointerEnter?.(event);
+        }}
+        onFocus={(event) => {
+          syncTooltipDir();
+          onFocus?.(event);
+        }}
         {...rest}
       >
         {children}
