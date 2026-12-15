@@ -1,4 +1,4 @@
-import { BoxProps } from '@chakra-ui/react';
+import type { BoxProps, SystemStyleObject } from '@chakra-ui/react';
 
 import type { ToastStatus } from './Toast.types';
 
@@ -153,3 +153,54 @@ export const TOAST_DEFAULT_DURATION = 5000;
  * The reader needs time to read the message *and* decide to act.
  */
 export const TOAST_ACTION_DURATION = 8000;
+
+const BASE = 'var(--chakra-durations-motion-base)';
+const FAST = 'var(--chakra-durations-fast)';
+const EMPHASIZED = 'var(--chakra-easings-emphasized)';
+const STANDARD = 'var(--chakra-easings-standard)';
+
+const transition = (
+  properties: readonly string[],
+  duration: string,
+  curve: string
+) => properties.map((p) => `${p} ${duration} ${curve}`).join(', ');
+
+/**
+ * The toast's enter and exit, on the house presence policy.
+ *
+ * Chakra's toast does not animate with keyframes: Zag sets `--x`, `--y`,
+ * `--scale` and `--opacity` on the root and the recipe *transitions* to them,
+ * 400ms both ways on its own curve. So the `presence` preset — an
+ * `animation-*` clock — lands on it and does nothing, and retiming it means
+ * rewriting the `transition` shorthand (see the note on `presence` in
+ * `theme/motion.ts`).
+ *
+ * - **Enter**: `motion.base` on `emphasized`, the same clock as every other
+ *   surface arriving. Height rides along, so the stack below makes room on the
+ *   same beat. The shadow changes on `fast` — it is colour, not travel.
+ * - **Exit**: `fast` on `standard`, half the enter. A dismissed toast has
+ *   already been read; every frame it still owns the screen is waiting.
+ *   Height is left out exactly as the recipe leaves it out on close, so the
+ *   stack closes the gap on Zag's own schedule.
+ * - **Reduced motion**: a fade both ways. Translate and scale still change —
+ *   the toast still ends up where it belongs — but they jump, and only the
+ *   opacity is interpolated. A toast that popped in with no transition at all
+ *   would read as a layout glitch.
+ *
+ * A style object rather than a preset: it has one caller, and its two clocks
+ * on one element are exactly the `composite` case — but `composite` would
+ * zero the transition under reduced motion, and the fade is the point.
+ */
+export const toastMotion: SystemStyleObject = {
+  transition: [
+    transition(['translate', 'scale', 'opacity', 'height'], BASE, EMPHASIZED),
+    transition(['box-shadow'], FAST, STANDARD),
+  ].join(', '),
+  _closed: {
+    transition: transition(['translate', 'scale', 'opacity'], FAST, STANDARD),
+  },
+  _motionReduce: {
+    transition: transition(['opacity'], BASE, EMPHASIZED),
+    _closed: { transition: transition(['opacity'], FAST, STANDARD) },
+  },
+};

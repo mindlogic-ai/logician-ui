@@ -7,7 +7,9 @@ import {
 
 import { staggerProps } from '@/utils/staggerProps';
 
+import { cssList } from '../Button/Button.styles';
 import { ScaledContext } from '../ScaledContext';
+import { growFromTrigger } from './Menu.styles';
 import { useMenuContext } from './Menu.types';
 
 export type MenuListProps = ChakraMenuContentProps & {
@@ -25,7 +27,7 @@ export type MenuListProps = ChakraMenuContentProps & {
 };
 
 export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(
-  ({ children, portalled = true, stagger = false, ...rest }, ref) => {
+  ({ children, portalled = true, stagger = false, css, ...rest }, ref) => {
     const { baseFontSize } = useMenuContext();
 
     // Cloned rather than asking the call site to thread an index through every
@@ -63,6 +65,9 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(
           // the slide-from-the-trigger movement is the recipe's and stays.
           animationStyle="presence-anchored"
           {...rest}
+          // The recipe's slide plus a scale from the trigger — see
+          // `growFromTrigger`. A call site's own `css` still comes last.
+          css={cssList(growFromTrigger, css)}
         >
           <ScaledContext fontSize={baseFontSize}>{rows}</ScaledContext>
         </Menu.Content>

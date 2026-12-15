@@ -125,3 +125,44 @@ describe('SwapTransition', () => {
     );
   });
 });
+
+describe('SwapTransition axis and blur', () => {
+  const vars = (el: Element) => {
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((s) => s.textContent ?? '')
+      .join('\n');
+    return el.className
+      .split(' ')
+      .filter((c) => c.startsWith('css-'))
+      .flatMap((c) => css.split('}').filter((r) => r.includes(`.${c}`)))
+      .join('}');
+  };
+
+  it('travels horizontally with no blur by default — today’s swap', () => {
+    const { container } = wrap(
+      <SwapTransition transitionKey="a">
+        <div>first</div>
+      </SwapTransition>
+    );
+    const rules = vars(container.firstElementChild!);
+
+    expect(rules).toContain('--swap-dx:24px');
+    expect(rules).toContain('--swap-dy:0px');
+    // `none`, not merely unset: the property inherits, so a nested swap must
+    // not pick up a blurred ancestor's filter.
+    expect(rules).toContain('--swap-blur:none');
+  });
+
+  it('moves the travel to the vertical axis and blurs when asked', () => {
+    const { container } = wrap(
+      <SwapTransition transitionKey="a" axis="y" distance={4} blur>
+        <div>first</div>
+      </SwapTransition>
+    );
+    const rules = vars(container.firstElementChild!);
+
+    expect(rules).toContain('--swap-dx:0px');
+    expect(rules).toContain('--swap-dy:4px');
+    expect(rules).toContain('--swap-blur:blur(4px)');
+  });
+});

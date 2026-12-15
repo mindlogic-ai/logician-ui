@@ -4,16 +4,22 @@ import {
   forwardRef,
   KeyboardEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import { Input as ChakraInput, InputGroup } from '@chakra-ui/react';
+import { Input as ChakraInput, InputGroup, mergeRefs } from '@chakra-ui/react';
 
+import { useTranslate } from '@/hooks/useTranslate';
 import { noZoomOnFocus } from '@/theme/formControls';
+import { MOTION_DURATION_MS } from '@/theme/motion';
 import { disabledControl } from '@/utils/disabledControl';
 import { formatNumber } from '@/utils/formatNumber';
 import { mergeCss } from '@/utils/mergeCss';
 
+import { CloseIcon } from '../Icon';
+import { IconButton } from '../IconButton';
+import { clearButtonHidden, clearDissolve } from './Input.styles';
 import { InputProps } from './Input.types';
 
 // Helper function for unformatting numbers
@@ -77,6 +83,7 @@ export const Input = forwardRef(
       invalid,
       readOnly,
       borderColor,
+      onClear,
       css,
       ...rest
     }: InputProps,
@@ -87,6 +94,16 @@ export const Input = forwardRef(
     const isComposing = useRef(false);
     const cursorPosition = useRef<number | null>(null);
     const [shouldRestoreCursor, setShouldRestoreCursor] = useState(false);
+    const translate = useTranslate();
+    // Our own handle on the element, for the clear button to return focus to;
+    // the caller's `ref` may be a callback, which has no `.current` to read.
+    const inputRef = useRef<HTMLInputElement>(null);
+    // Memoised so the caller's callback ref is not detached and re-attached on
+    // every render.
+    const setRefs = useMemo(() => mergeRefs(ref, inputRef), [ref]);
+    const [clearing, setClearing] = useState(false);
+    const clearTimer = useRef<ReturnType<typeof setTimeout>>();
+    useEffect(() => () => clearTimeout(clearTimer.current), []);
 
     useEffect(() => {
       if (rightElementRef.current) {
@@ -295,6 +312,55 @@ export const Input = forwardRef(
       }
     };
 
+    const hasValue =
+      currentValue !== undefined &&
+      currentValue !== null &&
+      String(currentValue) !== '';
+    const canClear = !!onClear && hasValue && !disabled && !readOnly;
+
+    // The text dissolves first (`data-clearing`, one `fast` beat), then the
+    // value goes. Focus is put back in the field before anything moves, so a
+    // keyboard user who pressed the × lands where they will type next, and a
+    // pointer user never leaves it (the button refuses focus on mouse down).
+    const handleClear = () => {
+      if (!onClear || clearing) return;
+      inputRef.current?.focus();
+      setClearing(true);
+      clearTimer.current = setTimeout(() => {
+        setClearing(false);
+        setCurrentValue('');
+        onClear();
+      }, MOTION_DURATION_MS.fast);
+    };
+
+    const clearButton = onClear ? (
+      <IconButton
+        size="xs"
+        variant="ghost"
+        aria-label={translate('clear') as string}
+        // Kept in the layout while empty so the text never reflows when the
+        // button appears; hidden from sight, pointer and keyboard instead.
+        aria-hidden={!canClear || undefined}
+        tabIndex={canClear ? undefined : -1}
+        css={canClear ? undefined : clearButtonHidden}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={handleClear}
+      >
+        <CloseIcon aria-hidden />
+      </IconButton>
+    ) : null;
+
+    const endElement =
+      clearButton || rightIcon ? (
+        <div
+          ref={rightElementRef}
+          style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+        >
+          {clearButton}
+          {rightIcon}
+        </div>
+      ) : undefined;
+
     // If maskNumber is true and type is number, we need to use text type
     // to allow for comma formatting
     const inputType = maskNumber && type === 'number' ? 'text' : type;
@@ -302,13 +368,11 @@ export const Input = forwardRef(
     return (
       <InputGroup
         startElement={leftIcon}
-        endElement={
-          rightIcon ? <div ref={rightElementRef}>{rightIcon}</div> : undefined
-        }
+        endElement={endElement}
         {...wrapperProps}
       >
         <ChakraInput
-          ref={ref}
+          ref={setRefs}
           size={size}
           maxLength={maxLength}
           value={currentValue}
@@ -321,6 +385,7 @@ export const Input = forwardRef(
           disabled={disabled}
           readOnly={readOnly}
           data-invalid={invalid || undefined}
+          data-clearing={clearing || undefined}
           bg="bg.surface"
           color="fg.default"
           borderColor={
@@ -365,6 +430,7 @@ export const Input = forwardRef(
           {...rest}
           css={mergeCss(
             noZoomOnFocus,
+            onClear ? clearDissolve : undefined,
             {
               paddingInlineEnd: rightElementWidth,
               '--focus-color': 'var(--chakra-colors-primary-main)',

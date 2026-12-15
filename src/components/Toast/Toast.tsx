@@ -1,6 +1,6 @@
 import { Flex, Stack, Toast as ChakraToast } from '@chakra-ui/react';
 
-import { actionStyles, closeButtonStyles } from './Toast.styles';
+import { actionStyles, closeButtonStyles, toastMotion } from './Toast.styles';
 import { ToastProps } from './Toast.types';
 import { ToastIcon } from './ToastIcon/ToastIcon';
 
@@ -28,6 +28,8 @@ export const Toast = ({
     borderRadius="md"
     boxShadow="lg"
     pointerEvents="auto"
+    // Enter on `motion.base`, exit in half — see `toastMotion`.
+    css={toastMotion}
     {...rest}
   >
     <Flex align="center" gap={2}>
