@@ -28,3 +28,13 @@ New components: `ShimmerText`, `IconSwap`, `SuccessMark`, `ContentSwap`
 (owns no skeleton — pass your own as `fallback`) and `ActivityBorder`. Every
 new animation has a reduced-motion branch. `Appear` gains a usage example for
 lines of text revealing in sequence with `staggerProps`.
+
+Theme keyframes: `digit-in`, `clear-dissolve`, `shimmer-sweep`,
+`activity-turn`, and blurred variants `appear-in-blur`, `swap-in-blur`,
+`swap-out-blur`. The existing `appear-in`, `swap-in` and `swap-out` are
+unchanged and still never touch `filter`.
+
+Fixed: `CountUp` now actually honours reduced motion (shows the final value at
+once, as documented). It read the setting through `useBreakpointValue`, which
+never resolves `_motionReduce`; the new internal `usePrefersReducedMotion`
+replaces it.
