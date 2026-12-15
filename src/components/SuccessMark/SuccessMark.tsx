@@ -1,5 +1,5 @@
 import { ForwardedRef, forwardRef, useEffect, useRef, useState } from 'react';
-import { chakra } from '@chakra-ui/react';
+import { chakra, VisuallyHidden } from '@chakra-ui/react';
 
 import { MOTION_DURATION_MS } from '@/theme/motion';
 
@@ -20,9 +20,11 @@ type Phase = 'idle' | 'shown' | 'leaving';
  * confirmation belongs next to the control that was pressed.
  *
  * The label is announced through a polite live region (`role="status"`), which
- * a silent check would not be: the region is always in the DOM, empty while
- * idle, so a screen reader hears the label the moment it is filled
- * (WCAG 4.1.3).
+ * a silent check would not be: the region is always in the DOM and is only
+ * filled *after* it has mounted — even when the mark mounts already shown — so
+ * a screen reader hears the label rather than finding it there (WCAG 4.1.3).
+ * The visible mark and label are hidden from assistive tech; the region holds
+ * a visually hidden copy of the label instead.
  *
  * ```tsx
  * <Button onClick={save}>저장</Button>
@@ -39,6 +41,15 @@ export const SuccessMark = forwardRef(
     const [play, setPlay] = useState(0);
     const latestOnHide = useRef(onHide);
     latestOnHide.current = onHide;
+
+    // What the live region says. Set in an effect, never on the first render,
+    // so a region that mounts with `show` already on still changes after it is
+    // in the DOM — which is what makes it heard.
+    const [speaking, setSpeaking] = useState(false);
+    useEffect(() => {
+      if (phase === 'shown') setSpeaking(true);
+      else if (phase === 'idle') setSpeaking(false);
+    }, [phase, play]);
 
     // Derived during render so the mark appears in the same commit `show`
     // turned on — no frame of the old state in between.
@@ -80,9 +91,15 @@ export const SuccessMark = forwardRef(
         fontWeight="semibold"
         {...rest}
       >
+        {/* Keyed by show, so a repeat of the same label is a new node and is
+            announced again. */}
+        <VisuallyHidden key={`said-${play}`}>
+          {speaking ? label : null}
+        </VisuallyHidden>
         {phase !== 'idle' && (
           <chakra.span
-            key={play}
+            key={`mark-${play}`}
+            aria-hidden
             display="inline-flex"
             alignItems="center"
             gap="1.5"
