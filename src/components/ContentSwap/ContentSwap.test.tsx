@@ -51,6 +51,14 @@ describe('ContentSwap', () => {
     expect(screen.getByText('rows')).toBeInTheDocument();
     expect(animationOf(screen.getByTestId('box'))).toBe('appear-in');
     expect(screen.getByTestId('box')).not.toHaveAttribute('aria-busy');
+
+    // Once it has played, the wrapper is left with no animation (and so no
+    // filled transform) — the same as content that never loaded.
+    act(() => {
+      vi.advanceTimersByTime(MOTION_DURATION_MS.base);
+    });
+    expect(animationOf(screen.getByTestId('box'))).toBeFalsy();
+    expect(screen.getByText('rows')).toBeInTheDocument();
   });
 
   it('under reduced motion, swaps straight to the content', () => {

@@ -61,12 +61,25 @@ export const ContentSwap = forwardRef(
     }
 
     useEffect(() => {
-      if (phase !== 'leaving') return;
-      const timer = setTimeout(
-        () => setPhase('entering'),
-        MOTION_DURATION_MS.fast
-      );
-      return () => clearTimeout(timer);
+      if (phase === 'leaving') {
+        const timer = setTimeout(
+          () => setPhase('entering'),
+          MOTION_DURATION_MS.fast
+        );
+        return () => clearTimeout(timer);
+      }
+      // Back to `settled` once the entrance has played, so the wrapper sheds
+      // the animation's filled `scale` / `translate`: left on, they would make
+      // it a containing block for `position: fixed` descendants, and a loaded
+      // panel would lay out differently from one that was cached.
+      if (phase === 'entering') {
+        const timer = setTimeout(
+          () => setPhase('settled'),
+          MOTION_DURATION_MS.base
+        );
+        return () => clearTimeout(timer);
+      }
+      return undefined;
     }, [phase]);
 
     const showingFallback = phase === 'fallback' || phase === 'leaving';
