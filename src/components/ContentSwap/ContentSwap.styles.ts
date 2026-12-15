@@ -29,6 +29,7 @@ export const fallbackOut: SystemStyleObject = {
  */
 export const contentIn: SystemStyleObject = {
   ...appearIn,
+  animationName: 'appear-in-blur',
   '--appear-blur': 'blur(3px)',
   animationTimingFunction: 'emphasized',
   _motionReduce: { animationName: 'none' },

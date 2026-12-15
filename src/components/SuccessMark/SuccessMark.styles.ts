@@ -18,6 +18,7 @@ import { checkmarkDraw } from '../Checkbox/Checkbox.styles';
  */
 export const successMarkIn: SystemStyleObject = {
   ...appearIn,
+  animationName: 'appear-in-blur',
   '--appear-scale': '0.6',
   '--appear-blur': 'blur(3px)',
   ...checkmarkDraw,

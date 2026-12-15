@@ -138,6 +138,12 @@ export const SwapTransition = forwardRef(
             '--swap-blur': blur ? SWAP_BLUR : 'none',
           },
           exiting ? swapOut : phase.play === 0 ? undefined : swapIn,
+          // The blurred pair is its own keyframes, so an unblurred swap never
+          // animates `filter` (see `swap-in-blur` in theme/motion.ts). The
+          // names still alternate, which is what restarts the animation.
+          blur && phase.play > 0
+            ? { animationName: exiting ? 'swap-out-blur' : 'swap-in-blur' }
+            : undefined,
           css
         )}
       >

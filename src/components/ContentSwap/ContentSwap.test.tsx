@@ -49,7 +49,7 @@ describe('ContentSwap', () => {
     });
 
     expect(screen.getByText('rows')).toBeInTheDocument();
-    expect(animationOf(screen.getByTestId('box'))).toBe('appear-in');
+    expect(animationOf(screen.getByTestId('box'))).toBe('appear-in-blur');
     expect(screen.getByTestId('box')).not.toHaveAttribute('aria-busy');
 
     // Once it has played, the wrapper is left with no animation (and so no

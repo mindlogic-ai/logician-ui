@@ -380,6 +380,33 @@ export const animationStyles = {
 /** Every name `animationStyle` accepts from this theme. */
 export type MotionStyleToken = keyof typeof animationStyles;
 
+/** The plain mount entrance; `appear-in-blur` adds a filter to its `from`. */
+const APPEAR_IN = {
+  from: {
+    opacity: '0',
+    scale: 'var(--appear-scale, 1)',
+    translate: '0 var(--appear-rise, 0px)',
+  },
+  to: { opacity: '1', scale: '1', translate: '0 0' },
+};
+
+/** The two halves of a swap; the `-blur` names add a filter to the far end. */
+const SWAP_IN = {
+  from: {
+    opacity: '0',
+    translate: 'var(--swap-dx, var(--swap-distance, 24px)) var(--swap-dy, 0px)',
+  },
+  to: { opacity: '1', translate: '0 0' },
+};
+const SWAP_OUT = {
+  from: { opacity: '1', translate: '0 0' },
+  to: {
+    opacity: '0',
+    translate:
+      'calc(var(--swap-dx, var(--swap-distance, 24px)) * -1) calc(var(--swap-dy, 0px) * -1)',
+  },
+};
+
 /**
  * The damped swing behind `shake-x` / `shake-x-alt`, declared once so the two
  * names cannot drift apart — they must stay byte-identical for the replay trick
@@ -476,17 +503,17 @@ export const keyframes = {
   // properties compose, so a call site that is already transforming the element
   // keeps its transform.
   //
-  // `--appear-blur` is an optional third: a whole `filter` value (e.g.
-  // `blur(3px)`) for a stamp that sharpens as it lands. Same `none` fallback
-  // as the swap, so an unblurred `Appear` gets no filter at all.
-  'appear-in': {
-    from: {
-      opacity: '0',
-      scale: 'var(--appear-scale, 1)',
-      translate: '0 var(--appear-rise, 0px)',
-      filter: 'var(--appear-blur, none)',
-    },
-    to: { opacity: '1', scale: '1', translate: '0 0' },
+  // A blurred entrance is its own name, `appear-in-blur`, rather than a
+  // `filter` on this one: a keyframe that names `filter` animates it even when
+  // the blur is "off", which would strip a caller's own filter (`grayscale`,
+  // say) for the length of every plain entrance.
+  'appear-in': APPEAR_IN,
+  // `appear-in` that also sharpens as it lands — `--appear-blur` is a whole
+  // `filter` value (`blur(3px)`), read only here. `SuccessMark` and
+  // `ContentSwap` use it.
+  'appear-in-blur': {
+    from: { ...APPEAR_IN.from, filter: 'var(--appear-blur, none)' },
+    to: APPEAR_IN.to,
   },
 
   // A decaying horizontal swing that settles back to centre — refusal, not
@@ -528,29 +555,21 @@ export const keyframes = {
   // for the horizontal case, which is what these keyframes read before they
   // had an axis.
   //
-  // The blur is a whole `filter` value with a fallback of `none`, not a radius
-  // inside `blur()`: with the property unset there is no filter at all —
-  // not `blur(0px)`, which would still promote the element to its own layer
-  // and change how its text is antialiased mid-swap. Only the far end of each
-  // half names it; the near end is the element's own value, so nothing is
-  // left on the element once the swap has landed.
-  'swap-in': {
-    from: {
-      opacity: '0',
-      translate:
-        'var(--swap-dx, var(--swap-distance, 24px)) var(--swap-dy, 0px)',
-      filter: 'var(--swap-blur, none)',
-    },
-    to: { opacity: '1', translate: '0 0' },
+  // The blurred pair is separate (`swap-in-blur` / `swap-out-blur`) for the
+  // same reason as `appear-in-blur`: these two never touch `filter`, so a
+  // swap without `blur` leaves the element's own filter alone and adds no
+  // layer. In the blurred pair the blur is a whole `filter` value, and only
+  // the far end of each half names it; the near end is the element's own
+  // value, so nothing is left on the element once the swap has landed.
+  'swap-in': SWAP_IN,
+  'swap-out': SWAP_OUT,
+  'swap-in-blur': {
+    from: { ...SWAP_IN.from, filter: 'var(--swap-blur, none)' },
+    to: SWAP_IN.to,
   },
-  'swap-out': {
-    from: { opacity: '1', translate: '0 0' },
-    to: {
-      opacity: '0',
-      translate:
-        'calc(var(--swap-dx, var(--swap-distance, 24px)) * -1) calc(var(--swap-dy, 0px) * -1)',
-      filter: 'var(--swap-blur, none)',
-    },
+  'swap-out-blur': {
+    from: SWAP_OUT.from,
+    to: { ...SWAP_OUT.to, filter: 'var(--swap-blur, none)' },
   },
 
   // ── text and state ──────────────────────────────────────────────────────

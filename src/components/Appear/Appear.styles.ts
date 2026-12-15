@@ -14,8 +14,9 @@ import type { SystemStyleObject } from '@chakra-ui/react';
  * has to become visible — it was not there a moment ago — but neither the scale
  * nor the travel carries information, so both are dropped by resetting their
  * custom properties to identity rather than by killing the animation. The
- * optional blur (`--appear-blur`, set by `SuccessMark` and `ContentSwap`) goes
- * the same way: it is movement-adjacent, and a fade alone already says "new".
+ * optional blur (`--appear-blur`, read only by the `appear-in-blur` keyframes
+ * that `SuccessMark` and `ContentSwap` switch to) goes the same way: it is
+ * movement-adjacent, and a fade alone already says "new".
  */
 export const appearIn: SystemStyleObject = {
   animationName: 'appear-in',

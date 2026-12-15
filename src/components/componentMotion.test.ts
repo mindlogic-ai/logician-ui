@@ -157,12 +157,24 @@ describe('motion pack (BZ-6816)', () => {
     expect(factors).toEqual([1, 0.85, 0.6, 0.4, 0.2, 0.07]);
   });
 
-  it('gives an unblurred swap no filter at all, not blur(0)', () => {
-    // `blur(0px)` would still promote the element to its own layer and
-    // change how its text is antialiased mid-swap.
-    expect(keyframes['swap-in'].from.filter).toBe('var(--swap-blur, none)');
-    expect(keyframes['swap-out'].to.filter).toBe('var(--swap-blur, none)');
-    expect(keyframes['appear-in'].from.filter).toBe('var(--appear-blur, none)');
+  it('keeps filter out of the unblurred entrance and swap entirely', () => {
+    // A keyframe that names `filter` animates it even when the blur is off,
+    // stripping a caller's own filter for the length of the animation; and
+    // `blur(0px)` would still promote the element to its own layer.
+    for (const name of ['appear-in', 'swap-in', 'swap-out'] as const) {
+      const frames = Object.values(keyframes[name]);
+      frames.forEach((f) => expect(f, name).not.toHaveProperty('filter'));
+    }
+    expect(keyframes['swap-in-blur'].from.filter).toBe(
+      'var(--swap-blur, none)'
+    );
+    expect(keyframes['swap-out-blur'].to.filter).toBe('var(--swap-blur, none)');
+    expect(keyframes['appear-in-blur'].from.filter).toBe(
+      'var(--appear-blur, none)'
+    );
+    // Same movement as the plain names, only the filter added.
+    expect(keyframes['swap-in-blur'].to).toEqual(keyframes['swap-in'].to);
+    expect(keyframes['appear-in-blur'].to).toEqual(keyframes['appear-in'].to);
   });
 
   it('stops both new loops under reduced motion rather than zeroing them', () => {

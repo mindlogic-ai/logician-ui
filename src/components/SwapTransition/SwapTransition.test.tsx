@@ -101,6 +101,18 @@ describe('SwapTransition', () => {
     );
   });
 
+  it('plays the blurred pair only when blur is on', () => {
+    const { container } = wrap(
+      <SwapTransition transitionKey="a" animateInitial blur>
+        <div>first</div>
+      </SwapTransition>
+    );
+
+    expect(getComputedStyle(container.firstElementChild!).animationName).toBe(
+      'swap-in-blur'
+    );
+  });
+
   it('holds the outgoing subtree on screen while it leaves', () => {
     const Harness = ({ step }: { step: string }) => (
       <SwapTransition transitionKey={step}>
