@@ -14,6 +14,13 @@ describe('CountBadge', () => {
     expect(screen.getByTestId('b').textContent).toBe('5');
   });
 
+  it('puts the number in its own element, so text-box can trim it', () => {
+    wrap(<CountBadge count={2} data-testid="b" />);
+    const badge = screen.getByTestId('b');
+    expect(badge.childNodes).toHaveLength(1);
+    expect(badge.firstElementChild?.textContent).toBe('2');
+  });
+
   it('caps above max (default 99) as "99+"', () => {
     wrap(<CountBadge count={120} data-testid="b" />);
     expect(screen.getByTestId('b').textContent).toBe('99+');

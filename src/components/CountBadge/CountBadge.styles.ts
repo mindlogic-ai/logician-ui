@@ -1,4 +1,4 @@
-import type { BoxProps } from '@chakra-ui/react';
+import type { BoxProps, SystemStyleObject } from '@chakra-ui/react';
 
 import type { CountBadgeSize } from './CountBadge.types';
 
@@ -19,6 +19,19 @@ export const countBadgeBaseStyles: BoxProps = {
   lineHeight: '1',
   whiteSpace: 'nowrap',
   fontVariantNumeric: 'tabular-nums',
+};
+
+/**
+ * The number's own box, trimmed to the digits: cap height above, the
+ * alphabetic baseline below. The badge's flex then centres the digits, not
+ * the font's ascent and descent. Browsers round those to whole pixels, so
+ * without the trim a 10px Wanted Sans figure sat 0.5px low in `sm` and 0.5px
+ * high in `md`. It has to be a block child: `text-box` does not trim a flex
+ * container's own text. Browsers without `text-box` lay it out as before.
+ */
+export const countBadgeTextStyles: SystemStyleObject = {
+  display: 'block',
+  textBox: 'trim-both cap alphabetic',
 };
 
 export const countBadgeSizeStyles: Record<CountBadgeSize, BoxProps> = {

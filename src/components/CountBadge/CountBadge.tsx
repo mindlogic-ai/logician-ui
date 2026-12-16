@@ -5,6 +5,7 @@ import {
   countBadgeBaseStyles,
   countBadgeDotSizes,
   countBadgeSizeStyles,
+  countBadgeTextStyles,
   formatCount,
 } from './CountBadge.styles';
 import { CountBadgeProps } from './CountBadge.types';
@@ -96,7 +97,7 @@ export const CountBadge = forwardRef(
       >
         {name ? (
           <>
-            <Box as="span" aria-hidden>
+            <Box as="span" aria-hidden css={countBadgeTextStyles}>
               {text}
             </Box>
             <Box as="span" srOnly>
@@ -104,7 +105,9 @@ export const CountBadge = forwardRef(
             </Box>
           </>
         ) : (
-          text
+          <Box as="span" css={countBadgeTextStyles}>
+            {text}
+          </Box>
         )}
       </Box>
     );
