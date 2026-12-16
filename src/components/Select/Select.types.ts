@@ -80,6 +80,10 @@ export interface SelectFieldProps<T = string> extends FieldBaseProps<T> {
 }
 
 export interface ComboboxFieldProps<T = string> extends FieldBaseProps<T> {
-  /** Content shown when no option matches the typed query. */
+  /**
+   * Content shown when no option matches the typed query. Defaults to the
+   * built-in `no_results` string in the provider's language (검색 결과가
+   * 없습니다 / No results found).
+   */
   emptyText?: ReactNode;
 }

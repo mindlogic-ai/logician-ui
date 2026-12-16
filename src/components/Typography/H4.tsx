@@ -3,6 +3,7 @@ import { Heading } from '@chakra-ui/react';
 
 import { polymorphic } from '../../types/polymorphic';
 import { omitUndefined } from '../../utils/omitUndefined';
+import { pinFontSize } from './pinFontSize';
 import { HeadingOwnProps } from './Typography.types';
 
 const H4Impl = forwardRef<HTMLHeadingElement, HeadingOwnProps>((props, ref) => {
@@ -13,8 +14,9 @@ const H4Impl = forwardRef<HTMLHeadingElement, HeadingOwnProps>((props, ref) => {
       ref={ref}
       as="h4"
       color="fg.emphasized"
-      textStyle={fontSize ? undefined : 'h4'}
-      fontSize={fontSize}
+      textStyle="h4"
+      // The text style always applies; an explicit size overrides only its size.
+      fontSize={pinFontSize(fontSize)}
       {...omitUndefined(rest)}
     />
   );

@@ -51,8 +51,10 @@ browser default.
 props of that element come with it. Pick the size for the layout, then set
 the level the outline needs: `<H3 as="h2">`. `Subtitle` used to render
 `<h6>`; it is a paragraph now, and says `as="h2"` only where it really is the
-next heading. Passing `fontSize` turns off the tier's `textStyle`, so an
-explicit size wins.
+next heading. Passing `fontSize` changes only the size: the tier's line
+height, tracking and weight stay, and the size you pass applies at every
+breakpoint (a responsive value fills the tier's own `md` step from the nearest
+breakpoint you set). Override any of the others the same way, one prop each.
 
 ## Do / Don't
 
@@ -101,7 +103,9 @@ explicit size wins.
 속성도 함께 받습니다. 크기는 레이아웃에 맞춰 고르고, 수준은 문서 구조에 맞춰
 `<H3 as="h2">`처럼 정합니다. `Subtitle`은 예전에 `<h6>`로 그려졌지만 지금은
 문단이며, 정말 다음 수준의 제목일 때만 `as="h2"`를 붙입니다. `fontSize`를 넘기면
-그 단계의 `textStyle`이 꺼지고 지정한 크기가 적용됩니다.
+크기만 바뀌고 그 단계의 행간·자간·굵기는 그대로 남습니다. 넘긴 크기는 모든
+화면 너비에 적용되며, 반응형 값이면 그 단계의 `md` 크기를 가장 가까운 아래
+너비 값으로 채웁니다. 다른 속성도 같은 방식으로 prop 하나씩 덮어씁니다.
 
 ## 이렇게 하세요 / 이렇게 하지 마세요
 

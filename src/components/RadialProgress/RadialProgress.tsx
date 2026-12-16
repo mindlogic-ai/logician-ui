@@ -183,18 +183,24 @@ const RadialProgress: React.FC<RadialProgressProps> = ({
         </svg>
 
         {/* Center text */}
+        {/* Centred by flex on the ring's own box rather than a -50% translate,
+            and in the inherited brand face with tabular figures, so the number
+            matches every other figure in the app and keeps its width as it
+            changes. */}
         <Box
           position="absolute"
-          top="50%"
-          left="50%"
-          transform="translate(-50%, -50%)"
+          inset={0}
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
           textAlign="center"
+          pointerEvents="none"
         >
           <Text
             fontSize={`${fontSize}px`}
             fontWeight="500"
             color="fg.subtle"
-            fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            fontVariantNumeric="tabular-nums"
             lineHeight="1"
           >
             {formatTotal ? formatTotal(total) : total}

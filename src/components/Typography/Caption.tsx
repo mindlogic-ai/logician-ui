@@ -3,6 +3,7 @@ import { Text } from '@chakra-ui/react';
 
 import { polymorphic } from '../../types/polymorphic';
 import { omitUndefined } from '../../utils/omitUndefined';
+import { pinFontSize } from './pinFontSize';
 import { TypographyOwnProps } from './Typography.types';
 
 /**
@@ -16,7 +17,7 @@ import { TypographyOwnProps } from './Typography.types';
  * Defaults to `fg.subtle` since captions are the most de-emphasised tier in
  * the scale; every aspect stays one Chakra prop away, so a brand/status
  * variant is a single override (e.g. `color="danger.fg"`). Passing `fontSize`
- * opts out of the baked-in `textStyle` so an explicit size wins.
+ * replaces only the size; the rest of `textStyle="caption"` stays.
  */
 const CaptionImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
   (props, ref) => {
@@ -25,9 +26,9 @@ const CaptionImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
     return (
       <Text
         ref={ref}
-        // If fontSize is provided, disable textStyle to allow the override
-        textStyle={fontSize ? undefined : 'caption'}
-        fontSize={fontSize}
+        textStyle="caption"
+        // The text style always applies; an explicit size overrides only its size.
+        fontSize={pinFontSize(fontSize)}
         color="fg.subtle"
         {...omitUndefined(rest)}
       />

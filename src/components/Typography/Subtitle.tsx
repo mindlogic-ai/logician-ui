@@ -3,6 +3,7 @@ import { Text } from '@chakra-ui/react';
 
 import { polymorphic } from '../../types/polymorphic';
 import { omitUndefined } from '../../utils/omitUndefined';
+import { pinFontSize } from './pinFontSize';
 import { TypographyOwnProps } from './Typography.types';
 
 /**
@@ -29,8 +30,9 @@ const SubtitleImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
     return (
       <Text
         ref={ref}
-        textStyle={fontSize ? undefined : 'subtitle'}
-        fontSize={fontSize}
+        textStyle="subtitle"
+        // The text style always applies; an explicit size overrides only its size.
+        fontSize={pinFontSize(fontSize)}
         color="fg.muted"
         {...omitUndefined(rest)}
       />

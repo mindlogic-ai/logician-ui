@@ -3,6 +3,7 @@ import { Text } from '@chakra-ui/react';
 
 import { polymorphic } from '../../types/polymorphic';
 import { omitUndefined } from '../../utils/omitUndefined';
+import { pinFontSize } from './pinFontSize';
 import { TypographyOwnProps } from './Typography.types';
 
 /**
@@ -12,9 +13,9 @@ import { TypographyOwnProps } from './Typography.types';
  *
  * Part of the typography scale alongside `Subtext` — it shares the subtext size
  * but adds the baked-in overline styling (`textStyle="overline"`: uppercase,
- * wider tracking, medium weight). Every aspect stays one Chakra prop away, so
- * brand/status variants are a single override (e.g. `color="fg.default"`,
- * `fontWeight="extrabold"`).
+ * wider tracking (none when the language is Korean), medium weight). Every
+ * aspect stays one Chakra prop away, so brand/status variants are a single
+ * override (e.g. `color="fg.default"`, `fontWeight="extrabold"`).
  */
 const OverlineImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
   (props, ref) => {
@@ -23,9 +24,9 @@ const OverlineImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
     return (
       <Text
         ref={ref}
-        // If fontSize is provided, disable textStyle to allow the override
-        textStyle={fontSize ? undefined : 'overline'}
-        fontSize={fontSize}
+        textStyle="overline"
+        // The text style always applies; an explicit size overrides only its size.
+        fontSize={pinFontSize(fontSize)}
         color="fg.muted"
         {...omitUndefined(rest)}
       />

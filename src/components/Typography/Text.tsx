@@ -3,20 +3,20 @@ import { Text as ChakraText } from '@chakra-ui/react';
 
 import { polymorphic } from '../../types/polymorphic';
 import { omitUndefined } from '../../utils/omitUndefined';
+import { pinFontSize } from './pinFontSize';
 import { TypographyOwnProps } from './Typography.types';
 
 const TextImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
   (props, ref) => {
-    // Pull fontSize out: when it is set, textStyle is dropped so the size wins
     const { fontSize, ...rest } = props;
 
     return (
       <ChakraText
         ref={ref}
         as="p"
-        // If fontSize is provided, disable textStyle to allow fontSize override
-        textStyle={fontSize ? undefined : 'p'}
-        fontSize={fontSize}
+        textStyle="p"
+        // The text style always applies; an explicit size overrides only its size.
+        fontSize={pinFontSize(fontSize)}
         color="fg.default"
         {...omitUndefined(rest)}
       />

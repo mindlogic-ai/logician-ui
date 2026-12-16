@@ -6,7 +6,9 @@ import {
 
 import { disabledControl } from '@/utils/disabledControl';
 import { focusRing } from '@/utils/focusRing';
+import { unlabelledControlHitArea } from '@/utils/touchHitArea';
 
+import { cssList } from '../Button/Button.styles';
 import { checkmarkDraw } from './Checkbox.styles';
 
 export const CheckboxControl = forwardRef<HTMLDivElement, CheckboxControlProps>(
@@ -42,6 +44,9 @@ export const CheckboxControl = forwardRef<HTMLDivElement, CheckboxControlProps>(
       transitionProperty="background-color, border-color"
       {...focusRing}
       {...props}
+      // Without a label beside it, a 44px target on touch screens; the
+      // control keeps its drawn size (utils/touchHitArea).
+      css={cssList(unlabelledControlHitArea, props.css)}
     >
       {/* The polyline only mounts once checked, so the draw runs on mount —
           exactly when we want it. */}

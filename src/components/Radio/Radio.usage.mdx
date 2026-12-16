@@ -113,6 +113,10 @@ A set of options where the user picks exactly one, all visible at once.
 
 What Radio does for you:
 
+- On a touch screen, a radio with no visible label beside it (its label is
+  `srOnly`, as in a table row) gets a 44px target around the circle without
+  drawing it any larger (WCAG 2.5.5). A visibly labelled one already has its
+  label as the target, so stacked options do not overlap.
 - Native radio inputs inside a `radiogroup`. Tab moves into the group onto the
   selected option; the arrow keys move and select (WCAG 2.1.1).
 - Each radio emits a unique id for its control and its indicator (the
@@ -146,6 +150,10 @@ What you still have to do:
 
 Radio가 알아서 하는 일
 
+- 터치 화면에서 옆에 보이는 라벨이 없는 라디오(표의 행처럼 라벨이 `srOnly`)는
+  원 크기는 그대로 두고 누르는 영역만 44px로 넓힙니다(WCAG 2.5.5). 라벨이
+  보이는 경우에는 라벨이 누르는 영역이 되므로, 겹쳐 쌓인 선택지끼리 영역이 겹치지
+  않습니다.
 - `radiogroup` 안의 네이티브 라디오 입력입니다. Tab을 누르면 묶음 안의 선택된 항목으로
   들어가고, 방향키로 옮기면서 고릅니다(WCAG 2.1.1).
 - 라디오마다 컨트롤과 표시에 서로 다른 id를 씁니다(`ACCESSIBILITY.md` 4절의 중복 id

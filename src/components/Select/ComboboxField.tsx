@@ -1,5 +1,7 @@
 import { Portal, useFilter, useListCollection } from '@chakra-ui/react';
 
+import { useTranslate } from '@/hooks/useTranslate';
+
 import { Combobox } from './Combobox';
 import { fieldPositioning } from './fieldPositioning';
 import { ComboboxFieldProps, SelectOption } from './Select.types';
@@ -28,9 +30,12 @@ export function ComboboxField<T = string>({
   required,
   name,
   width = 'full',
-  emptyText = 'No results found',
+  emptyText,
   positioning,
 }: ComboboxFieldProps<T>) {
+  // The empty-list message follows LogicianProvider's language (Korean
+  // outside a provider), like every other built-in string.
+  const translate = useTranslate();
   const { contains } = useFilter({ sensitivity: 'base' });
   const { collection, filter } = useListCollection<SelectOption<T>>({
     initialItems: options,
@@ -84,7 +89,9 @@ export function ComboboxField<T = string>({
       <Portal>
         <Combobox.Positioner>
           <Combobox.Content>
-            <Combobox.Empty>{emptyText}</Combobox.Empty>
+            <Combobox.Empty>
+              {emptyText ?? translate('no_results')}
+            </Combobox.Empty>
             {collection.items.map((item) => (
               <Combobox.Item item={item} key={String(item.value)}>
                 <Combobox.ItemText>{item.label}</Combobox.ItemText>

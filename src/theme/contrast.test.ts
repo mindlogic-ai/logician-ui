@@ -57,6 +57,10 @@ const PAIRS: [string, string, Kind][] = [
   // A field's outline is its only boundary (WCAG 1.4.11): Input, Select and
   // FieldTrigger draw border.control on their own bg.surface fill.
   ['border-control', 'bg-surface', 'nontext'],
+  // An invalid field's outline (Input, Textarea, Select, PinInput) is
+  // danger.fg on that same fill. Not danger.solid: a fill tuned for 7:1 white
+  // text, it is 2.5:1 on the high-contrast dark canvas.
+  ['danger-fg', 'bg-surface', 'nontext'],
   // Input/Textarea `subtle` variant fill.
   ['fg-placeholder', 'bg-muted', 'text'],
   ['fg-default', 'primary-wash', 'text'],

@@ -58,6 +58,18 @@ export const globalCss = defineGlobalStyles({
     },
   },
 
+  // Line breaking for short display text and prose. `balance` evens out the
+  // lines of a heading so a two-line title does not strand one word; `pretty`
+  // keeps a paragraph's last line from being a lone 어절/word. Both are
+  // progressive: a browser without them keeps the default `wrap`, and an
+  // element that sets `textWrap` itself still wins.
+  'h1, h2, h3, h4, h5, h6': {
+    textWrap: 'balance',
+  },
+  'p, li, figcaption': {
+    textWrap: 'pretty',
+  },
+
   // Placeholders read through `fg.placeholder` (4.5:1 on bg.surface and bg.muted,
   // HC 7:1),
   // lighter than Chakra's `fg.muted/80` (~6:1) so an empty field never reads
