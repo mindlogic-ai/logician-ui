@@ -22,11 +22,9 @@ export const countBadgeBaseStyles: BoxProps = {
 };
 
 /**
- * The number's own box. Chrome rounds the font's ascent and descent to whole
- * pixels (Wanted Sans at 10px: 9.52 -> 10, 2.41 -> 2), so with `lineHeight: 1`
- * the digits sit about 0.4px low in the `sm` badge. Trimming the box to cap
- * height and baseline makes the flex centring centre the digits themselves.
- * Browsers without `text-box` keep the line box, which is how it looked before.
+ * The number's own box, trimmed to cap height and baseline so the flex
+ * centring centres the digits themselves rather than the font's line box.
+ * Browsers without `text-box` render it as before.
  */
 export const countBadgeTextStyles: BoxProps = {
   display: 'block',
