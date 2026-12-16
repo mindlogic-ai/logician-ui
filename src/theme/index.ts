@@ -103,6 +103,10 @@ const SHARED_TEXT_STYLE_VALUES = {
     lineHeight: '1.5',
     letterSpacing: '0.05em', // Chakra 'wider' tracking
     textTransform: 'uppercase',
+    // The tracking is for Latin all-caps eyebrows. Hangul has no case and is
+    // already evenly spaced, so +0.05em only pulls a Korean label apart.
+    // `:lang()` matches the language the element inherits from <html lang>.
+    '&:lang(ko)': { letterSpacing: '0' },
   },
 } as const;
 

@@ -12,9 +12,9 @@ import { TypographyOwnProps } from './Typography.types';
  *
  * Part of the typography scale alongside `Subtext` — it shares the subtext size
  * but adds the baked-in overline styling (`textStyle="overline"`: uppercase,
- * wider tracking, medium weight). Every aspect stays one Chakra prop away, so
- * brand/status variants are a single override (e.g. `color="fg.default"`,
- * `fontWeight="extrabold"`).
+ * wider tracking (none when the language is Korean), medium weight). Every
+ * aspect stays one Chakra prop away, so brand/status variants are a single
+ * override (e.g. `color="fg.default"`, `fontWeight="extrabold"`).
  */
 const OverlineImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
   (props, ref) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { textStyles } from './index';
+import { system, textStyles } from './index';
 
 /**
  * The type floor. `html` is 14px (global.ts) and the scale is em/rem-relative,
@@ -46,5 +46,17 @@ describe('type floor at the 14px root', () => {
     const { base, md } = sizesOf('caption');
     expect(base).toMatch(/em\)$/);
     expect(md).toMatch(/em\)$/);
+  });
+});
+
+describe('overline tracking', () => {
+  const css = system.css({ textStyle: 'overline' }) as Record<string, unknown>;
+
+  it('keeps the wide tracking for Latin eyebrows', () => {
+    expect(css.letterSpacing).toBe('0.05em');
+  });
+
+  it('drops it for Korean, by the inherited language', () => {
+    expect(css['&:lang(ko)']).toEqual({ letterSpacing: '0' });
   });
 });
