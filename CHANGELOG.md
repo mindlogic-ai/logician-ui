@@ -1,5 +1,53 @@
 # Changelog
 
+## 5.0.0-alpha.49
+
+### Minor Changes
+
+- f7453bc: Touch targets: IconButton's 44px coarse-pointer hit area is now a shared style,
+  `touchHitArea` (new export, `src/utils/touchHitArea.ts`). It is applied to the
+  Tag remove (×) button and the Toast close button. Checkbox, Radio and Switch
+  controls get it through `unlabelledControlHitArea` (new export) when no visible
+  label sits beside them, e.g. a table row-select checkbox whose label is
+  `srOnly`; a visibly labelled control keeps its label as the target so stacked
+  options do not overlap. `Checkbox.Label`, `Switch.Label` and `Radio.Text` mark
+  `srOnly` with `data-sr-only` for that. Drawn sizes do not change and a mouse
+  gets no extra area. The `iconButtonHitLimit` caps apply to all of them.
+
+### Patch Changes
+
+- f7453bc: Fields:
+  - The invalid outline of `Input`, `Textarea`, `Select` / `Combobox` /
+    `FieldTrigger` and `PinInput` is `danger.fg` instead of `danger.solid`. In
+    high-contrast dark mode `danger.solid` was 2.53:1 on the canvas, under the
+    3:1 a field boundary needs. Light mode is unchanged; in dark mode the outline
+    is the lighter error-text red.
+  - `ComboboxField`'s default `emptyText` is the translated built-in
+    `no_results` string (검색 결과가 없습니다 / No results found …), following
+    `LogicianProvider`'s language, instead of the English literal.
+
+- f7453bc: Type polish from the design-terms audit (reel 4):
+  - Tabular figures (`font-variant-numeric: tabular-nums`) in Table `cell` and
+    `columnHeader`, the `MaxLengthIndicator` counter, the `Pagination` page text
+    and the `RadialProgress` label, so number columns line up and ticking
+    counters keep their width.
+  - `RadialProgress`: the centre label inherits the brand face (the hard-coded
+    system font stack is gone) and is centred with flex on the ring box.
+  - `textStyle="2xs"` is 11px → 12px. It read Chakra's rem tokens and rendered
+    8.75px / 10.5px against the 14px root. `textStyle="caption"` gets a px floor,
+    `max(11px, 0.6875em)` → `max(12px, 0.75em)`: 11 → 12px at the root (was
+    9.6 / 10.5px), unchanged in a 16px `ScaledContext`.
+  - `textStyle="overline"` drops its +0.05em tracking when the language is
+    Korean (`:lang(ko)`); Latin eyebrows keep it.
+  - Typography `H1`–`H5`, `Text`, `Subtitle`, `Subtext`, `Caption`, `Overline`:
+    passing `fontSize` no longer drops the tier's `textStyle`. Only the size
+    changes; line height, tracking and weight stay, and the size applies at every
+    breakpoint. A sized heading now carries its tier's weight (h1/h2 extrabold)
+    and a sized body tier its medium weight, where both used to fall back to the
+    recipe or the inherited weight; pass `fontWeight` to keep a lighter one.
+  - Global styles: `text-wrap: balance` on `h1`–`h6` and `text-wrap: pretty` on
+    `p`, `li`, `figcaption`. Progressive; an element's own `textWrap` wins.
+
 ## 5.0.0-alpha.48
 
 ### Patch Changes
