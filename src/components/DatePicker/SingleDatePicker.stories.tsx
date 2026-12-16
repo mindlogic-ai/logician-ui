@@ -107,3 +107,38 @@ export const BesideSelect: Story = {
     </Grid>
   ),
 };
+
+/**
+ * Open on load: `minDate`/`maxDate` and `disabledDates` (announced as
+ * `aria-disabled`, still reachable by the arrows), today (`aria-current`)
+ * and the picked day (`aria-selected`). Try the keyboard: arrows, Home/End,
+ * PageUp/PageDown, Tab, Escape.
+ */
+export const BoundsAndKeyboard: Story = {
+  parameters: { layout: 'padded' },
+  render: (args) => {
+    const today = new Date();
+    const [date, setDate] = useState<Date | undefined>(
+      new Date(today.getFullYear(), today.getMonth(), 20)
+    );
+    return (
+      <Box minH="420px">
+        <SingleDatePicker
+          {...args}
+          defaultIsOpen
+          usePortal={false}
+          date={date}
+          onDateChange={setDate}
+          placeholder="만료일"
+          minDate={new Date(today.getFullYear(), today.getMonth(), 5)}
+          maxDate={new Date(today.getFullYear(), today.getMonth() + 2, 10)}
+          disabledDates={
+            new Set([
+              new Date(today.getFullYear(), today.getMonth(), 25).getTime(),
+            ])
+          }
+        />
+      </Box>
+    );
+  },
+};

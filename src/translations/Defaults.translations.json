@@ -83,6 +83,41 @@
     "ja": "日付を選択",
     "es": "Seleccionar fecha"
   },
+  "date_picker_prev_month": {
+    "ko": "이전 달",
+    "en": "Previous month",
+    "zh": "上个月",
+    "ja": "前の月",
+    "es": "Mes anterior"
+  },
+  "date_picker_next_month": {
+    "ko": "다음 달",
+    "en": "Next month",
+    "zh": "下个月",
+    "ja": "次の月",
+    "es": "Mes siguiente"
+  },
+  "date_picker_prev_year": {
+    "ko": "이전 해",
+    "en": "Previous year",
+    "zh": "上一年",
+    "ja": "前の年",
+    "es": "Año anterior"
+  },
+  "date_picker_next_year": {
+    "ko": "다음 해",
+    "en": "Next year",
+    "zh": "下一年",
+    "ja": "次の年",
+    "es": "Año siguiente"
+  },
+  "date_picker_keyboard_hint": {
+    "ko": "방향키로 날짜를 이동하고 Enter 키로 선택합니다.",
+    "en": "Use the arrow keys to move between dates and Enter to select.",
+    "zh": "使用方向键移动日期，按 Enter 键选择。",
+    "ja": "矢印キーで日付を移動し、Enter キーで選択します。",
+    "es": "Use las flechas para moverse entre fechas y Enter para seleccionar."
+  },
   "date_range_placeholder": {
     "ko": "기간 선택",
     "en": "Select date range",

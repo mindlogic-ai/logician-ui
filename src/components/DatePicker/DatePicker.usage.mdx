@@ -29,10 +29,22 @@ A button that opens a calendar for picking one date, or a start and end date.
 
 ## Props
 
-Both wrap `chakra-dayzed-datepicker`; its props pass through.
+`RangeDatePicker` wraps `chakra-dayzed-datepicker`; its props pass through.
+`SingleDatePicker` draws its own calendar but takes the same props
+(`date`, `minDate`, `maxDate`, `disabledDates`, `configs`, `propsConfigs`,
+`closeOnSelect`, `defaultIsOpen`, `usePortal`, `portalRef`, `id`).
 `SingleDatePicker` takes `date` and `onDateChange(date)`; `RangeDatePicker`
-takes `selectedDates` and `onDateChange(dates)`. Month and weekday names and
-the default `configs.dateFormat` follow the provider language. The trigger is
+takes `selectedDates` and `onDateChange(dates)`. Month and weekday names, the
+default `configs.dateFormat` and every name a screen reader hears in the
+calendar follow the `LogicianProvider` `language` (`ko`, `en`, `ja`, `zh`,
+`es`); there is no separate locale prop.
+
+`SingleDatePicker` opens on the picked date's month; with nothing picked, on
+`minDate`'s month when that is still ahead, otherwise on today's. It works
+this out every time it opens, so a month browsed to last time, or a `minDate`
+that moved, never leaves it on the wrong month. Passing `configs.monthNames`
+keeps the old "month year" heading; without it the heading is the locale's
+own month-year (2026년 11월, November 2026). The trigger is
 a `FieldTrigger`, drawn like a `Select` of the same `size`: field height,
 padding, type and `border.control` outline, with the calendar ahead of the
 date and no chevron. `size` takes the control scale; `2xs` draws as `xs` and
@@ -67,10 +79,21 @@ portalled (`usePortal` defaults to `true`).
 
 ## 속성
 
-둘 다 `chakra-dayzed-datepicker`를 감싸며, 그 속성이 그대로 전달됩니다.
+`RangeDatePicker`는 `chakra-dayzed-datepicker`를 감싸며, 그 속성이 그대로
+전달됩니다. `SingleDatePicker`는 달력을 직접 그리지만 같은 속성(`date`, `minDate`,
+`maxDate`, `disabledDates`, `configs`, `propsConfigs`, `closeOnSelect`,
+`defaultIsOpen`, `usePortal`, `portalRef`, `id`)을 받습니다.
 `SingleDatePicker`는 `date`와 `onDateChange(date)`를, `RangeDatePicker`는
 `selectedDates`와 `onDateChange(dates)`를 받습니다. 월과 요일 이름, 기본
-`configs.dateFormat`은 프로바이더의 언어를 따릅니다. 트리거는 `FieldTrigger`라서
+`configs.dateFormat`, 그리고 달력 안에서 스크린 리더가 읽는 모든 이름은
+`LogicianProvider`의 `language`(`ko`, `en`, `ja`, `zh`, `es`)를 따릅니다. 따로 받는
+locale 속성은 없습니다.
+
+`SingleDatePicker`는 고른 날짜가 있는 달로 열립니다. 고른 날짜가 없으면 `minDate`가
+아직 오지 않았을 때 그 달로, 아니면 오늘이 있는 달로 열립니다. 열 때마다 이 순서로 다시
+정하므로, 지난번에 넘겨 본 달이나 바뀐 `minDate` 때문에 엉뚱한 달이 열리지 않습니다.
+`configs.monthNames`를 주면 예전처럼 "월 연도" 제목을 쓰고, 주지 않으면 언어에 맞는
+연월(2026년 11월, November 2026)을 씁니다. 트리거는 `FieldTrigger`라서
 같은 `size`의 `Select`와 똑같이 그려집니다. 필드 높이, 여백, 글자 크기,
 `border.control` 테두리가 같고, 달력 아이콘은 날짜 앞에 있으며 화살표는 없습니다. `size`는
 컨트롤 공통 크기를 받으며 `2xs`는 `xs`로, `xl`은 `lg`로 그립니다. 아무것도 고르지
@@ -113,9 +136,32 @@ What the pickers do for you:
   semantics (`aria-haspopup`, `aria-expanded`) from `Popover.Trigger`. Its name
   is the `placeholder` while empty and "placeholder: date" once a date is
   picked, so it is never a bare date or empty.
-- The calendar's day buttons and their keyboard behaviour come from
-  `chakra-dayzed-datepicker`. Check them with a keyboard on your screen before
-  relying on them (WCAG 2.1.1).
+- `SingleDatePicker`'s calendar is a WAI-ARIA date picker dialog. Opening it
+  moves focus to the picked day (else the day it opens on). Only that day is
+  in the Tab order; Tab and Shift+Tab cycle between it and the month buttons
+  and never leave the dialog. ←/→ move a day, ↑/↓ a week, Home/End to the
+  start/end of the week, PageUp/PageDown a month (with Shift, a year), always
+  within the grid and crossing into the next or previous month as needed. The
+  arrows stop at `minDate`/`maxDate`. Enter or Space picks the day; Escape
+  closes; both return focus to the trigger.
+- Every name is in the provider language: the dialog (`role="dialog"`) is
+  named by the field, then the month it shows ("만료일 2026년 11월"), and
+  describes the keys. The field is the trigger's `<label for>` or
+  `triggerBtnProps['aria-label']` when it has one, else the `placeholder`.
+  The grid keeps its own name, its month (2026년 11월);
+  each day by its full date (2026년 11월 29일 일요일), with `aria-selected`,
+  `aria-current="date"` for today and `aria-disabled` for days outside
+  `minDate`–`maxDate` or in `disabledDates`. Disabled days can still be
+  focused, so the arrows never skip a row, but can't be picked. A
+  `disabled` or `loading` in `dayOfMonthBtnProps` disables those days the
+  same way.
+- On a touch screen (`pointer: coarse`) every day has a 44×44px touch area
+  and its own 44px column and row, so no two areas overlap; the circle and
+  number stay as drawn, and the calendar still fits a 390px-wide screen.
+  With a mouse the grid stays compact (WCAG 2.5.8).
+- `RangeDatePicker`'s calendar still comes from `chakra-dayzed-datepicker`,
+  whose arrow keys and English names have the problems above. Check it with a
+  keyboard on your screen before relying on it (WCAG 2.1.1).
 
 What you still have to do:
 
@@ -147,8 +193,28 @@ The trigger reads the `Select` field tokens. The pickers read:
 - 트리거는 실제 `button`이라 Tab으로 갈 수 있고, 팝업 정보(`aria-haspopup`,
   `aria-expanded`)는 `Popover.Trigger`가 붙입니다. 이름은 비어 있을 때 `placeholder`,
   날짜를 고른 뒤에는 "placeholder: 날짜"라서 날짜만 있거나 비어 있는 일이 없습니다.
-- 달력의 날짜 버튼과 키보드 동작은 `chakra-dayzed-datepicker`가 제공합니다. 화면에
-  쓰기 전에 키보드로 직접 확인합니다(WCAG 2.1.1).
+- `SingleDatePicker`의 달력은 WAI-ARIA 날짜 선택 대화상자입니다. 열리면 고른 날짜에
+  (없으면 열린 날에) 초점이 갑니다. Tab 순서에는 그 날짜 하나만 있고, Tab과
+  Shift+Tab은 그 날짜와 월 이동 버튼 사이만 돌며 대화상자를 벗어나지 않습니다. ←/→는
+  하루, ↑/↓는 한 주, Home/End는 그 주의 처음과 끝, PageUp/PageDown은 한 달(Shift와
+  함께면 한 해)을 움직입니다. 언제나 달력 안에서만 움직이고, 달 경계를 넘으면 그 달을
+  보여 줍니다. `minDate`/`maxDate`에서 멈춥니다. Enter나 Space로 고르고 Escape로
+  닫으며, 둘 다 초점을 트리거로 돌려줍니다.
+- 모든 이름은 프로바이더 언어로 읽힙니다. 대화상자(`role="dialog"`)는 필드 이름과
+  보이는 달을 이어 붙여 이름 붙고("만료일 2026년 11월") 키 사용법을 설명으로
+  가집니다. 필드 이름은 트리거에 연결된 `<label for>`나 `triggerBtnProps['aria-label']`이
+  있으면 그것, 없으면 `placeholder`입니다. 표는 자기 이름인 그 달(2026년 11월), 날짜는 전체 날짜(2026년 11월
+  29일 일요일)로 읽히고, `aria-selected`, 오늘은 `aria-current="date"`,
+  `minDate`–`maxDate` 밖이거나 `disabledDates`에 든 날은 `aria-disabled`를 가집니다.
+  고를 수 없는 날에도 초점은 갈 수 있어서 방향키가 줄을 건너뛰지 않지만, 고를 수는
+  없습니다. `dayOfMonthBtnProps`에 준 `disabled`나 `loading`도 그 날들을 똑같이
+  막습니다.
+- 터치 화면(`pointer: coarse`)에서는 날짜마다 44×44px 터치 영역과 44px 칸·줄을 따로
+  가져서 영역끼리 겹치지 않습니다. 동그라미와 숫자는 그대로 그리고, 달력은 폭 390px
+  화면에도 들어갑니다. 마우스에서는 지금처럼 촘촘합니다(WCAG 2.5.8).
+- `RangeDatePicker`의 달력은 아직 `chakra-dayzed-datepicker`가 그립니다. 그 방향키와
+  영어 이름에는 위의 문제가 남아 있으니 화면에 쓰기 전에 키보드로 직접 확인합니다(WCAG
+  2.1.1).
 
 직접 챙겨야 하는 일
 
