@@ -271,5 +271,12 @@
     "zh": "未找到结果",
     "ja": "該当する結果がありません",
     "es": "No se encontraron resultados"
+  },
+  "cancel": {
+    "ko": "취소",
+    "en": "Cancel",
+    "zh": "取消",
+    "ja": "キャンセル",
+    "es": "Cancelar"
   }
 }
