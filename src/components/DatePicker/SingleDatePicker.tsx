@@ -34,14 +34,6 @@ const POPOVER_BODY_PROPS = {
   paddingY: '2',
 } as const;
 
-/** Everything in the open dialog that Tab can land on, in DOM order. */
-const tabbables = (root: HTMLElement) =>
-  [
-    ...root.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), [tabindex="0"]'
-    ),
-  ].filter((el) => !el.closest('[aria-hidden="true"]'));
-
 /**
  * A date field: a `FieldTrigger` that opens a calendar dialog.
  *
@@ -69,7 +61,17 @@ export const SingleDatePicker = ({
 }: SingleDatePickerProps) => {
   const { language } = useLanguage();
   const translate = useTranslate();
-  const [open, setOpen] = useState(defaultIsOpen);
+  const [open, setOpen] = useState(false);
+  // `defaultIsOpen` opens a frame after mount, not on it: a Modal or Popover
+  // around the picker mounts in the same commit, and its layer and focus
+  // trap must be registered first or they end up stacked above the calendar
+  // (focus not moved in, Escape closing the host first).
+  useEffect(() => {
+    if (!defaultIsOpen) return;
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+    // Only on mount, as an initial value would be.
+  }, []);
   const contentRef = useRef<HTMLDivElement>(null);
   const generatedId = useId();
   const { triggerBtnProps, popoverCompProps } = propsConfigs ?? {};
@@ -174,26 +176,6 @@ export const SingleDatePicker = ({
     }
   };
 
-  // APG dialog: Tab and Shift+Tab cycle inside the open calendar.
-  const trapTab = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab' || !contentRef.current) return;
-    const items = tabbables(contentRef.current);
-    if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    if (
-      event.shiftKey &&
-      (active === first || !items.includes(active as HTMLElement))
-    ) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   // The dialog is named by the field it fills: the trigger's own <label>
   // or `aria-label` when it has one, else the placeholder (a node is fine:
   // it renders inside the hidden title), then the month shown.
@@ -217,13 +199,11 @@ export const SingleDatePicker = ({
         ref={contentRef}
         width="100%"
         boxShadow="lg"
-        aria-modal="true"
         // Zag only points at the title and description once it has noticed
         // them rendered, a frame or more later (and not always in tests);
         // point at them from the first paint.
         aria-labelledby={`${titleId} ${headingIdPrefix}-0`}
         aria-describedby={descriptionId}
-        onKeyDown={trapTab}
         {...popoverCompProps?.popoverContentProps}
       >
         {/* The dialog's name and description, visually hidden: an
@@ -262,11 +242,14 @@ export const SingleDatePicker = ({
   return (
     <Popover.Root
       ids={ids}
-      // Zag's Tab proxy for portalled, non-modal popovers listens on the
-      // document in the capture phase: Tab from the last day would leave for
-      // the control after the trigger (and dismiss) before `trapTab` runs.
-      // Our content still renders through <Portal>; only the proxy is off.
-      portalled={false}
+      // A modal popover (WAI-ARIA APG date picker dialog): zag traps focus
+      // in the calendar, marks it `aria-modal` and hides the page behind it.
+      // Its trap stacks on an enclosing Dialog's (a Modal) and pauses it.
+      // Hand-setting `aria-modal` on a non-modal popover instead (5.0.0-
+      // alpha.50) made that Dialog's trap treat the calendar as outside —
+      // zag follows a controlled popup into its trap unless the popup is
+      // `aria-modal` — so every focus moved into it was pulled back.
+      modal
       open={open}
       onOpenChange={(e) => setOpen(e.open)}
       lazyMount

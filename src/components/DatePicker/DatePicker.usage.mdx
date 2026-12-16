@@ -159,6 +159,11 @@ What the pickers do for you:
   and its own 44px column and row, so no two areas overlap; the circle and
   number stay as drawn, and the calendar still fits a 390px-wide screen.
   With a mouse the grid stays compact (WCAG 2.5.8).
+- `SingleDatePicker`'s calendar is a modal dialog: while it is open, focus
+  stays in it and the page behind is hidden from screen readers. Inside a
+  `Modal` or a `Popover` it is a layer on top: the keys work in it, Escape or
+  a click outside it closes the calendar only, and focus goes back to the
+  field. Nothing to set for this.
 - `RangeDatePicker`'s calendar still comes from `chakra-dayzed-datepicker`,
   whose arrow keys and English names have the problems above. Check it with a
   keyboard on your screen before relying on it (WCAG 2.1.1).
@@ -212,6 +217,10 @@ The trigger reads the `Select` field tokens. The pickers read:
 - 터치 화면(`pointer: coarse`)에서는 날짜마다 44×44px 터치 영역과 44px 칸·줄을 따로
   가져서 영역끼리 겹치지 않습니다. 동그라미와 숫자는 그대로 그리고, 달력은 폭 390px
   화면에도 들어갑니다. 마우스에서는 지금처럼 촘촘합니다(WCAG 2.5.8).
+- `SingleDatePicker`의 달력은 모달 대화상자입니다. 열려 있는 동안 초점은 달력 안에
+  머물고 뒤의 화면은 스크린 리더에서 가려집니다. `Modal`이나 `Popover` 안에서는 그
+  위에 한 겹 더 열립니다. 방향키가 달력 안에서 움직이고, Escape나 달력 밖 클릭은
+  달력만 닫으며, 초점은 필드로 돌아갑니다. 따로 설정할 것은 없습니다.
 - `RangeDatePicker`의 달력은 아직 `chakra-dayzed-datepicker`가 그립니다. 그 방향키와
   영어 이름에는 위의 문제가 남아 있으니 화면에 쓰기 전에 키보드로 직접 확인합니다(WCAG
   2.1.1).
