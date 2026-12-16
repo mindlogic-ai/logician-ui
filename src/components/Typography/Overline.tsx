@@ -3,6 +3,7 @@ import { Text } from '@chakra-ui/react';
 
 import { polymorphic } from '../../types/polymorphic';
 import { omitUndefined } from '../../utils/omitUndefined';
+import { pinFontSize } from './pinFontSize';
 import { TypographyOwnProps } from './Typography.types';
 
 /**
@@ -23,9 +24,9 @@ const OverlineImpl = forwardRef<HTMLParagraphElement, TypographyOwnProps>(
     return (
       <Text
         ref={ref}
-        // If fontSize is provided, disable textStyle to allow the override
-        textStyle={fontSize ? undefined : 'overline'}
-        fontSize={fontSize}
+        textStyle="overline"
+        // The text style always applies; an explicit size overrides only its size.
+        fontSize={pinFontSize(fontSize)}
         color="fg.muted"
         {...omitUndefined(rest)}
       />
