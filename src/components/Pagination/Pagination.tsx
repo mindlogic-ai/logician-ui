@@ -101,7 +101,7 @@ export const Pagination = ({
         )}
       </Flex>
       <Flex align="center" gap={2}>
-        <Subtitle>
+        <Subtitle fontVariantNumeric="tabular-nums">
           {currentPage} / {maxPage}
         </Subtitle>
         {maxPage > 1 && (

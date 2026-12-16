@@ -67,7 +67,11 @@ export const tableSlotRecipe = defineSlotRecipe({
       _invalid: { bg: 'bg.invalid.subtle' },
       _highlighted: { bg: 'bg.highlighted' },
     },
+    // Tabular figures in every cell and header: right-aligned columns of
+    // credits, tokens and dates line up digit for digit instead of wobbling
+    // with proportional widths.
     columnHeader: {
+      fontVariantNumeric: 'tabular-nums',
       color: 'fg.muted',
       fontWeight: 'medium',
       bg: 'bg.subtle',
@@ -75,6 +79,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       borderBottomColor: 'border.subtle',
     },
     cell: {
+      fontVariantNumeric: 'tabular-nums',
       borderBottomColor: 'border.subtle',
     },
   },
