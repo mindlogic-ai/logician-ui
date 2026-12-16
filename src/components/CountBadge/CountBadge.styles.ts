@@ -23,7 +23,7 @@ export const countBadgeBaseStyles: BoxProps = {
 
 export const countBadgeSizeStyles: Record<CountBadgeSize, BoxProps> = {
   sm: { h: '16px', minW: '16px', px: '4px', fontSize: '10px' },
-  md: { h: '18px', minW: '18px', px: '5px', fontSize: '11px' },
+  md: { h: '18px', minW: '18px', px: '4px', fontSize: '11px' },
   lg: { h: '22px', minW: '22px', px: '6px', fontSize: '12px' },
 };
 
