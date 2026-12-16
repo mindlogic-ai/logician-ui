@@ -1,0 +1,85 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/blocks';
+
+import { En, Ko, LangToggle } from '../../guidelines/_components/Lang';
+import * as ActivityBorderStories from './ActivityBorder.stories';
+
+<Meta of={ActivityBorderStories} name="Usage" />
+
+<LangToggle />
+
+<En>
+
+# ActivityBorder
+
+A border with an arc travelling around it while something runs. When it
+stops, the border goes back to a plain static one.
+
+</En>
+
+<Ko>
+
+# ActivityBorder
+
+작업이 도는 동안 테두리를 따라 빛 한 줄기가 돕니다. 멈추면 평범한 정지 테두리로
+돌아갑니다.
+
+</Ko>
+
+<Canvas of={ActivityBorderStories.Default} />
+
+<En>
+
+## When to use
+
+- The one long-running task the reader is waiting on — a Super Agent task card
+  while the agent works. It is meant to be found at a glance, including on
+  returning to a tab.
+
+## When not to use
+
+- **More than one per screen → never.** It is the loudest motion in the
+  library on purpose; two compete, and one per list row is noise. Everything
+  else in progress gets a `Spinner` or `ShimmerText`.
+- To say the task finished or failed → show that in the content. The border
+  only says "still running".
+
+## Reduced motion and accessibility
+
+- With `prefers-reduced-motion: reduce`, and in browsers without `@property`,
+  a running border is a static ring in the secondary colour.
+- The ring says nothing to assistive tech. State the task's status in text
+  inside the card.
+- The ring is a masked `::before`; the children sit directly in the box, which
+  keeps whatever background you give it.
+
+## Props
+
+</En>
+
+<Ko>
+
+## 언제 쓰나요
+
+- 사용자가 기다리는 오래 걸리는 작업 하나: 에이전트가 일하는 동안의 슈퍼 에이전트 작업
+  카드. 탭으로 돌아왔을 때도 한눈에 찾을 수 있게 하려는 것입니다.
+
+## 언제 쓰지 않나요
+
+- **한 화면에 둘 이상은 쓰지 않습니다.** 라이브러리에서 가장 눈에 띄는 움직임이라 둘이면
+  서로 다투고, 목록 행마다 쓰면 소음입니다. 나머지 진행 상태는 `Spinner`나
+  `ShimmerText`로 보여 줍니다.
+- 작업이 끝났거나 실패했다는 표시는 내용에서 합니다. 테두리는 "아직 도는 중"만 말합니다.
+
+## 동작 줄이기와 접근성
+
+- `prefers-reduced-motion: reduce`이거나 `@property`를 지원하지 않는 브라우저에서는
+  보조색 정지 테두리입니다.
+- 테두리는 보조 기술에 아무것도 말하지 않습니다. 작업 상태를 카드 안에 문구로 씁니다.
+- 테두리는 마스크한 `::before`라서, 자식은 감싸는 요소 없이 바로 이 상자 안에 들어가고
+  배경색도 넘긴 그대로입니다.
+
+## 속성
+
+</Ko>
+
+<ArgTypes of={ActivityBorderStories} include={['active', 'radius']} />

@@ -10,7 +10,12 @@ import { Box } from '@chakra-ui/react';
 
 import { mergeCss } from '@/utils/mergeCss';
 
-import { SWAP_OUT_MS, swapIn, swapOut } from './SwapTransition.styles';
+import {
+  SWAP_BLUR,
+  SWAP_OUT_MS,
+  swapIn,
+  swapOut,
+} from './SwapTransition.styles';
 import { SwapTransitionProps } from './SwapTransition.types';
 
 /**
@@ -51,6 +56,11 @@ import { SwapTransitionProps } from './SwapTransition.types';
  * <SwapTransition transitionKey={step}>
  *   {STEPS[step]}
  * </SwapTransition>
+ *
+ * // A status line turning into the next one, in place:
+ * <SwapTransition transitionKey={status} axis="y" distance={4} blur>
+ *   {STATUS_LABEL[status]}
+ * </SwapTransition>
  * ```
  */
 export const SwapTransition = forwardRef(
@@ -58,6 +68,8 @@ export const SwapTransition = forwardRef(
     {
       transitionKey,
       distance = 24,
+      axis = 'x',
+      blur = false,
       animateInitial = false,
       children,
       css,
@@ -116,8 +128,22 @@ export const SwapTransition = forwardRef(
         aria-hidden={exiting || undefined}
         pointerEvents={exiting ? 'none' : undefined}
         css={mergeCss(
-          { '--swap-distance': `${distance}px` },
+          // Every custom property is set, even to its identity, because they
+          // inherit: a swap nested inside a blurred or vertical one must not
+          // pick up its ancestor's blur or axis.
+          {
+            '--swap-distance': `${distance}px`,
+            '--swap-dx': axis === 'y' ? '0px' : `${distance}px`,
+            '--swap-dy': axis === 'y' ? `${distance}px` : '0px',
+            '--swap-blur': blur ? SWAP_BLUR : 'none',
+          },
           exiting ? swapOut : phase.play === 0 ? undefined : swapIn,
+          // The blurred pair is its own keyframes, so an unblurred swap never
+          // animates `filter` (see `swap-in-blur` in theme/motion.ts). The
+          // names still alternate, which is what restarts the animation.
+          blur && phase.play > 0
+            ? { animationName: exiting ? 'swap-out-blur' : 'swap-in-blur' }
+            : undefined,
           css
         )}
       >

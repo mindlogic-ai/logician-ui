@@ -98,5 +98,36 @@ moving between steps of a sequence or between records in the same frame.
 
 <ArgTypes
   of={SwapTransitionStories}
-  include={['transitionKey', 'distance', 'animateInitial']}
+  include={['transitionKey', 'distance', 'axis', 'blur', 'animateInitial']}
 />
+
+<En>
+
+## A line of text turning into the next — `axis="y"` and `blur`
+
+`axis="y"` moves the travel to the vertical axis, and `blur` runs both halves
+through a 4px blur, so one line reads as turning into the next rather than
+sliding past it. With a small `distance` (4) this is the chat status line
+("검색 중" → "읽는 중"). Both default to today's swap: horizontal, no blur.
+
+**Blur budget: one element at a time.** A blur is a filter pass on every frame;
+use it on a single line or heading, never on a list row or anything rendered
+per item.
+
+</En>
+
+<Ko>
+
+## 한 줄이 다음 줄로 바뀔 때 — `axis="y"`와 `blur`
+
+`axis="y"`는 이동 방향을 세로로 바꾸고, `blur`는 나가고 들어오는 양쪽에 4px 블러를
+지나가게 해서 한 줄이 옆으로 밀려나는 대신 다음 줄로 바뀌는 것처럼 읽히게 합니다. 작은
+`distance`(4)와 함께 쓰면 채팅 상태 줄("검색 중" → "읽는 중")이 됩니다. 둘 다 기본값은
+지금과 같습니다. 가로 이동, 블러 없음.
+
+**블러 예산: 한 번에 요소 하나.** 블러는 매 프레임 그리는 필터입니다. 한 줄이나 제목
+하나에만 쓰고, 목록 행이나 항목마다 그리는 것에는 쓰지 않습니다.
+
+</Ko>
+
+<Canvas of={SwapTransitionStories.VerticalBlur} />

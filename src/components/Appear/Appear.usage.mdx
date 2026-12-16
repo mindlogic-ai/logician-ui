@@ -105,3 +105,59 @@ The **어느 것을 쓸까** story plays `presence`, `stagger` and Appear side b
   of={AppearStories}
   include={['scaleFrom', 'rise', 'delayMs', 'durationMs']}
 />
+
+<En>
+
+## Lines of text in sequence — `staggerProps`, not Appear
+
+A greeting and its suggested questions arriving one after another is a list,
+so it needs no component: spread `staggerProps(i)` on each line, with the
+greeting as index 0. Each line rises 6px on `motion.base` · `emphasized`, one
+35ms step after the last, capped so a long list does not keep the reader
+waiting. There is no blur, so it is safe on several elements at once.
+
+```tsx
+<Text {...staggerProps(0)}>무엇을 도와드릴까요?</Text>;
+{
+  suggestions.map((q, i) => (
+    <Chip key={q} {...staggerProps(i + 1)}>
+      {q}
+    </Chip>
+  ));
+}
+```
+
+Play it on first paint only. The stagger runs when the elements mount, so key
+the block on something that changes when the screen is genuinely new — a new
+chat — not on every render, and returning with back/forward will not deal it
+out again. Under reduced motion every line is there at once.
+
+</En>
+
+<Ko>
+
+## 여러 줄이 차례로 — Appear가 아니라 `staggerProps`
+
+인사말과 추천 질문이 하나씩 들어오는 것은 목록이므로 컴포넌트가 필요 없습니다. 각 줄에
+`staggerProps(i)`를 펼치고 인사말을 0번으로 둡니다. 각 줄은 `motion.base` ·
+`emphasized`로 6px 올라오고, 앞 줄보다 35ms씩 늦으며, 긴 목록이 사용자를 기다리게 하지
+않도록 상한이 있습니다. 블러가 없어서 여러 요소에 함께 써도 됩니다.
+
+```tsx
+<Text {...staggerProps(0)}>무엇을 도와드릴까요?</Text>;
+{
+  suggestions.map((q, i) => (
+    <Chip key={q} {...staggerProps(i + 1)}>
+      {q}
+    </Chip>
+  ));
+}
+```
+
+첫 화면에서만 재생합니다. 요소가 마운트될 때 돌기 때문에, 렌더마다가 아니라 화면이
+정말 새로울 때(새 대화) 바뀌는 값으로 key를 잡으면 뒤로/앞으로 가기로 돌아왔을 때 다시
+돌지 않습니다. 동작 줄이기에서는 모든 줄이 한꺼번에 보입니다.
+
+</Ko>
+
+<Canvas of={AppearStories.TextLines} />

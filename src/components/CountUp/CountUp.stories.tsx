@@ -125,3 +125,40 @@ export const Format: Story = {
     );
   },
 };
+
+/**
+ * `mode="digits"`: the new value is shown at once and only the digits that
+ * changed drop in, right to left. 12,480 → 32,480 moves one digit.
+ */
+export const Digits: Story = {
+  render: () => {
+    const [value, setValue] = useState(12480);
+
+    return (
+      <Stack gap={4} align="flex-start">
+        <Grid templateColumns="repeat(3, auto)" gap={2}>
+          <Button size="sm" onClick={() => setValue((v) => v + 20000)}>
+            +20,000
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setValue((v) => v + 15)}
+          >
+            +15
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => setValue(12480)}>
+            되돌리기
+          </Button>
+        </Grid>
+        <Text fontSize="3xl" fontWeight="700" mb={0}>
+          <CountUp to={value} mode="digits" /> 크레딧
+        </Text>
+        <Subtext color="fg.muted" mb={0}>
+          바뀐 자리만 motion.slow · overshoot 로 아래에서 올라옵니다(+60%, blur
+          2px). 오른쪽부터 35ms 간격. tabular-nums 라 폭이 흔들리지 않습니다.
+        </Subtext>
+      </Stack>
+    );
+  },
+};

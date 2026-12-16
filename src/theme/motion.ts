@@ -317,8 +317,9 @@ export const animationStyles = {
    * Not every surface with an open state is reachable this way. Chakra's toast
    * moves on a `transition` shorthand rather than a keyframe animation, so an
    * `animation-*` clock lands on it and does nothing at all — retiming that one
-   * means rewriting the shorthand, which is a `composite` job and a separate
-   * decision.
+   * means rewriting the shorthand. `toastMotion` in `Toast.styles.ts` does
+   * that, on this same policy (enter `motion.base`·`emphasized`, exit half,
+   * a fade under reduced motion).
    */
   presence: {
     value: { ...PRESENCE_TIMING },
@@ -378,6 +379,48 @@ export const animationStyles = {
 
 /** Every name `animationStyle` accepts from this theme. */
 export type MotionStyleToken = keyof typeof animationStyles;
+
+/** The plain mount entrance; `appear-in-blur` adds a filter to its `from`. */
+const APPEAR_IN = {
+  from: {
+    opacity: '0',
+    scale: 'var(--appear-scale, 1)',
+    translate: '0 var(--appear-rise, 0px)',
+  },
+  to: { opacity: '1', scale: '1', translate: '0 0' },
+};
+
+/** The two halves of a swap; the `-blur` names add a filter to the far end. */
+const SWAP_IN = {
+  from: {
+    opacity: '0',
+    translate: 'var(--swap-dx, var(--swap-distance, 24px)) var(--swap-dy, 0px)',
+  },
+  to: { opacity: '1', translate: '0 0' },
+};
+const SWAP_OUT = {
+  from: { opacity: '1', translate: '0 0' },
+  to: {
+    opacity: '0',
+    translate:
+      'calc(var(--swap-dx, var(--swap-distance, 24px)) * -1) calc(var(--swap-dy, 0px) * -1)',
+  },
+};
+
+/**
+ * The damped swing behind `shake-x` / `shake-x-alt`, declared once so the two
+ * names cannot drift apart — they must stay byte-identical for the replay trick
+ * to be invisible (see `pulse-pop-alt`).
+ */
+const SHAKE_X = {
+  '0%, 100%': { translate: '0 0' },
+  '14%': { translate: 'calc(var(--shake-distance, 6px) * -1) 0' },
+  '28%': { translate: 'calc(var(--shake-distance, 6px) * 0.85) 0' },
+  '42%': { translate: 'calc(var(--shake-distance, 6px) * -0.6) 0' },
+  '57%': { translate: 'calc(var(--shake-distance, 6px) * 0.4) 0' },
+  '71%': { translate: 'calc(var(--shake-distance, 6px) * -0.2) 0' },
+  '85%': { translate: 'calc(var(--shake-distance, 6px) * 0.07) 0' },
+};
 
 /**
  * Keyframes owned by the motion layer.
@@ -459,34 +502,35 @@ export const keyframes = {
   // `scale` and `translate` rather than a `transform` shorthand: the individual
   // properties compose, so a call site that is already transforming the element
   // keeps its transform.
-  'appear-in': {
-    from: {
-      opacity: '0',
-      scale: 'var(--appear-scale, 1)',
-      translate: '0 var(--appear-rise, 0px)',
-    },
-    to: { opacity: '1', scale: '1', translate: '0 0' },
+  //
+  // A blurred entrance is its own name, `appear-in-blur`, rather than a
+  // `filter` on this one: a keyframe that names `filter` animates it even when
+  // the blur is "off", which would strip a caller's own filter (`grayscale`,
+  // say) for the length of every plain entrance.
+  'appear-in': APPEAR_IN,
+  // `appear-in` that also sharpens as it lands — `--appear-blur` is a whole
+  // `filter` value (`blur(3px)`), read only here. `SuccessMark` and
+  // `ContentSwap` use it.
+  'appear-in-blur': {
+    from: { ...APPEAR_IN.from, filter: 'var(--appear-blur, none)' },
+    to: APPEAR_IN.to,
   },
 
   // A decaying horizontal swing that settles back to centre — refusal, not
   // emphasis. Decaying rather than symmetric because a constant-amplitude
   // wobble reads as broken, and settling *back* rather than overshooting
   // because an overshoot at the end reads as bounce, which is celebratory.
-  'shake-x': {
-    '0%, 100%': { translate: '0 0' },
-    '20%': { translate: 'calc(var(--shake-distance, 6px) * -1) 0' },
-    '40%': { translate: 'var(--shake-distance, 6px) 0' },
-    '60%': { translate: 'calc(var(--shake-distance, 6px) * -0.6) 0' },
-    '80%': { translate: 'calc(var(--shake-distance, 6px) * 0.6) 0' },
-  },
+  //
+  // Six swings, each smaller than the last (1, .85, .6, .4, .2, .07 of the
+  // distance). The earlier four went 1, 1, .6, .6 — two pairs at equal
+  // amplitude, so the first half still read as a wobble and the motion stopped
+  // on a swing instead of coming to rest. A swing that shrinks every time is
+  // what a damped thing does, and the last one is under half a pixel at the
+  // default 6px, so the element arrives at centre rather than being snapped to
+  // it.
+  'shake-x': SHAKE_X,
   /** Identical to `shake-x` — see `pulse-pop-alt` for why there are two. */
-  'shake-x-alt': {
-    '0%, 100%': { translate: '0 0' },
-    '20%': { translate: 'calc(var(--shake-distance, 6px) * -1) 0' },
-    '40%': { translate: 'var(--shake-distance, 6px) 0' },
-    '60%': { translate: 'calc(var(--shake-distance, 6px) * -0.6) 0' },
-    '80%': { translate: 'calc(var(--shake-distance, 6px) * 0.6) 0' },
-  },
+  'shake-x-alt': SHAKE_X,
 
   // Opening a block out of nothing, through the grid track rather than through
   // `height`. `height: auto` is not interpolable, which is why the framer-motion
@@ -504,16 +548,86 @@ export const keyframes = {
   // The two halves of a directional swap. The outgoing content leaves *against*
   // the travel direction so the pair reads as one movement rather than as two
   // things passing each other.
-  'swap-in': {
-    from: { opacity: '0', translate: 'var(--swap-distance, 24px) 0' },
-    to: { opacity: '1', translate: '0 0' },
+  //
+  // The travel is two custom properties so one pair of keyframes serves both
+  // axes: `SwapTransition` sets `--swap-dx` for a horizontal swap and
+  // `--swap-dy` for a vertical one. `--swap-distance` stays as the fallback
+  // for the horizontal case, which is what these keyframes read before they
+  // had an axis.
+  //
+  // The blurred pair is separate (`swap-in-blur` / `swap-out-blur`) for the
+  // same reason as `appear-in-blur`: these two never touch `filter`, so a
+  // swap without `blur` leaves the element's own filter alone and adds no
+  // layer. In the blurred pair the blur is a whole `filter` value, and only
+  // the far end of each half names it; the near end is the element's own
+  // value, so nothing is left on the element once the swap has landed.
+  'swap-in': SWAP_IN,
+  'swap-out': SWAP_OUT,
+  'swap-in-blur': {
+    from: { ...SWAP_IN.from, filter: 'var(--swap-blur, none)' },
+    to: SWAP_IN.to,
   },
-  'swap-out': {
-    from: { opacity: '1', translate: '0 0' },
-    to: {
-      opacity: '0',
-      translate: 'calc(var(--swap-distance, 24px) * -1) 0',
+  'swap-out-blur': {
+    from: SWAP_OUT.from,
+    to: { ...SWAP_OUT.to, filter: 'var(--swap-blur, none)' },
+  },
+
+  // ── text and state ──────────────────────────────────────────────────────
+  // Five keyframes for the motion pack (BZ-6816). Each names one movement and
+  // owns no clock; the compositions that time them live next to the components
+  // that use them.
+
+  // One digit of a `CountUp mode="digits"` dropping into place from below.
+  // Only the digits that changed replay it, so the travel is a fraction of
+  // the glyph's own height (60%, resolved against the digit's box) rather than
+  // a pixel distance that would look different at every font size. The 2px
+  // blur hides the frames where the incoming glyph overlaps where the old one
+  // was; it is gone by the end, so nothing lingers on the number.
+  'digit-in': {
+    from: { opacity: '0', translate: '0 60%', filter: 'blur(2px)' },
+    to: { opacity: '1', translate: '0 0', filter: 'none' },
+  },
+
+  // A field's text dissolving when it is cleared: it loosens, drifts a few
+  // pixels the way it was read, blurs and fades.
+  //
+  // Text-only properties, because this runs on the `<input>` itself and an
+  // input's text has no element of its own: `opacity`, `filter` and
+  // `translate` would dissolve the field's border and background with it. So
+  // the glyphs are hidden (`color: transparent`) and redrawn as their own
+  // shadow in `--clear-ink`, and the shadow is what blurs and fades;
+  // `letter-spacing` loosens and `text-indent` drifts. The amounts are custom
+  // properties so the reduced-motion branch can zero them and keep the fade.
+  'clear-dissolve': {
+    from: {
+      color: 'transparent',
+      textShadow: '0 0 0 var(--clear-ink, currentColor)',
     },
+    to: {
+      color: 'transparent',
+      textShadow: '0 0 var(--clear-blur, 4px) transparent',
+      letterSpacing: 'var(--clear-tracking, 0.08em)',
+      textIndent: 'var(--clear-drift, 6px)',
+    },
+  },
+
+  // A highlight crossing text that is clipped to its own background. Moves the
+  // background position, so it never re-lays out the text; the call site owns
+  // the gradient and its width (250% in `ShimmerText`), which is what keeps
+  // the bright band off the glyphs at both ends of the cycle.
+  'shimmer-sweep': {
+    from: { backgroundPosition: '100% 0' },
+    to: { backgroundPosition: '-50% 0' },
+  },
+
+  // One turn of a conic gradient's start angle. Only moves if `--activity-angle`
+  // is a registered `<angle>`; an unregistered custom property interpolates
+  // discretely, so without registration this is a static gradient, never a
+  // jump. `ActivityBorder` registers it and falls back to a flat colour where
+  // registration is not available.
+  'activity-turn': {
+    from: { '--activity-angle': '0deg' },
+    to: { '--activity-angle': '360deg' },
   },
 
   // ── celebration ─────────────────────────────────────────────────────────

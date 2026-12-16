@@ -210,3 +210,47 @@ export const WhichOne: Story = {
     );
   },
 };
+
+const SUGGESTIONS = [
+  '이번 학기 장학금 일정 정리해줘',
+  '회의록을 한 장 요약으로',
+  '엑셀 파일 분석해줘',
+];
+
+/**
+ * Lines of text revealing in sequence — a greeting and its suggested
+ * questions on a new-chat screen. No component: `staggerProps(i)` on each line,
+ * with the greeting as index 0. A 6px rise, one 35ms step apart, capped.
+ *
+ * No blur, so it is safe on several elements at once. Play it on first paint
+ * only: key the list on something that changes when the screen is genuinely
+ * new, not on every render, so returning with back/forward does not replay it.
+ */
+export const TextLines: Story = {
+  name: '줄 단위 순차 등장 (staggerProps)',
+  render: () => {
+    const [run, setRun] = useState(0);
+
+    return (
+      <Stack gap={5} align="flex-start">
+        <Button size="sm" onClick={() => setRun((r) => r + 1)}>
+          재생
+        </Button>
+        <Stack key={run} gap={3} align="center" w="100%" maxW="420px">
+          <Text fontSize="xl" fontWeight="700" mb={1} {...staggerProps(0)}>
+            무엇을 도와드릴까요?
+          </Text>
+          {SUGGESTIONS.map((q, i) => (
+            <Tag key={q} {...staggerProps(i + 1)}>
+              {q}
+            </Tag>
+          ))}
+        </Stack>
+        <Subtext color="fg.muted" mb={0}>
+          각 줄 motion.base · emphasized, +6px → 0, 35ms 간격(stagger.step).
+          동작 줄이기에서는 지연 없이 바로 보입니다.
+        </Subtext>
+      </Stack>
+    );
+  },
+};
