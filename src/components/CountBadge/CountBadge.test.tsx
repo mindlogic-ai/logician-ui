@@ -38,6 +38,28 @@ describe('CountBadge', () => {
     expect(screen.getByText('99+').getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('trims the number to cap height so the digits centre in the pill', () => {
+    wrap(<CountBadge count={2} data-testid="b" />);
+    const digits = screen.getByText('2');
+    expect(digits).not.toBe(screen.getByTestId('b'));
+    const rules = Array.from(document.querySelectorAll('style'))
+      .map((el) => el.textContent ?? '')
+      .join('');
+    const trimmed = Array.from(digits.classList).some((cls) =>
+      new RegExp(
+        `\\.${cls}\\s*\\{[^}]*text-box:\\s*trim-both cap alphabetic`
+      ).test(rules)
+    );
+    expect(trimmed).toBe(true);
+  });
+
+  it('trims the visible number when a label is given', () => {
+    wrap(<CountBadge count={3} label="읽지 않은 알림 3개" />);
+    const digits = screen.getByText('3');
+    expect(digits.getAttribute('aria-hidden')).toBe('true');
+    expect(getComputedStyle(digits).display).toBe('block');
+  });
+
   it('dot mode renders a hidden dot with no number', () => {
     wrap(<CountBadge dot count={3} data-testid="d" />);
     const dot = screen.getByTestId('d');
