@@ -1,5 +1,7 @@
 import { Flex, Stack, Toast as ChakraToast } from '@chakra-ui/react';
 
+import { touchHitArea } from '@/utils/touchHitArea';
+
 import { actionStyles, closeButtonStyles } from './Toast.styles';
 import { ToastProps } from './Toast.types';
 import { ToastIcon } from './ToastIcon/ToastIcon';
@@ -65,6 +67,8 @@ export const Toast = ({
       onClick={onClose}
       cursor="pointer"
       {...(closeButtonStyles[status] as any)}
+      // 44px target on touch screens; the × keeps its drawn size.
+      css={touchHitArea}
     />
   </ChakraToast.Root>
 );

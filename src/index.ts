@@ -204,6 +204,7 @@ export {
   type StaggerProps,
   staggerProps,
 } from './utils/staggerProps';
+export { touchHitArea, unlabelledControlHitArea } from './utils/touchHitArea';
 
 // Shared Types
 export type {

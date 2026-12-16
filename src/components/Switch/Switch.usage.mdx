@@ -126,6 +126,10 @@ in the form and save on submit, the same as every other field.
 
 What Switch does for you:
 
+- On a touch screen, a switch with no visible label beside it (its label is
+  `srOnly`, as in a table row) gets a 44px target around the track without
+  drawing it any larger (WCAG 2.5.5). A visibly labelled one already has its
+  label as the target, so stacked options do not overlap.
 - A native checkbox input carries the state, so Tab focuses it and Space
   toggles it.
 - The keyboard focus ring shows on the track (WCAG 2.4.7). Off is drawn like an
@@ -159,6 +163,10 @@ What you still have to do:
 
 Switch가 알아서 하는 일
 
+- 터치 화면에서 옆에 보이는 라벨이 없는 스위치(표의 행처럼 라벨이 `srOnly`)는
+  트랙 크기는 그대로 두고 누르는 영역만 44px로 넓힙니다(WCAG 2.5.5). 라벨이
+  보이는 경우에는 라벨이 누르는 영역이 되므로, 겹쳐 쌓인 선택지끼리 영역이 겹치지
+  않습니다.
 - 상태는 네이티브 체크박스 입력이 가지고 있어서 Tab으로 초점을 옮기고 Space로 바꿀 수
   있습니다.
 - 키보드 초점 링이 트랙에 보입니다(WCAG 2.4.7). 꺼짐은 체크하지 않은 Checkbox처럼

@@ -4,7 +4,9 @@ import { RadioGroup, RadioGroupItemControlProps } from '@chakra-ui/react';
 import { disabledControl } from '@/utils/disabledControl';
 import { focusRing } from '@/utils/focusRing';
 import { mergeCss } from '@/utils/mergeCss';
+import { unlabelledControlHitArea } from '@/utils/touchHitArea';
 
+import { cssList } from '../Button/Button.styles';
 import { dotPop } from './Radio.styles';
 
 /**
@@ -55,6 +57,9 @@ export const RadioControl = forwardRef<
       transitionProperty="background-color, border-color"
       {...focusRing}
       {...props}
+      // Without a label beside it, a 44px target on touch screens; the
+      // control keeps its drawn size (utils/touchHitArea).
+      css={cssList(unlabelledControlHitArea, props.css)}
     >
       {/* `ItemIndicator` is the part you actually see: it renders Chakra's
           `Radiomark` as a second `ItemControl` with the recipe's `itemControl`

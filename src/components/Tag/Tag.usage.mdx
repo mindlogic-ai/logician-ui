@@ -156,6 +156,8 @@ native `disabled` attribute.
 
 What Tag does for you:
 
+- On a touch screen the remove (×) button gets a 44px target without drawing
+  the × any larger (WCAG 2.5.5).
 - A plain tag is a `<span>`, so it is safe inside a button or link (phrasing
   content, `ACCESSIBILITY.md` §5, KWCAG 5.4.1.1).
 - `as="button"` adds `type="button"`, `aria-pressed` for a toggle, the native
@@ -201,6 +203,8 @@ The table is generated from `Tag.styles.ts` and the theme.
 
 Tag가 알아서 하는 일
 
+- 터치 화면에서는 삭제(×) 버튼의 누르는 영역이 44px로 넓어지고, ×는 그대로
+  그립니다(WCAG 2.5.5).
 - 기본 Tag는 `<span>`이라 버튼이나 링크 안에 넣어도 됩니다(구문 콘텐츠,
   `ACCESSIBILITY.md` §5, KWCAG 5.4.1.1).
 - `as="button"`으로 그리면 `type="button"`, 토글일 때 `aria-pressed`, 기본
