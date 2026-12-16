@@ -393,6 +393,25 @@ describe('the month it opens on is derived, not remembered', () => {
     expect(focusedCell()).toHaveAccessibleName('2027년 3월 20일 토요일');
   });
 
+  it("picking an outside day (Jan 1 from December's last row) reopens on January", async () => {
+    // Upstream's close-on-pick skipped its view reset, so this reopened on December.
+    const onPick = vi.fn();
+    const { user } = setup({ initial: new Date(2026, 11, 20), onPick });
+    await openCalendar(user);
+    expect(grid()).toHaveAccessibleName('2026년 12월');
+    const jan1 = screen.getByRole('gridcell', {
+      name: '2027년 1월 1일 금요일',
+    });
+    expect(jan1).toHaveAttribute('data-outside-month');
+    await user.click(jan1);
+    expect(onPick).toHaveBeenCalledWith(new Date(2027, 0, 1));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await openCalendar(user);
+    expect(grid()).toHaveAccessibleName('2027년 1월');
+    expect(focusedCell()).toHaveAccessibleName('2027년 1월 1일 금요일');
+    expect(focusedCell()).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('browsing away and closing does not carry over to the next open', async () => {
     const { user } = setup({ initial: new Date(2026, 10, 20) });
     await openCalendar(user);
