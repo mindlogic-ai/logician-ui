@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0-alpha.48
+
+### Patch Changes
+
+- dff8379: CountBadge `md`: horizontal padding 5px → 4px, so the badge sits on the 4px spacing scale like `sm`. Two-digit counts get 2px narrower (28 → 26px); single digits keep the 18px minimum width.
+
 ## 5.0.0-alpha.47
 
 ### Patch Changes
