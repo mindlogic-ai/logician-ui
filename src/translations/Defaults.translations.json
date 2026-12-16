@@ -264,5 +264,12 @@
     "zh": "清除选择",
     "ja": "選択をクリア",
     "es": "Borrar selección"
+  },
+  "no_results": {
+    "ko": "검색 결과가 없습니다",
+    "en": "No results found",
+    "zh": "未找到结果",
+    "ja": "該当する結果がありません",
+    "es": "No se encontraron resultados"
   }
 }
