@@ -144,12 +144,21 @@ What the pickers do for you:
   within the grid and crossing into the next or previous month as needed. The
   arrows stop at `minDate`/`maxDate`. Enter or Space picks the day; Escape
   closes; both return focus to the trigger.
-- Every name is in the provider language: the dialog is named by the
-  `placeholder` and describes the keys; the grid by its month (2026년 11월);
+- Every name is in the provider language: the dialog (`role="dialog"`) is
+  named by the field, then the month it shows ("만료일 2026년 11월"), and
+  describes the keys. The field is the trigger's `<label for>` or
+  `triggerBtnProps['aria-label']` when it has one, else the `placeholder`.
+  The grid keeps its own name, its month (2026년 11월);
   each day by its full date (2026년 11월 29일 일요일), with `aria-selected`,
   `aria-current="date"` for today and `aria-disabled` for days outside
   `minDate`–`maxDate` or in `disabledDates`. Disabled days can still be
-  focused, so the arrows never skip a row, but can't be picked.
+  focused, so the arrows never skip a row, but can't be picked. A
+  `disabled` or `loading` in `dayOfMonthBtnProps` disables those days the
+  same way.
+- On a touch screen (`pointer: coarse`) every day has a 44×44px touch area
+  and its own 44px column and row, so no two areas overlap; the circle and
+  number stay as drawn, and the calendar still fits a 390px-wide screen.
+  With a mouse the grid stays compact (WCAG 2.5.8).
 - `RangeDatePicker`'s calendar still comes from `chakra-dayzed-datepicker`,
   whose arrow keys and English names have the problems above. Check it with a
   keyboard on your screen before relying on it (WCAG 2.1.1).
@@ -191,12 +200,18 @@ The trigger reads the `Select` field tokens. The pickers read:
   함께면 한 해)을 움직입니다. 언제나 달력 안에서만 움직이고, 달 경계를 넘으면 그 달을
   보여 줍니다. `minDate`/`maxDate`에서 멈춥니다. Enter나 Space로 고르고 Escape로
   닫으며, 둘 다 초점을 트리거로 돌려줍니다.
-- 모든 이름은 프로바이더 언어로 읽힙니다. 대화상자는 `placeholder`로 이름 붙고 키
-  사용법을 설명으로 가집니다. 표는 그 달(2026년 11월), 날짜는 전체 날짜(2026년 11월
+- 모든 이름은 프로바이더 언어로 읽힙니다. 대화상자(`role="dialog"`)는 필드 이름과
+  보이는 달을 이어 붙여 이름 붙고("만료일 2026년 11월") 키 사용법을 설명으로
+  가집니다. 필드 이름은 트리거에 연결된 `<label for>`나 `triggerBtnProps['aria-label']`이
+  있으면 그것, 없으면 `placeholder`입니다. 표는 자기 이름인 그 달(2026년 11월), 날짜는 전체 날짜(2026년 11월
   29일 일요일)로 읽히고, `aria-selected`, 오늘은 `aria-current="date"`,
   `minDate`–`maxDate` 밖이거나 `disabledDates`에 든 날은 `aria-disabled`를 가집니다.
   고를 수 없는 날에도 초점은 갈 수 있어서 방향키가 줄을 건너뛰지 않지만, 고를 수는
-  없습니다.
+  없습니다. `dayOfMonthBtnProps`에 준 `disabled`나 `loading`도 그 날들을 똑같이
+  막습니다.
+- 터치 화면(`pointer: coarse`)에서는 날짜마다 44×44px 터치 영역과 44px 칸·줄을 따로
+  가져서 영역끼리 겹치지 않습니다. 동그라미와 숫자는 그대로 그리고, 달력은 폭 390px
+  화면에도 들어갑니다. 마우스에서는 지금처럼 촘촘합니다(WCAG 2.5.8).
 - `RangeDatePicker`의 달력은 아직 `chakra-dayzed-datepicker`가 그립니다. 그 방향키와
   영어 이름에는 위의 문제가 남아 있으니 화면에 쓰기 전에 키보드로 직접 확인합니다(WCAG
   2.1.1).

@@ -92,7 +92,15 @@ export const getMonthWeeks = (
   const first = startOfWeek(startOfMonth(month), { weekStartsOn });
   const last = endOfWeek(endOfMonth(month), { weekStartsOn });
   const weeks: CalendarDay[][] = [];
-  for (let day = first; !isAfter(day, last); day = addDays(day, 1)) {
+  // Each day is re-normalized: where a zone skips midnight (DST starting at
+  // 00:00, e.g. America/Santiago) that day starts at 01:00, and `addDays`
+  // would carry the 01:00 into every later cell, so their times would no
+  // longer match the `startOfDay` the focus and the bounds compare against.
+  for (
+    let day = startOfDay(first);
+    !isAfter(day, last);
+    day = startOfDay(addDays(day, 1))
+  ) {
     if (weeks.length === 0 || weeks[weeks.length - 1].length === 7) {
       weeks.push([]);
     }

@@ -16,11 +16,13 @@ import {
   HStack,
   Separator,
   Stack,
+  type SystemStyleObject,
   VStack,
 } from '@chakra-ui/react';
-import { addMonths, isBefore, startOfMonth } from 'date-fns';
+import { addMonths, isBefore, startOfDay, startOfMonth } from 'date-fns';
 
 import { focusRing } from '@/utils/focusRing';
+import { MIN_HIT, touchHitArea } from '@/utils/touchHitArea';
 
 import type { SupportedLanguage } from '../MonthPicker/constants';
 import {
@@ -38,6 +40,13 @@ import {
 } from './DatePicker.calendar.utils';
 import type { DatePickerPropsConfigs } from './DatePicker.types';
 
+type CalendarDayLike = {
+  date: Date;
+  disabled: boolean;
+  selected: boolean;
+  today: boolean;
+};
+
 export interface DatePickerCalendarProps extends DateBounds {
   selected?: Date;
   onSelect: (date: Date) => void;
@@ -53,7 +62,32 @@ export interface DatePickerCalendarProps extends DateBounds {
    */
   monthNames?: string[];
   propsConfigs?: DatePickerPropsConfigs;
+  /**
+   * Id prefix of the month headings: the heading of the `i`th month shown is
+   * `${headingIdPrefix}-${i}`, so the dialog can be named by its month.
+   */
+  headingIdPrefix?: string;
 }
+
+/**
+ * On a touch screen each week row is a 44px track per day, so every day's
+ * 44×44 touch area (`touchHitArea`) is its own: none reaches over a
+ * neighbour. 7 × 44px plus the panel's padding fits a 390px viewport.
+ */
+const COARSE_ROW: SystemStyleObject = {
+  '@media (pointer: coarse)': {
+    gridTemplateColumns: `repeat(7, minmax(${MIN_HIT}, 1fr))`,
+    gridAutoRows: `minmax(${MIN_HIT}, auto)`,
+    alignItems: 'center',
+    justifyItems: 'center',
+  },
+};
+
+/** Button-state props a caller may pass for a day; a day `<div>` can't carry them. */
+const takeState = (props: ButtonProps | undefined) => {
+  const { disabled, loading, ...rest } = props ?? {};
+  return { rest, off: !!disabled || !!loading };
+};
 
 /**
  * The single date picker's calendar: a WAI-ARIA APG date grid.
@@ -78,6 +112,7 @@ export const DatePickerCalendar = ({
   minDate,
   maxDate,
   disabledDates,
+  headingIdPrefix,
 }: DatePickerCalendarProps) => {
   const bounds = useMemo(
     () => ({ minDate, maxDate, disabledDates }),
@@ -91,7 +126,8 @@ export const DatePickerCalendar = ({
   const lastMonth = addMonths(firstMonth, months - 1);
   const panelRef = useRef<HTMLDivElement>(null);
   const moveFocusToDay = useRef(false);
-  const idBase = useId();
+  const generatedId = useId();
+  const idBase = headingIdPrefix ?? `${generatedId}-heading`;
 
   /** Focus `date`, scrolling the shown months just enough to include it. */
   const focusDate = useCallback(
@@ -108,6 +144,20 @@ export const DatePickerCalendar = ({
     [months]
   );
 
+  // A value set from outside while open (or a pick with `closeOnSelect`
+  // off) shows its month, like the upstream picker did. Other rerenders
+  // keep the month the user browsed to.
+  const selectedTime =
+    selected && !isNaN(selected.getTime())
+      ? startOfDay(selected).getTime()
+      : undefined;
+  const lastSelected = useRef(selectedTime);
+  useEffect(() => {
+    if (lastSelected.current === selectedTime) return;
+    lastSelected.current = selectedTime;
+    if (selectedTime !== undefined) focusDate(new Date(selectedTime));
+  }, [selectedTime, focusDate]);
+
   useEffect(() => {
     if (!moveFocusToDay.current) return;
     moveFocusToDay.current = false;
@@ -116,23 +166,20 @@ export const DatePickerCalendar = ({
       ?.focus();
   }, [focused, firstMonth]);
 
-  const select = (day: { date: Date; disabled: boolean }) => {
-    if (day.disabled) return;
-    onSelect(day.date);
-  };
-
   const onGridKeyDown = (
     event: React.KeyboardEvent<HTMLElement>,
-    days: Map<string, { date: Date; disabled: boolean }>
+    days: Map<string, CalendarDayLike>
   ) => {
+    const key = (event.target as HTMLElement).dataset.day;
+    const day = key ? days.get(key) : undefined;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      const key = (event.target as HTMLElement).dataset.day;
-      const day = key ? days.get(key) : undefined;
       if (day) select(day);
       return;
     }
-    const next = getKeyTarget(event.key, focused, {
+    // From the cell that has focus: a clicked neighbouring-month day is
+    // focused without becoming `focused` (it is not the tabbable copy).
+    const next = getKeyTarget(event.key, day?.date ?? focused, {
       ...bounds,
       weekStartsOn,
       shiftKey: event.shiftKey,
@@ -147,24 +194,34 @@ export const DatePickerCalendar = ({
   /** Month nav: same day, `n` months over, kept inside the bounds. */
   const shift = (n: number) => {
     const next = clampToBounds(addMonths(focused, n), bounds);
+    const moved = addMonths(firstMonth, n);
+    const month = startOfMonth(next);
+    // A clamp can land outside the moved window; show the clamped day.
+    let first = moved;
+    if (isBefore(month, moved)) first = month;
+    else if (isBefore(addMonths(moved, months - 1), month)) {
+      first = addMonths(month, -(months - 1));
+    }
+    // The button just pressed turns disabled at a bound, and a disabled
+    // button drops focus to <body>: hand it to the shown day instead.
+    if (!canShiftMonths(first, addMonths(first, months - 1), n, bounds)) {
+      moveFocusToDay.current = true;
+    }
     setFocused(next);
-    setFirstMonth((first) => {
-      const moved = addMonths(first, n);
-      const month = startOfMonth(next);
-      // A clamp can land outside the moved window; show the clamped day.
-      if (isBefore(month, moved)) return month;
-      if (isBefore(addMonths(moved, months - 1), month)) {
-        return addMonths(month, -(months - 1));
-      }
-      return moved;
-    });
+    setFirstMonth(first);
   };
 
   const styleBtnProps = useMemo(() => {
-    const { defaultBtnProps, selectedBtnProps, todayBtnProps } =
-      propsConfigs?.dayOfMonthBtnProps ?? {};
+    const dayProps = propsConfigs?.dayOfMonthBtnProps ?? {};
+    const base = takeState(dayProps.defaultBtnProps);
+    const sel = takeState(dayProps.selectedBtnProps);
+    const tod = takeState(dayProps.todayBtnProps);
+    const defaultBtnProps = base.rest;
     const halfGap = 0.125;
     return {
+      // A caller's `disabled` / `loading` used to disable the native button;
+      // the day is a `<div>` now, so they become `aria-disabled` instead.
+      off: { default: base.off, selected: sel.off, today: tod.off },
       defaultBtnProps: {
         size: 'xs',
         rounded: 'md',
@@ -185,10 +242,25 @@ export const DatePickerCalendar = ({
           _disabled: { bg: 'transparent' },
         },
       } as ButtonProps,
-      selectedBtnProps: selectedBtnProps ?? {},
-      todayBtnProps: todayBtnProps ?? {},
+      selectedBtnProps: sel.rest,
+      todayBtnProps: tod.rest,
     };
   }, [propsConfigs?.dayOfMonthBtnProps]);
+
+  const isOff = (day: {
+    disabled: boolean;
+    selected: boolean;
+    today: boolean;
+  }) =>
+    day.disabled ||
+    styleBtnProps.off.default ||
+    (day.selected && styleBtnProps.off.selected) ||
+    (day.today && styleBtnProps.off.today);
+
+  const select = (day: CalendarDayLike) => {
+    if (isOff(day)) return;
+    onSelect(day.date);
+  };
 
   const weekdays = useMemo(
     () =>
@@ -241,11 +313,13 @@ export const DatePickerCalendar = ({
         const days = new Map(
           weeks.flat().map((day) => [day.key, day] as const)
         );
-        const headingId = `${idBase}-heading-${i}`;
+        const headingId = `${idBase}-${i}`;
         const monthLabel = formatMonthLabel(month, language);
         return (
           <VStack
-            key={monthLabel}
+            // By position, not month: the header and the nav button that was
+            // just pressed stay mounted (and focused) as the month changes.
+            key={i}
             height="100%"
             borderWidth="1px"
             padding="0.5rem 0.75rem"
@@ -284,6 +358,7 @@ export const DatePickerCalendar = ({
                 role="row"
                 display="grid"
                 gridTemplateColumns="repeat(7, 1fr)"
+                css={COARSE_ROW}
               >
                 {weekdays.map((day) => (
                   <Box
@@ -305,12 +380,14 @@ export const DatePickerCalendar = ({
                   role="row"
                   display="grid"
                   gridTemplateColumns="repeat(7, 1fr)"
+                  css={COARSE_ROW}
                 >
                   {week.map((day) => {
                     // A day of the neighbouring month is clickable, but the
                     // keyboard lands on the month's own copy of it.
                     const tabbable =
                       day.inMonth && day.date.getTime() === focused.getTime();
+                    const off = isOff(day);
                     return (
                       <Button
                         key={day.key}
@@ -324,6 +401,7 @@ export const DatePickerCalendar = ({
                           : {})}
                         {...(day.today ? styleBtnProps.todayBtnProps : {})}
                         {...focusRing}
+                        css={touchHitArea}
                       >
                         <div
                           role="gridcell"
@@ -333,7 +411,7 @@ export const DatePickerCalendar = ({
                           tabIndex={tabbable ? 0 : -1}
                           aria-label={formatDayLabel(day.date, language)}
                           aria-selected={day.selected}
-                          aria-disabled={day.disabled || undefined}
+                          aria-disabled={off || undefined}
                           aria-current={day.today ? 'date' : undefined}
                           onClick={() => select(day)}
                           onFocus={() => {

@@ -338,10 +338,11 @@ describe('states are announced', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  it('the dialog is named by the field', async () => {
+  it('the dialog is named by the field, then the month shown', async () => {
     const { user } = setup({ initial: new Date(2026, 10, 20) });
     const dialog = await openCalendar(user);
-    expect(dialog).toHaveAccessibleName('만료일');
+    expect(dialog).toHaveAttribute('role', 'dialog');
+    expect(dialog).toHaveAccessibleName('만료일 2026년 11월');
     expect(dialog).toHaveAccessibleDescription(
       '방향키로 날짜를 이동하고 Enter 키로 선택합니다.'
     );
@@ -444,5 +445,154 @@ describe('the month it opens on is derived, not remembered', () => {
     await user.click(screen.getByRole('button', { name: '다음 달' }));
     expect(screen.getByRole('button', { name: '다음 달' })).toBeDisabled();
     expect(grid()).toHaveAccessibleName('2026년 12월');
+  });
+});
+
+describe('review round 2 (PR #309)', () => {
+  it('a <label> on the field names the dialog ahead of the placeholder', async () => {
+    const user = userEvent.setup();
+    render(
+      <Providers language="ko">
+        <label htmlFor="expiry">API 키 만료일</label>
+        <SingleDatePicker
+          id="expiry"
+          placeholder="만료일"
+          date={new Date(2026, 10, 20)}
+          onDateChange={() => {}}
+        />
+      </Providers>
+    );
+    await user.click(screen.getByRole('button', { name: /API 키 만료일/ }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() =>
+      expect(dialog).toHaveAccessibleName('API 키 만료일 2026년 11월')
+    );
+    await user.click(screen.getByRole('button', { name: '다음 달' }));
+    expect(dialog).toHaveAccessibleName('API 키 만료일 2026년 12월');
+  });
+
+  it('popoverRootProps.ids does not unname the dialog', async () => {
+    const { user } = setup({
+      initial: new Date(2026, 10, 20),
+      propsConfigs: {
+        popoverCompProps: { popoverRootProps: { ids: { content: 'cal' } } },
+      },
+    });
+    const dialog = await openCalendar(user);
+    expect(dialog).toHaveAttribute('id', 'cal');
+    expect(dialog).toHaveAccessibleName('만료일 2026년 11월');
+    expect(dialog).toHaveAccessibleDescription(
+      '방향키로 날짜를 이동하고 Enter 키로 선택합니다.'
+    );
+  });
+
+  it('a month button keeps focus, and hands it to a day at the bound', async () => {
+    const { user } = setup({
+      initial: new Date(2026, 10, 20),
+      maxDate: new Date(2027, 0, 31),
+    });
+    await openCalendar(user);
+    const next = screen.getByRole('button', { name: '다음 달' });
+    next.focus();
+    await user.keyboard('{Enter}');
+    expect(grid()).toHaveAccessibleName('2026년 12월');
+    expect(document.activeElement).toBe(next);
+    await user.keyboard('{Enter}');
+    expect(grid()).toHaveAccessibleName('2027년 1월');
+    expect(next).toBeDisabled();
+    await waitFor(() =>
+      expect(focusedCell()).toHaveAccessibleName('2027년 1월 20일 수요일')
+    );
+  });
+
+  it('a value changed from outside while open shows its month', async () => {
+    const { user, rerender } = setup({
+      date: new Date(2026, 10, 20),
+      closeOnSelect: false,
+    });
+    await openCalendar(user);
+    rerender({ date: new Date(2027, 4, 2), closeOnSelect: false });
+    await waitFor(() => expect(grid()).toHaveAccessibleName('2027년 5월'));
+    expect(
+      screen.getByRole('gridcell', { name: '2027년 5월 2일 일요일' })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('arrows start from a clicked neighbouring-month day', async () => {
+    const { user } = setup({
+      initial: new Date(2026, 11, 20),
+      closeOnSelect: false,
+    });
+    await openCalendar(user);
+    await user.click(
+      screen.getByRole('gridcell', { name: '2027년 1월 1일 금요일' })
+    );
+    await user.keyboard('{ArrowRight}');
+    expect(focusedCell()).toHaveAccessibleName('2027년 1월 2일 토요일');
+  });
+
+  it('disabled / loading in dayOfMonthBtnProps disable the day', async () => {
+    const onPick = vi.fn();
+    const { user } = setup({
+      initial: new Date(2026, 10, 20),
+      propsConfigs: {
+        dayOfMonthBtnProps: { todayBtnProps: { disabled: true } },
+      },
+      onPick,
+    });
+    await openCalendar(user);
+    const today = screen.getByRole('gridcell', {
+      name: '2026년 11월 15일 일요일',
+    });
+    expect(today).toHaveAttribute('aria-disabled', 'true');
+    expect(today).not.toHaveAttribute('disabled');
+    await user.click(today);
+    today.focus();
+    await user.keyboard('{Enter}');
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('days get a 44px touch area on coarse pointers, in 44px tracks', async () => {
+    const { user } = setup({ initial: new Date(2026, 10, 20) });
+    await openCalendar(user);
+    const rules: CSSRule[] = [];
+    const walk = (list: CSSRuleList) => {
+      for (const rule of Array.from(list)) {
+        rules.push(rule);
+        if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules);
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
+    const coarse = rules.filter(
+      (r): r is CSSMediaRule =>
+        r instanceof CSSMediaRule && r.conditionText.includes('pointer: coarse')
+    );
+    const inCoarse = (el: Element, test: (r: CSSStyleRule) => boolean) =>
+      coarse.some((m) =>
+        Array.from(m.cssRules).some(
+          (r) =>
+            r instanceof CSSStyleRule &&
+            Array.from(el.classList).some((c) =>
+              r.selectorText.includes(`.${c}`)
+            ) &&
+            test(r)
+        )
+      );
+    const row = focusedCell().closest('[role="row"]') as HTMLElement;
+    expect(
+      inCoarse(row, (r) =>
+        r.style
+          .getPropertyValue('grid-template-columns')
+          .includes('minmax(44px, 1fr)')
+      )
+    ).toBe(true);
+    expect(
+      inCoarse(
+        focusedCell(),
+        (r) =>
+          r.selectorText.includes('::before') &&
+          r.style.getPropertyValue('position') === 'absolute'
+      )
+    ).toBe(true);
   });
 });

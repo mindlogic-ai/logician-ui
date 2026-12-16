@@ -1,6 +1,13 @@
 'use client';
 
-import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Popover, Portal } from '@chakra-ui/react';
 import { format } from 'date-fns';
 
@@ -65,11 +72,23 @@ export const SingleDatePicker = ({
   const [open, setOpen] = useState(defaultIsOpen);
   const contentRef = useRef<HTMLDivElement>(null);
   const generatedId = useId();
-  const triggerId = id ?? `datepicker-trigger-${generatedId}`;
-  const titleId = `datepicker-title-${generatedId}`;
-  const descriptionId = `datepicker-description-${generatedId}`;
-
   const { triggerBtnProps, popoverCompProps } = propsConfigs ?? {};
+  const { ids: callerIds, ...popoverRootProps } =
+    popoverCompProps?.popoverRootProps ?? {};
+  // A caller's `ids` (say, just `content`) is merged into ours, and the
+  // references below use the ids the parts actually get.
+  const ids = {
+    trigger: id ?? `datepicker-trigger-${generatedId}`,
+    title: `datepicker-title-${generatedId}`,
+    description: `datepicker-description-${generatedId}`,
+    ...callerIds,
+  };
+  // Zag lets `ids.trigger` be a function (for multiple triggers); ours is one.
+  const triggerId =
+    typeof ids.trigger === 'function' ? ids.trigger() : ids.trigger;
+  const titleId = ids.title;
+  const descriptionId = ids.description;
+  const headingIdPrefix = `datepicker-heading-${generatedId}`;
   const dateFormat = configs?.dateFormat ?? getDefaultFullDateFormat(language);
   const dateFnsLocale = getDateFnsLocale(language);
   const dayNames = useMemo(
@@ -175,10 +194,22 @@ export const SingleDatePicker = ({
     }
   };
 
+  // The dialog is named by the field it fills: the trigger's own <label>
+  // or `aria-label` when it has one, else the placeholder (a node is fine:
+  // it renders inside the hidden title), then the month shown.
+  const [fieldLabel, setFieldLabel] = useState<string>();
+  useEffect(() => {
+    if (!open) return;
+    const el = document.getElementById(triggerId) as HTMLButtonElement | null;
+    const label =
+      el?.labels?.[0]?.textContent?.trim() ||
+      (typeof triggerBtnProps?.['aria-label'] === 'string'
+        ? triggerBtnProps['aria-label']
+        : undefined);
+    setFieldLabel(label || undefined);
+  }, [open, triggerId, triggerBtnProps]);
   const dialogName =
-    typeof placeholder === 'string' && placeholder
-      ? placeholder
-      : (translate('date_placeholder') as string);
+    fieldLabel ?? placeholder ?? (translate('date_placeholder') as string);
 
   const content = (
     <Popover.Positioner>
@@ -190,7 +221,7 @@ export const SingleDatePicker = ({
         // Zag only points at the title and description once it has noticed
         // them rendered, a frame or more later (and not always in tests);
         // point at them from the first paint.
-        aria-labelledby={titleId}
+        aria-labelledby={`${titleId} ${headingIdPrefix}-0`}
         aria-describedby={descriptionId}
         onKeyDown={trapTab}
         {...popoverCompProps?.popoverContentProps}
@@ -221,6 +252,7 @@ export const SingleDatePicker = ({
             dayNames={dayNames}
             monthNames={configs?.monthNames}
             propsConfigs={mergedPropsConfigs}
+            headingIdPrefix={headingIdPrefix}
           />
         </Popover.Body>
       </Popover.Content>
@@ -229,7 +261,12 @@ export const SingleDatePicker = ({
 
   return (
     <Popover.Root
-      ids={{ trigger: triggerId, title: titleId, description: descriptionId }}
+      ids={ids}
+      // Zag's Tab proxy for portalled, non-modal popovers listens on the
+      // document in the capture phase: Tab from the last day would leave for
+      // the control after the trigger (and dismiss) before `trapTab` runs.
+      // Our content still renders through <Portal>; only the proxy is off.
+      portalled={false}
       open={open}
       onOpenChange={(e) => setOpen(e.open)}
       lazyMount
@@ -239,7 +276,7 @@ export const SingleDatePicker = ({
           '[data-part="day"][tabindex="0"]'
         ) ?? null
       }
-      {...popoverCompProps?.popoverRootProps}
+      {...popoverRootProps}
     >
       <Popover.Trigger asChild>
         <FieldTrigger
