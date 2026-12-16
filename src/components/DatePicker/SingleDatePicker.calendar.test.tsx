@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SupportedLanguage } from '@/components/MonthPicker/constants';
 import { LanguageContext } from '@/hooks/useLanguage';
+import { useLayoutForFocusTrap } from '@/test-support/layout';
 
 import { system } from '../../theme';
 import { SingleDatePicker } from '.';
@@ -26,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+useLayoutForFocusTrap();
 
 const Providers = ({
   language,
