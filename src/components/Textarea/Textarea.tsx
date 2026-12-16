@@ -58,28 +58,26 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         // `Textarea` recipe does not — so the focus ring defaults to
         // `colorPalette.focusRing` (gray.400) and ends up visibly
         // different from Input/Select. Mirror Input's chain explicitly.
-        focusRingColor={invalid ? 'danger.solid' : 'primary.main'}
-        borderColor={
-          borderColor ?? (invalid ? 'danger.solid' : 'border.control')
-        }
+        focusRingColor={invalid ? 'danger.fg' : 'primary.main'}
+        borderColor={borderColor ?? (invalid ? 'danger.fg' : 'border.control')}
         _hover={{
-          borderColor: invalid ? 'danger.solid' : 'fg.icon',
+          borderColor: invalid ? 'danger.fg' : 'fg.icon',
           ..._hover,
         }}
         _focus={{
-          borderColor: invalid ? 'danger.solid' : 'primary.main',
+          borderColor: invalid ? 'danger.fg' : 'primary.main',
           boxShadow: invalid
             ? 'none'
             : '0 0 0 1px var(--chakra-colors-primary-main)',
           ..._focus,
         }}
         _invalid={{
-          borderColor: 'danger.solid',
+          borderColor: 'danger.fg',
           _hover: {
-            borderColor: 'danger.solid',
+            borderColor: 'danger.fg',
           },
           _focus: {
-            borderColor: 'danger.solid',
+            borderColor: 'danger.fg',
           },
         }}
         _readOnly={{
@@ -103,7 +101,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           noZoomOnFocus,
           {
             '--focus-color': 'var(--chakra-colors-primary-main)',
-            '--error-color': 'var(--chakra-colors-danger-solid)',
+            '--error-color': 'var(--chakra-colors-danger-fg)',
           },
           css
         )}
