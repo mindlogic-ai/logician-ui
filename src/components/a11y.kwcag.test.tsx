@@ -3,6 +3,7 @@ import axe from 'axe-core';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { buttonVariantStyles } from '@/components/Button/Button.styles';
+import { SingleDatePicker } from '@/components/DatePicker';
 import { FileInput } from '@/components/FileInput';
 import { LogicianProvider } from '@/components/LogicianProvider';
 import { baseMarkdownComponents } from '@/components/Markdown/Markdown';
@@ -357,6 +358,21 @@ describe('axe — 구조·ARIA 규칙', () => {
           </NavList.Item>
         </NavList.Group>
       </NavList>,
+    ],
+    [
+      // The open calendar: a named grid of rows, column headers and
+      // focusable gridcells (APG date picker), with named month buttons.
+      '열린 날짜 선택 달력',
+      <SingleDatePicker
+        key="single-date-picker"
+        defaultIsOpen
+        usePortal={false}
+        date={new Date(2026, 10, 20)}
+        minDate={new Date(2026, 10, 10)}
+        disabledDates={new Set([new Date(2026, 10, 25).getTime()])}
+        onDateChange={() => {}}
+        placeholder="만료일"
+      />,
     ],
   ])('%s', async (_name, ui) => {
     const { container } = withProvider(ui);
