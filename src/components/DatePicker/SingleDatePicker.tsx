@@ -61,7 +61,17 @@ export const SingleDatePicker = ({
 }: SingleDatePickerProps) => {
   const { language } = useLanguage();
   const translate = useTranslate();
-  const [open, setOpen] = useState(defaultIsOpen);
+  const [open, setOpen] = useState(false);
+  // `defaultIsOpen` opens a frame after mount, not on it: a Modal or Popover
+  // around the picker mounts in the same commit, and its layer and focus
+  // trap must be registered first or they end up stacked above the calendar
+  // (focus not moved in, Escape closing the host first).
+  useEffect(() => {
+    if (!defaultIsOpen) return;
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+    // Only on mount, as an initial value would be.
+  }, []);
   const contentRef = useRef<HTMLDivElement>(null);
   const generatedId = useId();
   const { triggerBtnProps, popoverCompProps } = propsConfigs ?? {};

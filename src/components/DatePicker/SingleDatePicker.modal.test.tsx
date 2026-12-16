@@ -35,14 +35,19 @@ afterEach(() => {
 });
 useLayoutForFocusTrap();
 
-const Picker = () => {
+const Picker = ({ defaultIsOpen = false }: { defaultIsOpen?: boolean }) => {
   const [date, setDate] = useState<Date | undefined>(new Date(2027, 11, 10));
   return (
-    <SingleDatePicker date={date} onDateChange={setDate} placeholder="만료일" />
+    <SingleDatePicker
+      date={date}
+      onDateChange={setDate}
+      placeholder="만료일"
+      defaultIsOpen={defaultIsOpen}
+    />
   );
 };
 
-const InModal = () => {
+const InModal = ({ defaultIsOpen }: { defaultIsOpen?: boolean }) => {
   const [open, setOpen] = useState(true);
   return (
     <ChakraProvider value={system}>
@@ -51,7 +56,7 @@ const InModal = () => {
           <ModalContent>
             <ModalHeader>API 키 만들기</ModalHeader>
             <ModalBody>
-              <Picker />
+              <Picker defaultIsOpen={defaultIsOpen} />
             </ModalBody>
             <ModalFooter>
               <Button variant="secondary">취소</Button>
@@ -64,7 +69,7 @@ const InModal = () => {
   );
 };
 
-const InPopover = () => (
+const InPopover = ({ defaultIsOpen }: { defaultIsOpen?: boolean }) => (
   <ChakraProvider value={system}>
     <LanguageContext.Provider value={{ language: 'ko' }}>
       <Popover defaultOpen>
@@ -73,7 +78,7 @@ const InPopover = () => (
         </Popover.Trigger>
         <Popover.Content aria-label="만료일 변경">
           <Popover.Body>
-            <Picker />
+            <Picker defaultIsOpen={defaultIsOpen} />
           </Popover.Body>
         </Popover.Content>
       </Popover>
@@ -188,6 +193,38 @@ describe('inside a Popover', () => {
     await user.keyboard('{Escape}');
     await waitFor(() => expect(calendar()).toBeNull());
     await waitFor(() => expect(active()).toBe(trigger()));
+    expect(
+      screen.getByRole('dialog', { name: '만료일 변경' })
+    ).toBeInTheDocument();
+  });
+});
+
+describe('opened together with its host (defaultIsOpen)', () => {
+  it('inside a Modal: focus is on the day and Escape closes only the calendar', async () => {
+    const user = userEvent.setup();
+    render(<InModal defaultIsOpen />);
+    await waitFor(() => expect(calendar()).not.toBeNull());
+    await waitFor(() =>
+      expect(active()).toHaveAttribute('data-day', '2027-12-10')
+    );
+    expect(modal()!.closest('[aria-hidden="true"]')).toBeNull();
+    expect(calendar()!.closest('[aria-hidden="true"]')).toBeNull();
+    await user.keyboard('{ArrowRight}');
+    expect(active()).toHaveAttribute('data-day', '2027-12-11');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(calendar()).toBeNull());
+    expect(modal()).toHaveAttribute('data-state', 'open');
+  });
+
+  it('inside a Popover: Escape closes the calendar first, then the Popover', async () => {
+    const user = userEvent.setup();
+    render(<InPopover defaultIsOpen />);
+    await waitFor(() => expect(calendar()).not.toBeNull());
+    await waitFor(() =>
+      expect(active()).toHaveAttribute('data-day', '2027-12-10')
+    );
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(calendar()).toBeNull());
     expect(
       screen.getByRole('dialog', { name: '만료일 변경' })
     ).toBeInTheDocument();
