@@ -133,9 +133,8 @@ export const NavListGroup = forwardRef<HTMLLIElement, NavListGroupProps>(
           {titleText}
           <ChevronDownIcon
             aria-hidden
-            // `1.25rem` (17.5px on a 14px root): at `1rem` the chevron's stroke
-            // was half the title's cap height and read as a speck beside it.
-            boxSize={5}
+            // `1rem` (size 4), right after the title.
+            boxSize={4}
             flexShrink={0}
             // Closed points to the inline end: right, or left on an RTL page.
             rotate={isOpen ? '0deg' : '-90deg'}
