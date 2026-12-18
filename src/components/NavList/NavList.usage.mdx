@@ -293,6 +293,14 @@ menu then opens at the top-left of the page. Pass one `useId()` to both:
 the state across visits, control it — `isOpen` + `onOpenChange` — and store
 it where the app keeps its own UI state.
 
+The chevron sits right after the title (`1rem`, a `1` spacing gap) and points to the
+inline end when closed; the whole title row is still the button. The row's end
+is left free, so a control the app lays over it — a ＋ to create — goes at
+the far end, outside the button (a `<button>` cannot hold another control).
+Give the title button a `padding-inline-end` as wide as that control's hit
+area: a long title then truncates with an ellipsis, chevron still visible,
+before the control instead of running under it.
+
 The rows open and close on Collapsible's own motion (its height keyframes,
 300ms in and 150ms out); under reduced motion they fade instead. A closed
 group's rows leave the tab order as soon as it starts closing and the
@@ -307,6 +315,12 @@ accessibility tree once it has closed.
 `NavList.Group isCollapsible`을 주면 제목이 펼침 버튼(`aria-expanded`, `aria-controls`)이
 됩니다. 처음에는 펼친 상태입니다(`defaultOpen`). 다음에 와도 상태를 유지하려면 `isOpen`과
 `onOpenChange`로 직접 관리하고, 앱이 UI 상태를 두는 곳에 저장합니다.
+
+꺾쇠는 제목 바로 오른쪽에 붙습니다(`1rem`, 간격 spacing `1`). 닫히면 글 방향 끝을 가리키고, 누를 수
+있는 곳은 여전히 제목 줄 전체입니다. 줄 끝은 비워 두므로 앱이 줄 위에 얹는 버튼(만들기 ＋)은
+맨 끝에, 펼침 버튼 바깥에 둡니다(`<button>` 안에는 다른 컨트롤을 넣을 수 없습니다).
+이때 제목 버튼에 그 컨트롤의 누르는 영역만큼 `padding-inline-end`를 줍니다. 그러면 긴 제목은
+컨트롤 밑으로 들어가지 않고 그 앞에서 말줄임표로 잘리며, 꺾쇠는 그대로 보입니다.
 
 항목은 Collapsible과 같은 움직임으로 열리고 닫힙니다(높이 키프레임, 열 때 300ms, 닫을 때
 150ms). 동작 줄이기 설정에서는 높이 대신 흐려졌다 나타납니다. 닫히기 시작하면 바로 Tab 순서에서

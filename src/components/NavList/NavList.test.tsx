@@ -828,6 +828,23 @@ describe('NavList', () => {
       expect(screen.getByRole('link', { name: 'A' })).toBeVisible();
     });
 
+    it('puts the chevron right after the title, inside the full-width button', () => {
+      renderUi(
+        <NavList aria-label="메뉴">
+          <NavList.Group title="관리" isCollapsible>
+            <NavList.Item href="/a">A</NavList.Item>
+          </NavList.Group>
+        </NavList>
+      );
+      const trigger = screen.getByRole('button', { name: '관리' });
+      const [title, chevron] = Array.from(trigger.children);
+      expect(title).toHaveTextContent('관리');
+      expect(chevron.tagName.toLowerCase()).toBe('svg');
+      expect(chevron).toHaveAttribute('aria-hidden');
+      // Packed at the start, not pushed to the row's end.
+      expect(getComputedStyle(trigger).justifyContent).toBe('flex-start');
+    });
+
     it("animates on Collapsible's own motion: its keyframes, the presence clock, a fade under reduced motion", () => {
       renderUi(
         <NavList aria-label="메뉴">
