@@ -171,8 +171,8 @@ const reduceMotion = useReducedMotion();
 <Box
   ref={setNodeRef}
   style={{
-    // `useSortable` returns `transform` as an object; Translate, so rows of
-    // different heights are not stretched
+    // `useSortable`의 `transform`은 객체라 문자열로 바꿉니다. 높이가 다른 행이
+    // 늘어나지 않도록 Translate를 씁니다
     transform: CSS.Translate.toString(transform),
     transition: reduceMotion ? undefined : transition,
   }}
