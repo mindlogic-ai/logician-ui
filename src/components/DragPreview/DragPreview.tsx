@@ -25,7 +25,13 @@ import { DragPreviewProps } from './DragPreview.types';
  *
  * and the source item takes {@link dragPlaceholder} while it is being dragged.
  *
- * One `div`. Its own `css` merges over the recipe, so a call site can change the
+ * One `div`, `aria-hidden` by default: the source item stays in the DOM and is
+ * the accessible one, so the copy would otherwise be read out a second time.
+ * It still takes the pointer (hiding from assistive technology does not change
+ * hit testing), so the closed hand shows. Pass `aria-hidden={false}` only when
+ * the copy is the sole place the item is described.
+ *
+ * Its own `css` merges over the recipe, so a call site can change the
  * radius of a card or a pill without losing the rest.
  *
  * ## Tables
@@ -40,6 +46,7 @@ export const DragPreview = forwardRef(
   ({ css, ...rest }: DragPreviewProps, ref?: ForwardedRef<HTMLDivElement>) => (
     <Box
       ref={ref}
+      aria-hidden
       {...rest}
       // The recipe object as is when the call site adds nothing, so Chakra's
       // style memo keeps hitting while the overlay re-renders on every move.
