@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { checkmarkDraw } from './Checkbox/Checkbox.styles';
+import { dragPreview } from './DragPreview/DragPreview.styles';
 import { modalAnimation } from './Modal/Modal.styles';
 import { indeterminateSweep } from './ProgressBar/ProgressBar.styles';
 import { dotPop } from './Radio/Radio.styles';
@@ -28,6 +29,7 @@ const LOCAL = [
   { name: 'checkmarkDraw', style: checkmarkDraw, loop: false },
   { name: 'dotPop', style: dotPop, loop: false },
   { name: 'indicatorTravel', style: indicatorTravel, loop: false },
+  { name: 'dragPreview', style: dragPreview, loop: false },
 ] as const;
 
 describe('component-local motion', () => {
