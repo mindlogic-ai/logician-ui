@@ -1,4 +1,4 @@
-import { ChakraProvider } from '@chakra-ui/react';
+import { ChakraProvider, type InputGroupProps } from '@chakra-ui/react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -26,6 +26,26 @@ describe('Input icon colour', () => {
     );
     // The slot (InputElement) carries the colour and the icon inherits it.
     // leftIcon sits directly in its slot; rightIcon is wrapped in a measuring div.
+    const leftSlot = screen.getByTestId('left').parentElement!;
+    const rightSlot = screen.getByTestId('right').parentElement!.parentElement!;
+    expect(getComputedStyle(leftSlot).color).toContain('fg-icon');
+    expect(getComputedStyle(rightSlot).color).toContain('fg-icon');
+  });
+
+  it('keeps fg.icon when wrapperProps passes other slot props', () => {
+    wrap(
+      <Input
+        aria-label="search"
+        leftIcon={<SearchIcon data-testid="left" />}
+        rightIcon={<SearchIcon data-testid="right" />}
+        wrapperProps={
+          {
+            startElementProps: { textStyle: 'sm' },
+            endElementProps: { textStyle: 'sm' },
+          } as InputGroupProps
+        }
+      />
+    );
     const leftSlot = screen.getByTestId('left').parentElement!;
     const rightSlot = screen.getByTestId('right').parentElement!.parentElement!;
     expect(getComputedStyle(leftSlot).color).toContain('fg-icon');
