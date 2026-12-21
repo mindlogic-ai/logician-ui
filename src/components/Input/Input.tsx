@@ -305,6 +305,10 @@ export const Input = forwardRef(
         endElement={
           rightIcon ? <div ref={rightElementRef}>{rightIcon}</div> : undefined
         }
+        // Chakra's InputElement defaults to `fg.muted`, darker than the
+        // `border.control` outline. Icons without their own colour read `fg.icon`.
+        startElementProps={{ color: 'fg.icon' }}
+        endElementProps={{ color: 'fg.icon' }}
         {...wrapperProps}
       >
         <ChakraInput
