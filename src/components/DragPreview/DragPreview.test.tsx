@@ -70,9 +70,19 @@ describe('dragPreview', () => {
 });
 
 describe('dragPlaceholder', () => {
-  it('dims the slot left behind rather than hiding it', () => {
-    expect(dragPlaceholder.opacity).toBeGreaterThan(0);
-    expect(dragPlaceholder.opacity).toBeLessThan(1);
+  it('marks the slot without fading its text', () => {
+    // Opacity took body text under 4.5:1 and read as disabled.
+    expect(dragPlaceholder).not.toHaveProperty('opacity');
+    expect(dragPlaceholder).not.toHaveProperty('visibility');
+    expect(dragPlaceholder).not.toHaveProperty('color');
+  });
+
+  it('uses a fill and a shape, so colour is not the only signal', () => {
+    expect(dragPlaceholder).toMatchObject({
+      bg: 'bg.muted',
+      outline: '1px dashed',
+      outlineOffset: '-1px',
+    });
   });
 });
 
@@ -84,6 +94,27 @@ describe('DragPreview', () => {
     expect(el).toHaveTextContent('회의록 요약');
     expect(el.tagName).toBe('DIV');
     expect(getComputedStyle(el).borderRadius).not.toBe('');
+  });
+
+  it('is hidden from assistive technology by default', () => {
+    // The source item stays in the DOM and is the accessible one.
+    wrap(<DragPreview data-testid="preview">회의록 요약</DragPreview>);
+    expect(screen.getByTestId('preview')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
+
+  it('lets a call site expose the copy when it is the only description', () => {
+    wrap(
+      <DragPreview data-testid="preview" aria-hidden={false}>
+        x
+      </DragPreview>
+    );
+    expect(screen.getByTestId('preview')).toHaveAttribute(
+      'aria-hidden',
+      'false'
+    );
   });
 
   it('lets a call site override one property without losing the rest', () => {

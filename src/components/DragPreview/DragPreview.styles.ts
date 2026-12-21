@@ -58,16 +58,24 @@ export const dragPreview: SystemStyleObject = {
 /**
  * The item left behind while its copy moves — the slot it will land in.
  *
- * Dimmed, not hidden: the slot is what shows where the drop will land, and in
- * a sortable list it slides to each new position as the others make way. Not
- * hidden either because a list whose item vanished reads as one that lost it.
+ * Marked, not hidden and not dimmed. The slot shows where the drop will land,
+ * and in a sortable list it slides to each new position as the others make
+ * way; a list whose item vanished reads as one that lost it. It is marked with
+ * a tinted fill and a dashed edge, drawn inside the box so a row clipped by its
+ * scroll container keeps all four sides. Its text keeps full strength: the
+ * source is still the real, accessible item (the copy is a picture of it), and
+ * it may carry content the copy leaves out, such as a table row's other cells.
+ * Fading it with `opacity` took black text on white to about 2.85:1, under
+ * the 4.5:1 text minimum, and read as *disabled*.
  *
- * Opacity is acceptable here and nowhere else in a list. A dimmed row usually
- * means *disabled*, which is why the copy must never be the dimmed one (that is
- * the defect this recipe exists to fix: a dragged row fading in place reads as
- * switched off rather than picked up). The placeholder only exists for the
- * length of a drag, next to a raised copy that says what is going on.
+ * Two signals, so colour is not the only one: the fill and the dashed edge.
+ * `bg.muted` keeps every text role above 4.5:1 (covered by the contrast audit);
+ * the dashed edge is decorative, as the fill alone separates the slot from the
+ * rows around it.
  */
 export const dragPlaceholder: SystemStyleObject = {
-  opacity: 0.4,
+  bg: 'bg.muted',
+  outline: '1px dashed',
+  outlineColor: 'border.strong',
+  outlineOffset: '-1px',
 };

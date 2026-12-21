@@ -74,6 +74,8 @@ const PAIRS: [string, string, Kind][] = [
   ['fg-default', 'bg-muted', 'text'],
   ['fg-muted', 'bg-muted', 'text'],
   ['secondary-fgStrong', 'bg-muted', 'text'],
+  // dragPlaceholder slot: a dragged row's grip and index (fg.subtle) on bg.muted.
+  ['fg-subtle', 'bg-muted', 'text'],
   ['fg-default', 'bg-subtle', 'text'],
   ['fg-muted', 'bg-subtle', 'text'],
   ['fg-icon', 'bg-muted', 'nontext'],
