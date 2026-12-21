@@ -579,8 +579,6 @@ function buildScheme(n, s) {
     'primary-active': A.pressDark,
     // Hover/press of a control on bg.surface (layer-1 in dark), so it takes
     // layer-1's hover/active steps — as light takes layer-2's (its surface).
-    // iD[1] was bg.surface itself: secondary/ghost buttons, menu and select
-    // rows showed no hover in dark.
     'primary-wash': iD[2],
     'primary-washActive': iD[3],
     'primary-selected': iD[4],
