@@ -1,0 +1,182 @@
+import { Canvas, Meta } from '@storybook/blocks';
+
+import { En, Ko, LangToggle } from '../../guidelines/_components/Lang';
+import * as DragPreviewStories from './DragPreview.stories';
+
+<Meta of={DragPreviewStories} name="Usage" />
+
+<LangToggle />
+
+<En>
+
+# DragPreview
+
+The look of a drag. `DragPreview` is the lifted copy that follows the pointer;
+`dragPlaceholder` is the style for the item it came from, which stays behind,
+dimmed, as the slot the drop will land in.
+
+The library has no drag and drop and this adds none. The app's drag library
+(dnd-kit in FactChat) does the dragging; this is what it renders.
+
+</En>
+
+<Ko>
+
+# DragPreview
+
+끌기의 모양입니다. `DragPreview`는 포인터를 따라가는 들어 올린 사본이고,
+`dragPlaceholder`는 사본이 떠난 원래 항목의 스타일입니다. 원래 항목은 흐리게 남아서 놓일
+자리를 보여 줍니다.
+
+이 라이브러리에는 끌어다 놓기가 없고, 이것도 끌기 기능을 더하지 않습니다. 끄는 일은 앱의
+끌기 라이브러리(FactChat은 dnd-kit)가 하고, 이것은 그 라이브러리가 그릴 모양입니다.
+
+</Ko>
+
+<Canvas of={DragPreviewStories.MidDrag} />
+
+<En>
+
+## How to use
+
+Render the copy inside the drag library's overlay, and give the source item
+`dragPlaceholder` while it is the one being dragged:
+
+```tsx
+import { DragOverlay } from '@dnd-kit/core';
+import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
+
+// the overlay, once per list
+<DragOverlay dropAnimation={null}>
+  {active && (
+    <DragPreview display="flex" alignItems="center" gap={2} px={3} h="100%">
+      <GripVerticalIcon boxSize="sm" />
+      <Text mb={0}>{active.name}</Text>
+    </DragPreview>
+  )}
+</DragOverlay>
+
+// each sortable row
+<Box ref={setNodeRef} style={{ transform, transition }} css={isDragging ? dragPlaceholder : undefined}>
+```
+
+- Keep the library's `transition` on the rows: the others sliding out of the
+  way is half the effect.
+- `DragPreview` owns the surface (fill, `md` shadow, `md` radius, closed hand),
+  not the size. dnd-kit sizes the overlay to the row that was picked up; fill
+  it with `h="100%"` or give the row's own height.
+- Its `css` merges over the recipe, so a pill or a card can change the radius
+  and keep the rest.
+- A wrapper in the app (one per app, not one per list) is the right place for
+  the overlay's own settings such as `dropAnimation`.
+
+## Tables
+
+The overlay is portaled to `<body>`, so a `<tr>` cannot be the copy: it would be
+a row outside any table. Render a summary of the row (its grip and name) in a
+`DragPreview`, and give the `Tr` left behind `css={dragPlaceholder}`.
+
+## When not to use
+
+- The row moves within a short list and never leaves it, and the list
+  already lifts it in place (a shadow on the row itself). Do not add a copy
+  as well.
+- Native HTML5 drag (`draggable`): the browser draws its own drag image and
+  ignores these styles. Move the list to the drag library first.
+
+## Why the copy lifts and does not fade
+
+A dragged row that fades to half opacity in place reads as _disabled_, not as
+picked up. The copy is the thing in the hand, so it is the one at full strength,
+raised. The dim belongs on the slot.
+
+## Motion and accessibility
+
+- The copy grows to 1.02 on pick-up, on the `press` clock (120ms, ease-out).
+  1.02 is the hover-scale ceiling (design law 18); the shadow does the lifting.
+- It scales with the `scale` property, not `transform`, so it composes with the
+  `transform` dnd-kit positions the overlay with.
+- `prefers-reduced-motion: reduce`: the copy stays raised (shadow, edge, cursor)
+  but does not grow or animate.
+- Dark mode adds a hairline edge inside the copy, because a black shadow lifts
+  nothing off a dark canvas.
+- The copy has `pointer-events: none` and is a picture of the row, not the row:
+  keep focus, ARIA and the keyboard sensor on the real handle. Keep a
+  non-drag way to make the same move (a menu, or Alt+arrow keys).
+
+</En>
+
+<Ko>
+
+## 쓰는 법
+
+사본은 끌기 라이브러리의 오버레이 안에 그리고, 끌리고 있는 원래 항목에는
+`dragPlaceholder`를 줍니다.
+
+```tsx
+import { DragOverlay } from '@dnd-kit/core';
+import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
+
+// 목록마다 오버레이 하나
+<DragOverlay dropAnimation={null}>
+  {active && (
+    <DragPreview display="flex" alignItems="center" gap={2} px={3} h="100%">
+      <GripVerticalIcon boxSize="sm" />
+      <Text mb={0}>{active.name}</Text>
+    </DragPreview>
+  )}
+</DragOverlay>
+
+// 정렬되는 각 행
+<Box ref={setNodeRef} style={{ transform, transition }} css={isDragging ? dragPlaceholder : undefined}>
+```
+
+- 행에 걸린 라이브러리의 `transition`은 그대로 둡니다. 다른 행이 비켜 미끄러지는 것이
+  효과의 절반입니다.
+- `DragPreview`가 정하는 것은 표면(배경, `md` 그림자, `md` 모서리, 쥔 손 커서)이고 크기는
+  정하지 않습니다. dnd-kit이 오버레이를 집어 든 행의 크기로 맞추므로 `h="100%"`로 채우거나
+  행과 같은 높이를 줍니다.
+- `css`는 레시피 위에 합쳐지므로 알약 모양이나 카드는 모서리만 바꾸고 나머지는 그대로
+  씁니다.
+- `dropAnimation` 같은 오버레이 설정은 앱의 감싸는 컴포넌트에 둡니다. 목록마다가 아니라 앱에
+  하나입니다.
+
+## 표
+
+오버레이는 `<body>`로 포털되므로 `<tr>`은 사본이 될 수 없습니다. 표 밖에 놓인 행이 되기
+때문입니다. 행의 요약(손잡이와 이름)을 `DragPreview`에 그리고, 남은 `Tr`에
+`css={dragPlaceholder}`를 줍니다.
+
+## 언제 쓰지 않나요
+
+- 짧은 목록 안에서만 움직이고, 목록이 이미 그 행을 제자리에서 들어 올린다면(행 자체에
+  그림자) 사본을 또 더하지 않습니다.
+- 네이티브 HTML5 끌기(`draggable`): 브라우저가 자기 끌기 이미지를 그리고 이 스타일은
+  무시합니다. 먼저 목록을 끌기 라이브러리로 옮깁니다.
+
+## 왜 흐려지지 않고 들어 올리나요
+
+끌리는 행이 제자리에서 반쯤 투명해지면 집어 든 것이 아니라 *비활성*으로 읽힙니다. 손에 든
+것은 사본이므로 사본이 온전한 진하기로 떠 있어야 합니다. 흐림은 남은 자리의 몫입니다.
+
+## 움직임과 접근성
+
+- 사본은 집어 들 때 1.02배로 커집니다. `press` 시계(120ms, ease-out)입니다. 1.02는 호버
+  확대의 상한(디자인 법칙 18)이고, 들어 올리는 느낌은 그림자가 냅니다.
+- 크기는 `transform`이 아니라 `scale` 속성으로 바꿉니다. dnd-kit이 오버레이 위치를 잡는
+  `transform`과 겹치지 않고 함께 적용됩니다.
+- `prefers-reduced-motion: reduce`에서는 사본이 떠 있는 모습(그림자, 테두리, 커서)은 남고
+  커지거나 움직이지 않습니다.
+- 다크 모드에서는 사본 안쪽에 가는 테두리가 생깁니다. 어두운 바탕 위에서는 검은 그림자가
+  아무것도 띄우지 못하기 때문입니다.
+- 사본은 `pointer-events: none`이고, 행 자체가 아니라 행의 그림입니다. 포커스, ARIA,
+  키보드 센서는 실제 손잡이에 둡니다. 같은 이동을 끌지 않고 할 방법(메뉴, Alt+방향키)도
+  남겨 둡니다.
+
+</Ko>
+
+<Canvas of={DragPreviewStories.FadedVsLifted} />
+
+<Canvas of={DragPreviewStories.TryIt} />
+
+<Canvas of={DragPreviewStories.TableRow} />

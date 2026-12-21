@@ -1,0 +1,124 @@
+import { ChakraProvider } from '@chakra-ui/react';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { system } from '../../theme';
+import { keyframes } from '../../theme/motion';
+import { DragPreview } from './DragPreview';
+import {
+  DRAG_PREVIEW_SCALE,
+  dragPlaceholder,
+  dragPreview,
+} from './DragPreview.styles';
+
+const wrap = (ui: React.ReactNode) =>
+  render(<ChakraProvider value={system}>{ui}</ChakraProvider>);
+
+/**
+ * The recipe is two style objects, so most of what can rot is in the objects:
+ * these hold the numbers the design laws set and the reduced-motion branch.
+ * The render checks prove the objects actually reach the element.
+ */
+describe('dragPreview', () => {
+  it('lifts no further than the hover-scale cap (design law 18)', () => {
+    expect(DRAG_PREVIEW_SCALE).toBeLessThanOrEqual(1.02);
+    expect(DRAG_PREVIEW_SCALE).toBeGreaterThan(1);
+    expect(dragPreview.scale).toBe(String(DRAG_PREVIEW_SCALE));
+  });
+
+  it('is a raised surface with a closed hand', () => {
+    expect(dragPreview).toMatchObject({
+      bg: 'bg.surface',
+      boxShadow: 'md',
+      borderRadius: 'md',
+      cursor: 'grabbing',
+    });
+  });
+
+  it('scales with `scale`, never a `transform` a drag overlay would replace', () => {
+    // dnd-kit positions its overlay with `transform: translate3d()`. A
+    // `transform: scale()` here would fight it (or, on the same node, lose).
+    expect(dragPreview).not.toHaveProperty('transform');
+  });
+
+  it('picks up on the press clock, ease-out', () => {
+    expect(dragPreview.animationName).toBe('drag-lift');
+    expect(dragPreview.animationDuration).toBe('motion.press');
+    expect(dragPreview.animationTimingFunction).toBe('emphasized');
+    // The keyframe only says where it starts; the recipe's scale is the end.
+    expect(keyframes['drag-lift']).toEqual({ from: { scale: '1' } });
+  });
+
+  it('stays raised but does not grow under reduced motion', () => {
+    expect(dragPreview._motionReduce).toEqual({
+      scale: '1',
+      animationName: 'none',
+    });
+    // The lift itself is information and survives.
+    expect(dragPreview._motionReduce).not.toHaveProperty('boxShadow');
+  });
+
+  it('keeps an edge in dark mode, where the shadow cannot lift anything', () => {
+    expect(dragPreview._dark).toMatchObject({ outlineColor: 'border.default' });
+  });
+});
+
+describe('dragPlaceholder', () => {
+  it('dims the slot left behind rather than hiding it', () => {
+    expect(dragPlaceholder.opacity).toBeGreaterThan(0);
+    expect(dragPlaceholder.opacity).toBeLessThan(1);
+  });
+});
+
+describe('DragPreview', () => {
+  it('renders one element carrying the recipe and its children', () => {
+    wrap(<DragPreview data-testid="preview">회의록 요약</DragPreview>);
+    const el = screen.getByTestId('preview');
+
+    expect(el).toHaveTextContent('회의록 요약');
+    expect(el.tagName).toBe('DIV');
+    expect(getComputedStyle(el).cursor).toBe('grabbing');
+    expect(getComputedStyle(el).pointerEvents).toBe('none');
+  });
+
+  it('lets a call site override one property without losing the rest', () => {
+    wrap(
+      <DragPreview data-testid="preview" css={{ cursor: 'move' }}>
+        x
+      </DragPreview>
+    );
+    const style = getComputedStyle(screen.getByTestId('preview'));
+
+    expect(style.cursor).toBe('move');
+    expect(style.pointerEvents).toBe('none');
+  });
+
+  it('accepts an array `css`, which Chakra allows', () => {
+    wrap(
+      <DragPreview
+        data-testid="preview"
+        css={[{ cursor: 'move' }, { borderRadius: '9999px' }]}
+      >
+        x
+      </DragPreview>
+    );
+    const style = getComputedStyle(screen.getByTestId('preview'));
+
+    expect(style.cursor).toBe('move');
+    expect(style.pointerEvents).toBe('none');
+  });
+
+  it('forwards its ref', () => {
+    let node: HTMLDivElement | null = null;
+    wrap(
+      <DragPreview
+        ref={(n) => {
+          node = n;
+        }}
+      >
+        x
+      </DragPreview>
+    );
+    expect(node).toBeInstanceOf(HTMLDivElement);
+  });
+});

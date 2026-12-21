@@ -21,6 +21,7 @@ export * from './components/CornerBadge';
 export * from './components/CountBadge';
 export * from './components/CountUp';
 export * from './components/DatePicker';
+export * from './components/DragPreview';
 export * from './components/ErrorFallback';
 export * from './components/ExpandableText';
 export * from './components/FlyTo';
