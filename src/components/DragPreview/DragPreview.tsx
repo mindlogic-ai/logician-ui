@@ -1,6 +1,7 @@
 import { ForwardedRef, forwardRef } from 'react';
-import { Box, type SystemStyleObject } from '@chakra-ui/react';
+import { Box } from '@chakra-ui/react';
 
+import { cssList } from '../Button/Button.styles';
 import { dragPreview } from './DragPreview.styles';
 import { DragPreviewProps } from './DragPreview.types';
 
@@ -29,8 +30,9 @@ import { DragPreviewProps } from './DragPreview.types';
  *
  * ## Tables
  *
- * A drag overlay is portaled to `<body>`, so a `<tr>` cannot be the copy: it
- * would be a row outside any table. Render a summary of the row (its grip and
+ * A drag overlay wraps its copy in its own fixed-position `div` (dnd-kit's
+ * `DragOverlay` does), so a `<tr>` cannot be the copy: it would be a row
+ * outside any table. Render a summary of the row (its grip and
  * name) in a `DragPreview`, as the sidebar does, and give the `<tr>` left behind
  * `css={dragPlaceholder}`.
  */
@@ -39,12 +41,9 @@ export const DragPreview = forwardRef(
     <Box
       ref={ref}
       {...rest}
-      // Chakra merges an array in order, so the call site's entries win per
-      // property. Its `css` may itself be an array (Chakra allows both).
-      css={[
-        dragPreview,
-        ...((Array.isArray(css) ? css : [css]) as SystemStyleObject[]),
-      ]}
+      // The recipe object as is when the call site adds nothing, so Chakra's
+      // style memo keeps hitting while the overlay re-renders on every move.
+      css={css === undefined ? dragPreview : cssList(dragPreview, css)}
     />
   )
 );

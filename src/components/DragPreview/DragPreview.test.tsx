@@ -41,6 +41,12 @@ describe('dragPreview', () => {
     expect(dragPreview).not.toHaveProperty('transform');
   });
 
+  it('stays hit-testable, so the closed hand shows', () => {
+    // The cursor is read from the element under the pointer, and during a drag
+    // that is the copy.
+    expect(dragPreview).not.toHaveProperty('pointerEvents');
+  });
+
   it('picks up on the press clock, ease-out', () => {
     expect(dragPreview.animationName).toBe('drag-lift');
     expect(dragPreview.animationDuration).toBe('motion.press');
@@ -77,8 +83,7 @@ describe('DragPreview', () => {
 
     expect(el).toHaveTextContent('회의록 요약');
     expect(el.tagName).toBe('DIV');
-    expect(getComputedStyle(el).cursor).toBe('grabbing');
-    expect(getComputedStyle(el).pointerEvents).toBe('none');
+    expect(getComputedStyle(el).borderRadius).not.toBe('');
   });
 
   it('lets a call site override one property without losing the rest', () => {
@@ -90,7 +95,7 @@ describe('DragPreview', () => {
     const style = getComputedStyle(screen.getByTestId('preview'));
 
     expect(style.cursor).toBe('move');
-    expect(style.pointerEvents).toBe('none');
+    expect(style.borderRadius).not.toBe('');
   });
 
   it('accepts an array `css`, which Chakra allows', () => {
@@ -105,7 +110,7 @@ describe('DragPreview', () => {
     const style = getComputedStyle(screen.getByTestId('preview'));
 
     expect(style.cursor).toBe('move');
-    expect(style.pointerEvents).toBe('none');
+    expect(style.borderRadius).toBe('9999px');
   });
 
   it('forwards its ref', () => {

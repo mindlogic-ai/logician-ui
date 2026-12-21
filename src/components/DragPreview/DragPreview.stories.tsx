@@ -1,4 +1,4 @@
-import { Box, Flex, HStack, Stack } from '@chakra-ui/react';
+import { Box, type BoxProps, Flex, HStack, Stack } from '@chakra-ui/react';
 import { Meta, StoryObj } from '@storybook/react';
 import { PointerEvent, useRef, useState } from 'react';
 
@@ -34,9 +34,20 @@ const ITEMS = [
   '이메일 작성',
 ];
 
-const RowContent = ({ label, index }: { label: string; index: number }) => (
+const RowContent = ({
+  label,
+  index,
+  gripProps,
+}: {
+  label: string;
+  index: number;
+  /** Pointer handlers for the grip, in the interactive story. */
+  gripProps?: BoxProps;
+}) => (
   <>
-    <GripVerticalIcon boxSize="sm" color="fg.subtle" flexShrink={0} />
+    <Box display="flex" flexShrink={0} {...gripProps}>
+      <GripVerticalIcon boxSize="sm" color="fg.subtle" />
+    </Box>
     <Subtext as="span" mb={0} color="fg.subtle" minW={3}>
       {index + 1}
     </Subtext>
@@ -45,6 +56,13 @@ const RowContent = ({ label, index }: { label: string; index: number }) => (
     </Text>
   </>
 );
+
+/** The old look: the dragged row itself, half transparent, moving flat. */
+const FADED_IN_PLACE = {
+  opacity: 0.4,
+  bg: 'bg.subtle',
+  translate: '0 18px',
+} as const;
 
 const rowLayout = {
   display: 'flex',
@@ -112,15 +130,8 @@ export const FadedVsLifted: Story = {
                   key={label}
                   {...rowLayout}
                   borderBottomWidth={i < 3 ? '1px' : 0}
-                  {...(i === 1
-                    ? lifted
-                      ? { css: dragPlaceholder }
-                      : {
-                          opacity: 0.4,
-                          bg: 'bg.subtle',
-                          translate: '0 18px',
-                        }
-                    : {})}
+                  {...(i === 1 &&
+                    (lifted ? { css: dragPlaceholder } : FADED_IN_PLACE))}
                 >
                   <RowContent label={label} index={i} />
                 </Box>
@@ -164,18 +175,20 @@ export const TryIt: Story = {
       : -1;
 
     const shiftOf = (i: number) => {
-      if (!drag || i === drag.from) return 0;
+      if (!drag) return 0;
+      // The slot travels with the copy; the rows it passes make way.
+      if (i === drag.from) return (target - drag.from) * ROW_H;
       if (drag.from < target && i > drag.from && i <= target) return -ROW_H;
       if (drag.from > target && i < drag.from && i >= target) return ROW_H;
       return 0;
     };
 
-    const onDown = (i: number) => (e: PointerEvent<HTMLDivElement>) => {
+    const onDown = (i: number) => (e: PointerEvent<HTMLElement>) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       startY.current = e.clientY;
       setDrag({ from: i, dy: 0 });
     };
-    const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const onMove = (e: PointerEvent<HTMLElement>) => {
       if (drag) setDrag({ ...drag, dy: e.clientY - startY.current });
     };
     const onUp = () => {
@@ -195,33 +208,25 @@ export const TryIt: Story = {
               key={label}
               {...rowLayout}
               borderBottomWidth={i < items.length - 1 ? '1px' : 0}
-              style={{
-                translate: `0 ${
-                  drag && i === drag.from
-                    ? (target - drag.from) * ROW_H
-                    : shiftOf(i)
-                }px`,
-                transition: drag ? 'translate 300ms ease-out' : 'none',
-              }}
+              style={{ translate: `0 ${shiftOf(i)}px` }}
+              // Slides only during the drag; the drop itself re-renders the
+              // list in its new order and must not animate back.
+              animationStyle="travel"
+              transitionProperty={drag ? 'translate' : 'none'}
               css={drag?.from === i ? dragPlaceholder : undefined}
             >
-              <Box
-                cursor="grab"
-                touchAction="none"
-                display="flex"
-                onPointerDown={onDown(i)}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-              >
-                <GripVerticalIcon boxSize="sm" color="fg.subtle" />
-              </Box>
-              <Subtext as="span" mb={0} color="fg.subtle" minW={3}>
-                {i + 1}
-              </Subtext>
-              <Text as="span" mb={0} flex={1} truncate>
-                {label}
-              </Text>
+              <RowContent
+                label={label}
+                index={i}
+                gripProps={{
+                  cursor: 'grab',
+                  touchAction: 'none',
+                  onPointerDown: onDown(i),
+                  onPointerMove: onMove,
+                  onPointerUp: onUp,
+                  onPointerCancel: onUp,
+                }}
+              />
             </Flex>
           ))}
         </Stack>
@@ -230,8 +235,10 @@ export const TryIt: Story = {
             {...rowLayout}
             position="absolute"
             left={0}
-            top={`${drag.from * ROW_H + drag.dy}px`}
+            top={0}
             w="100%"
+            // Inline, as dnd-kit does: a style prop would mint a class per move.
+            style={{ translate: `0 ${drag.from * ROW_H + drag.dy}px` }}
           >
             <RowContent label={items[drag.from]} index={drag.from} />
           </DragPreview>
@@ -242,7 +249,8 @@ export const TryIt: Story = {
 };
 
 /**
- * A table row cannot be the copy — the overlay is portaled out of the table.
+ * A table row cannot be the copy — the overlay wraps it in a `div` outside the
+ * table.
  * The row left behind takes `dragPlaceholder`; the copy is a summary (grip and
  * name) in a `DragPreview` sized to the row.
  */
@@ -271,15 +279,12 @@ export const TableRow: Story = {
         </Tbody>
       </Table>
       <DragPreview
-        display="flex"
-        alignItems="center"
-        gap={3}
-        px={3}
+        {...rowLayout}
+        h="48px"
         position="absolute"
         left="8px"
         top="108px"
         w="100%"
-        h="48px"
       >
         <GripVerticalIcon boxSize="sm" color="fg.subtle" />
         <Text as="span" mb={0} fontWeight="600">

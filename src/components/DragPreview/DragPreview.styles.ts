@@ -15,7 +15,10 @@ export const DRAG_PREVIEW_SCALE = 1.02;
  * The moving copy of a dragged item — the thing that follows the pointer.
  *
  * A raised surface: `bg.surface`, the `md` shadow, the `md` radius and a closed
- * hand. It owns no size and no padding; the drag library sizes the overlay to
+ * hand. The pointer sits over the copy for the whole drag, so the copy is what
+ * the cursor is read from; it must stay hit-testable (no `pointer-events: none`)
+ * or the hand would come from whatever is underneath. Keep it a picture of the
+ * row: no buttons, menus or tooltips inside. It owns no size and no padding; the drag library sizes the overlay to
  * the row that was picked up, and the call site lays out what goes inside.
  *
  * It grows to {@link DRAG_PREVIEW_SCALE} on mount, on the `press` clock
@@ -41,10 +44,6 @@ export const dragPreview: SystemStyleObject = {
   animationName: 'drag-lift',
   animationDuration: 'motion.press',
   animationTimingFunction: 'emphasized',
-  // Nothing inside the copy is a target while it moves: the pointer is over
-  // the copy for the whole drag, and a hover tint or a tooltip on one of its
-  // cells would fire on every row it passes.
-  pointerEvents: 'none',
   _dark: {
     outline: '1px solid',
     outlineColor: 'border.default',

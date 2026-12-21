@@ -72,8 +72,8 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 
 ## Tables
 
-The overlay is portaled to `<body>`, so a `<tr>` cannot be the copy: it would be
-a row outside any table. Render a summary of the row (its grip and name) in a
+The overlay wraps the copy in its own fixed-position `div`, so a `<tr>` cannot
+be the copy: it would be a row outside any table. Render a summary of the row (its grip and name) in a
 `DragPreview`, and give the `Tr` left behind `css={dragPlaceholder}`.
 
 ## When not to use
@@ -100,8 +100,9 @@ raised. The dim belongs on the slot.
   but does not grow or animate.
 - Dark mode adds a hairline edge inside the copy, because a black shadow lifts
   nothing off a dark canvas.
-- The copy has `pointer-events: none` and is a picture of the row, not the row:
-  keep focus, ARIA and the keyboard sensor on the real handle. Keep a
+- The copy is a picture of the row, not the row: no buttons, menus or tooltips
+  inside it, and focus, ARIA and the keyboard sensor stay on the real handle.
+  It is hit-testable on purpose, so the closed-hand cursor shows. Keep a
   non-drag way to make the same move (a menu, or Alt+arrow keys).
 
 </En>
@@ -143,8 +144,8 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 
 ## 표
 
-오버레이는 `<body>`로 포털되므로 `<tr>`은 사본이 될 수 없습니다. 표 밖에 놓인 행이 되기
-때문입니다. 행의 요약(손잡이와 이름)을 `DragPreview`에 그리고, 남은 `Tr`에
+오버레이는 사본을 고정 위치의 자기 `div`로 감싸므로 `<tr>`은 사본이 될 수 없습니다. 표 밖에
+놓인 행이 되기 때문입니다. 행의 요약(손잡이와 이름)을 `DragPreview`에 그리고, 남은 `Tr`에
 `css={dragPlaceholder}`를 줍니다.
 
 ## 언제 쓰지 않나요
@@ -169,8 +170,9 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
   커지거나 움직이지 않습니다.
 - 다크 모드에서는 사본 안쪽에 가는 테두리가 생깁니다. 어두운 바탕 위에서는 검은 그림자가
   아무것도 띄우지 못하기 때문입니다.
-- 사본은 `pointer-events: none`이고, 행 자체가 아니라 행의 그림입니다. 포커스, ARIA,
-  키보드 센서는 실제 손잡이에 둡니다. 같은 이동을 끌지 않고 할 방법(메뉴, Alt+방향키)도
+- 사본은 행 자체가 아니라 행의 그림입니다. 안에 버튼, 메뉴, 툴팁을 두지 않고, 포커스,
+  ARIA, 키보드 센서는 실제 손잡이에 둡니다. 쥔 손 커서가 보이도록 일부러 포인터 이벤트를
+  받습니다. 같은 이동을 끌지 않고 할 방법(메뉴, Alt+방향키)도
   남겨 둡니다.
 
 </Ko>
