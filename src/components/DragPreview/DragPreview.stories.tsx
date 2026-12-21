@@ -1,6 +1,22 @@
-import { Box, type BoxProps, Flex, HStack, Stack } from '@chakra-ui/react';
+import {
+  Box,
+  chakra,
+  Flex,
+  type HTMLChakraProps,
+  HStack,
+  Stack,
+} from '@chakra-ui/react';
 import { Meta, StoryObj } from '@storybook/react';
-import { PointerEvent, useRef, useState } from 'react';
+import {
+  KeyboardEvent,
+  PointerEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import { focusRing } from '@/utils/focusRing';
+import { touchHitArea } from '@/utils/touchHitArea';
 
 import { GripVerticalIcon } from '../Icon';
 import { Table, Tbody, Td, Th, Thead, Tr } from '../Table';
@@ -10,7 +26,7 @@ import { dragPlaceholder } from './DragPreview.styles';
 
 /**
  * The look of a drag: a lifted copy that follows the pointer, and the item it
- * came from dimmed as the slot it will land in.
+ * came from marked as the slot it will land in.
  *
  * The library has no drag and drop. These stories fake one with pointer events
  * so the recipe can be seen without a drag library; in the app the copy goes
@@ -41,13 +57,35 @@ const RowContent = ({
 }: {
   label: string;
   index: number;
-  /** Pointer handlers for the grip, in the interactive story. */
-  gripProps?: BoxProps;
+  /**
+   * Handlers for the grip, in the interactive story. When given, the grip is
+   * a real button: focusable, labelled, and 44px under a coarse pointer.
+   */
+  gripProps?: HTMLChakraProps<'button'> & { 'data-grip'?: string };
 }) => (
   <>
-    <Box display="flex" flexShrink={0} {...gripProps}>
-      <GripVerticalIcon boxSize="sm" color="fg.subtle" />
-    </Box>
+    {gripProps ? (
+      <chakra.button
+        type="button"
+        display="flex"
+        flexShrink={0}
+        p={0}
+        bg="transparent"
+        border={0}
+        borderRadius="sm"
+        aria-label={`${label} 순서 바꾸기`}
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        {...focusRing}
+        css={touchHitArea}
+        {...gripProps}
+      >
+        <GripVerticalIcon boxSize="sm" color="fg.subtle" />
+      </chakra.button>
+    ) : (
+      <Box display="flex" flexShrink={0}>
+        <GripVerticalIcon boxSize="sm" color="fg.subtle" />
+      </Box>
+    )}
     <Subtext as="span" mb={0} color="fg.subtle" minW={3}>
       {index + 1}
     </Subtext>
@@ -74,7 +112,7 @@ const rowLayout = {
 
 /**
  * One frame from the middle of a drag: the third row has been picked up and
- * carried down past the fourth. Its slot (dimmed) has moved with it; the copy
+ * carried down past the fourth. Its slot (marked) has moved with it; the copy
  * is raised over the list.
  */
 export const MidDrag: Story = {
@@ -109,7 +147,7 @@ export const MidDrag: Story = {
 /**
  * What the recipe replaces. On the left, the dragged row fades in place and
  * moves flat, so it reads as switched off rather than picked up. On the right,
- * the copy lifts and the slot stays behind, dimmed.
+ * the copy lifts and the slot stays behind, marked.
  */
 export const FadedVsLifted: Story = {
   name: '흐려지기 vs 들어 올리기',
@@ -159,6 +197,10 @@ export const FadedVsLifted: Story = {
  * Drag a row by its grip. The copy grows on pick-up (120ms), the other rows
  * slide out of the way (300ms), and the slot moves with them. Turn on reduced
  * motion in the OS to see the copy stay raised without growing.
+ *
+ * Without a pointer: Tab to a grip and press ArrowUp / ArrowDown to move that
+ * row one place. A cancelled gesture (the browser took the pointer away)
+ * leaves the order as it was.
  */
 export const TryIt: Story = {
   name: '직접 끌어 보기',
@@ -191,17 +233,42 @@ export const TryIt: Story = {
     const onMove = (e: PointerEvent<HTMLElement>) => {
       if (drag) setDrag({ ...drag, dy: e.clientY - startY.current });
     };
+    const move = (from: number, to: number) => {
+      const next = [...items];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      setItems(next);
+    };
     const onUp = () => {
       if (!drag) return;
-      const next = [...items];
-      const [moved] = next.splice(drag.from, 1);
-      next.splice(target, 0, moved);
-      setItems(next);
+      move(drag.from, target);
       setDrag(null);
+    };
+    // Not a drop: the user never let go over the target.
+    const onCancel = () => setDrag(null);
+    const listRef = useRef<HTMLDivElement>(null);
+    const [focusLabel, setFocusLabel] = useState<string | null>(null);
+    // Reordering moves the focused button in the DOM, which can drop focus;
+    // put it back on the row that moved.
+    useEffect(() => {
+      if (!focusLabel) return;
+      listRef.current
+        ?.querySelector<HTMLElement>(`[data-grip="${focusLabel}"]`)
+        ?.focus();
+      setFocusLabel(null);
+    }, [focusLabel]);
+    const onKey = (i: number) => (e: KeyboardEvent<HTMLElement>) => {
+      const to =
+        e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : null;
+      if (to === null || to < 0 || to >= items.length) return;
+      e.preventDefault();
+      move(i, to);
+      // Keys move the row, and focus goes with it.
+      setFocusLabel(items[i]);
     };
 
     return (
-      <Box position="relative" w="360px" userSelect="none">
+      <Box ref={listRef} position="relative" w="360px" userSelect="none">
         <Stack gap={0} borderWidth="1px" borderRadius="md" bg="bg.surface">
           {items.map((label, i) => (
             <Flex
@@ -224,7 +291,9 @@ export const TryIt: Story = {
                   onPointerDown: onDown(i),
                   onPointerMove: onMove,
                   onPointerUp: onUp,
-                  onPointerCancel: onUp,
+                  onPointerCancel: onCancel,
+                  onKeyDown: onKey(i),
+                  'data-grip': label,
                 }}
               />
             </Flex>

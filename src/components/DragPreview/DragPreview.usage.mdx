@@ -12,8 +12,9 @@ import * as DragPreviewStories from './DragPreview.stories';
 # DragPreview
 
 The look of a drag. `DragPreview` is the lifted copy that follows the pointer;
-`dragPlaceholder` is the style for the item it came from, which stays behind,
-dimmed, as the slot the drop will land in.
+`dragPlaceholder` is the style for the item it came from, which stays behind as
+the slot the drop will land in: a tinted fill and a dashed edge, with its text
+at full contrast.
 
 The library has no drag and drop and this adds none. The app's drag library
 (dnd-kit in FactChat) does the dragging; this is what it renders.
@@ -25,8 +26,8 @@ The library has no drag and drop and this adds none. The app's drag library
 # DragPreview
 
 끌기의 모양입니다. `DragPreview`는 포인터를 따라가는 들어 올린 사본이고,
-`dragPlaceholder`는 사본이 떠난 원래 항목의 스타일입니다. 원래 항목은 흐리게 남아서 놓일
-자리를 보여 줍니다.
+`dragPlaceholder`는 사본이 떠난 원래 항목의 스타일입니다. 원래 항목은 옅은 배경과 점선
+테두리로 남아서 놓일 자리를 보여 주고, 글자는 그대로 진하게 남습니다.
 
 이 라이브러리에는 끌어다 놓기가 없고, 이것도 끌기 기능을 더하지 않습니다. 끄는 일은 앱의
 끌기 라이브러리(FactChat은 dnd-kit)가 하고, 이것은 그 라이브러리가 그릴 모양입니다.
@@ -46,8 +47,15 @@ Render the copy inside the drag library's overlay, and give the source item
 import { DragOverlay } from '@dnd-kit/core';
 import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 
-// the overlay, once per list
-<DragOverlay dropAnimation={null}>
+// `prefers-reduced-motion: reduce`, from the app's own matchMedia hook
+const reduceMotion = useReducedMotion();
+
+// the overlay, once per DndContext
+<DragOverlay
+  dropAnimation={null}
+  // dnd-kit slides a keyboard drag's copy over 250ms; 'none' moves it at once
+  transition={reduceMotion ? 'none' : undefined}
+>
   {active && (
     <DragPreview display="flex" alignItems="center" gap={2} px={3} h="100%">
       <GripVerticalIcon boxSize="sm" />
@@ -57,18 +65,30 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 </DragOverlay>
 
 // each sortable row
-<Box ref={setNodeRef} style={{ transform, transition }} css={isDragging ? dragPlaceholder : undefined}>
+<Box
+  ref={setNodeRef}
+  style={{ transform, transition: reduceMotion ? undefined : transition }}
+  css={isDragging ? dragPlaceholder : undefined}
+>
 ```
 
 - Keep the library's `transition` on the rows: the others sliding out of the
-  way is half the effect.
+  way is half the effect. Under reduced motion drop it (as above), so the rows
+  jump to their new places instead of sliding; reordering still works.
+  `dropAnimation={null}` only covers the drop, not these two.
+- Mount **one `DragOverlay` per `DndContext`**, and let the active item choose
+  what goes inside it. When several sortable lists share a context, an overlay
+  per list renders one fixed wrapper per list for the same drag (dnd-kit draws
+  the wrapper even with no child), and an empty one can sit on top of the copy
+  and hide its closed-hand cursor.
 - `DragPreview` owns the surface (fill, `md` shadow, `md` radius, closed hand),
   not the size. dnd-kit sizes the overlay to the row that was picked up; fill
   it with `h="100%"` or give the row's own height.
 - Its `css` merges over the recipe, so a pill or a card can change the radius
   and keep the rest.
 - A wrapper in the app (one per app, not one per list) is the right place for
-  the overlay's own settings such as `dropAnimation`.
+  the overlay's own settings such as `dropAnimation` and the reduced-motion
+  `transition`.
 
 ## Tables
 
@@ -88,7 +108,9 @@ be the copy: it would be a row outside any table. Render a summary of the row (i
 
 A dragged row that fades to half opacity in place reads as _disabled_, not as
 picked up. The copy is the thing in the hand, so it is the one at full strength,
-raised. The dim belongs on the slot.
+raised. The slot is not faded either: opacity takes its text under the 4.5:1
+minimum, and a table row's slot may hold cells the copy leaves out. It gets a
+tinted fill and a dashed edge instead, two signals that are not colour alone.
 
 ## Motion and accessibility
 
@@ -102,7 +124,10 @@ raised. The dim belongs on the slot.
   nothing off a dark canvas.
 - The copy is a picture of the row, not the row: no buttons, menus or tooltips
   inside it, and focus, ARIA and the keyboard sensor stay on the real handle.
-  It is hit-testable on purpose, so the closed-hand cursor shows. Keep a
+  It renders `aria-hidden` by default, so a screen reader meets the item once,
+  at its source; pass `aria-hidden={false}` only if the copy is the sole place
+  the item is described. It is hit-testable on purpose, so the closed-hand
+  cursor shows (`aria-hidden` does not change hit testing). Keep a
   non-drag way to make the same move (a menu, or Alt+arrow keys).
 
 </En>
@@ -118,8 +143,15 @@ raised. The dim belongs on the slot.
 import { DragOverlay } from '@dnd-kit/core';
 import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 
-// 목록마다 오버레이 하나
-<DragOverlay dropAnimation={null}>
+// `prefers-reduced-motion: reduce`, 앱의 matchMedia 훅에서
+const reduceMotion = useReducedMotion();
+
+// DndContext마다 오버레이 하나
+<DragOverlay
+  dropAnimation={null}
+  // dnd-kit은 키보드로 끈 사본을 250ms 동안 미끄러뜨립니다. 'none'이면 바로 옮깁니다
+  transition={reduceMotion ? 'none' : undefined}
+>
   {active && (
     <DragPreview display="flex" alignItems="center" gap={2} px={3} h="100%">
       <GripVerticalIcon boxSize="sm" />
@@ -129,18 +161,28 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 </DragOverlay>
 
 // 정렬되는 각 행
-<Box ref={setNodeRef} style={{ transform, transition }} css={isDragging ? dragPlaceholder : undefined}>
+<Box
+  ref={setNodeRef}
+  style={{ transform, transition: reduceMotion ? undefined : transition }}
+  css={isDragging ? dragPlaceholder : undefined}
+>
 ```
 
 - 행에 걸린 라이브러리의 `transition`은 그대로 둡니다. 다른 행이 비켜 미끄러지는 것이
-  효과의 절반입니다.
+  효과의 절반입니다. 움직임 줄이기 설정에서는 위처럼 빼서 행이 미끄러지지 않고 새 자리로
+  바로 옮겨 가게 합니다. 순서 바꾸기는 그대로 됩니다. `dropAnimation={null}`은 놓을 때만
+  해당하고 이 두 가지는 막지 않습니다.
+- **`DndContext` 하나에 `DragOverlay`는 하나**만 두고, 끌리는 항목에 따라 안에 그릴 것을
+  고릅니다. 정렬 목록 여러 개가 한 컨텍스트를 함께 쓰는데 목록마다 오버레이를 두면, 같은
+  끌기에 고정 위치 래퍼가 목록 수만큼 생깁니다(dnd-kit은 자식이 없어도 래퍼를 그립니다).
+  빈 래퍼가 사본 위에 놓여 쥔 손 커서를 가릴 수 있습니다.
 - `DragPreview`가 정하는 것은 표면(배경, `md` 그림자, `md` 모서리, 쥔 손 커서)이고 크기는
   정하지 않습니다. dnd-kit이 오버레이를 집어 든 행의 크기로 맞추므로 `h="100%"`로 채우거나
   행과 같은 높이를 줍니다.
 - `css`는 레시피 위에 합쳐지므로 알약 모양이나 카드는 모서리만 바꾸고 나머지는 그대로
   씁니다.
-- `dropAnimation` 같은 오버레이 설정은 앱의 감싸는 컴포넌트에 둡니다. 목록마다가 아니라 앱에
-  하나입니다.
+- `dropAnimation`과 움직임 줄이기용 `transition` 같은 오버레이 설정은 앱의 감싸는 컴포넌트에
+  둡니다. 목록마다가 아니라 앱에 하나입니다.
 
 ## 표
 
@@ -158,7 +200,10 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 ## 왜 흐려지지 않고 들어 올리나요
 
 끌리는 행이 제자리에서 반쯤 투명해지면 집어 든 것이 아니라 *비활성*으로 읽힙니다. 손에 든
-것은 사본이므로 사본이 온전한 진하기로 떠 있어야 합니다. 흐림은 남은 자리의 몫입니다.
+것은 사본이므로 사본이 온전한 진하기로 떠 있어야 합니다. 남은 자리도 흐리게 하지 않습니다.
+투명도를 낮추면 글자 대비가 4.5:1 아래로 떨어지고, 표의 행이라면 사본에 없는 칸이 남은 자리에만
+있을 수 있습니다. 대신 옅은 배경과 점선 테두리로 표시합니다. 색만으로 구분하지 않도록 두
+가지 신호를 씁니다.
 
 ## 움직임과 접근성
 
@@ -171,8 +216,10 @@ import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 - 다크 모드에서는 사본 안쪽에 가는 테두리가 생깁니다. 어두운 바탕 위에서는 검은 그림자가
   아무것도 띄우지 못하기 때문입니다.
 - 사본은 행 자체가 아니라 행의 그림입니다. 안에 버튼, 메뉴, 툴팁을 두지 않고, 포커스,
-  ARIA, 키보드 센서는 실제 손잡이에 둡니다. 쥔 손 커서가 보이도록 일부러 포인터 이벤트를
-  받습니다. 같은 이동을 끌지 않고 할 방법(메뉴, Alt+방향키)도
+  ARIA, 키보드 센서는 실제 손잡이에 둡니다. 기본으로 `aria-hidden`이 붙어 화면 낭독기는
+  항목을 원래 자리에서 한 번만 읽습니다. 사본이 항목을 설명하는 유일한 곳일 때만
+  `aria-hidden={false}`를 줍니다. 쥔 손 커서가 보이도록 일부러 포인터 이벤트를 받습니다
+  (`aria-hidden`은 포인터 판정을 바꾸지 않습니다). 같은 이동을 끌지 않고 할 방법(메뉴, Alt+방향키)도
   남겨 둡니다.
 
 </Ko>
