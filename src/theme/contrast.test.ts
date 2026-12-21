@@ -256,6 +256,27 @@ describe.each(SCHEME_NAMES)('contrast — %s scheme', (neutral) => {
     expect(failures).toEqual([]);
   });
 
+  // secondary / ghost Button, IconButton, Menu and Select rows sit on
+  // bg.surface and hover to primary.wash, press to primary.washActive. Hover
+  // steps are smaller than layer separation (light wash on surface is 1.135),
+  // hence a lower floor than SEP's 1.10 — but never the same colour. A subtle
+  // Button hovers to washActive and presses to selected, so those step too.
+  it.each(MODES)(
+    'surface, hover, press and selected washes step apart in %s',
+    (mode) => {
+      const steps: [string, string][] = [
+        ['primary-wash', 'bg-surface'],
+        ['primary-washActive', 'primary-wash'],
+        ['primary-selected', 'primary-washActive'],
+      ];
+      const failures = steps.flatMap(([a, b]) => {
+        const c = ratio(flat(a, mode), flat(b, mode));
+        return c >= 1.05 ? [] : [`${a} vs ${b}: ${c.toFixed(3)}`];
+      });
+      expect(failures).toEqual([]);
+    }
+  );
+
   it('the theme ships exactly the generated values', () => {
     const table = SCHEMES[neutral] as unknown as Record<
       Mode,
