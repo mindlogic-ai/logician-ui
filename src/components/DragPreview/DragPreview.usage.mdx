@@ -45,6 +45,7 @@ Render the copy inside the drag library's overlay, and give the source item
 
 ```tsx
 import { DragOverlay } from '@dnd-kit/core';
+import { CSS } from '@dnd-kit/utilities';
 import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 
 // `prefers-reduced-motion: reduce`, from the app's own matchMedia hook
@@ -67,7 +68,12 @@ const reduceMotion = useReducedMotion();
 // each sortable row
 <Box
   ref={setNodeRef}
-  style={{ transform, transition: reduceMotion ? undefined : transition }}
+  style={{
+    // `useSortable` returns `transform` as an object; Translate, so rows of
+    // different heights are not stretched
+    transform: CSS.Translate.toString(transform),
+    transition: reduceMotion ? undefined : transition,
+  }}
   css={isDragging ? dragPlaceholder : undefined}
 >
 ```
@@ -141,6 +147,7 @@ tinted fill and a dashed edge instead, two signals that are not colour alone.
 
 ```tsx
 import { DragOverlay } from '@dnd-kit/core';
+import { CSS } from '@dnd-kit/utilities';
 import { DragPreview, dragPlaceholder } from '@mindlogic-ai/logician-ui';
 
 // `prefers-reduced-motion: reduce`, 앱의 matchMedia 훅에서
@@ -163,7 +170,12 @@ const reduceMotion = useReducedMotion();
 // 정렬되는 각 행
 <Box
   ref={setNodeRef}
-  style={{ transform, transition: reduceMotion ? undefined : transition }}
+  style={{
+    // `useSortable` returns `transform` as an object; Translate, so rows of
+    // different heights are not stretched
+    transform: CSS.Translate.toString(transform),
+    transition: reduceMotion ? undefined : transition,
+  }}
   css={isDragging ? dragPlaceholder : undefined}
 >
 ```
