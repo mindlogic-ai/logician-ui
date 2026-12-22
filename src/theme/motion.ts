@@ -516,6 +516,13 @@ export const keyframes = {
     to: APPEAR_IN.to,
   },
 
+  // Being picked up. Only a `from`: the element's own `scale` (the drag
+  // preview's 1.02) is the end state, so the keyframe cannot drift from the
+  // recipe that sets it, and an element that sets no scale does not move.
+  'drag-lift': {
+    from: { scale: '1' },
+  },
+
   // A decaying horizontal swing that settles back to centre — refusal, not
   // emphasis. Decaying rather than symmetric because a constant-amplitude
   // wobble reads as broken, and settling *back* rather than overshooting

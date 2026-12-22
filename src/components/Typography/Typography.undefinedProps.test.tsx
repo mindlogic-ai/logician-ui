@@ -84,16 +84,18 @@ describe.each(COMPONENTS)(
       expect(overridden.tag).toBe(tag);
     });
 
-    it('fontSize still disables the default text style', () => {
+    it('fontSize overrides only the size; the text style stays', () => {
       const sized = renderEl(<C fontSize="40px">label</C>);
-      // The same size with the tier's own style put back explicitly. If
-      // `fontSize` stopped dropping the default, these would be equal.
-      const sizedWithOwnStyle = renderEl(
-        <C fontSize="40px" textStyle={ownStyle}>
-          label
-        </C>
+      // Line height, tracking and weight still come from the tier's own
+      // style, and the size is pinned at the style's md step too, where the
+      // style's media query would otherwise put its own size back.
+      expect(sized).toEqual(
+        renderEl(
+          <C fontSize={{ base: '40px', md: '40px' }} textStyle={ownStyle}>
+            label
+          </C>
+        )
       );
-      expect(sized.className).not.toBe(sizedWithOwnStyle.className);
       expect(
         renderEl(
           <C fontSize="40px" textStyle={undefined}>

@@ -23,6 +23,7 @@ export * from './components/CornerBadge';
 export * from './components/CountBadge';
 export * from './components/CountUp';
 export * from './components/DatePicker';
+export * from './components/DragPreview';
 export * from './components/ErrorFallback';
 export * from './components/ExpandableText';
 export * from './components/FlyTo';
@@ -209,6 +210,7 @@ export {
   type StaggerProps,
   staggerProps,
 } from './utils/staggerProps';
+export { touchHitArea, unlabelledControlHitArea } from './utils/touchHitArea';
 
 // Shared Types
 export type {

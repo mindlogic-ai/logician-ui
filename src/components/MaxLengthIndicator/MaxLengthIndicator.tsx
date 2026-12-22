@@ -19,7 +19,14 @@ export const MaxLengthIndicator = ({
   }, [value]);
 
   return (
-    <Subtitle textStyle="subtext" color="fg.subtle" {...omitUndefined(rest)}>
+    <Subtitle
+      textStyle="subtext"
+      color="fg.subtle"
+      // Fixed-width digits: the counter changes on every keypress and must not
+      // shift its own width as it does.
+      fontVariantNumeric="tabular-nums"
+      {...omitUndefined(rest)}
+    >
       {currentValue}/{maxLength}
     </Subtitle>
   );

@@ -1,5 +1,154 @@
 # Changelog
 
+## 5.0.0-alpha.56
+
+### Patch Changes
+
+- ea064f4: `Input` now gives its `leftIcon` and `rightIcon` slots `fg.icon`. They used to
+  take Chakra's InputElement default `fg.muted` (light ink `#3F3B37`), darker than
+  the `border.control` outline (`#8F8A82`), so a search icon passed without a
+  colour read heavier than the field around it. An icon that sets its own
+  `color` keeps it, and an `IconButton` in the slot keeps its variant colour.
+
+## 5.0.0-alpha.55
+
+### Patch Changes
+
+- db1e417: Dark `primary.wash` / `primary.washActive` are now one step above `bg.surface`
+  (ink `#2E2F2F` / `#363636`, slate `#30343C` / `#373B43`, high contrast too).
+  They were `bg.surface` itself / `bg.muted`, so in dark mode a `secondary` or
+  `ghost` Button, IconButton, Tab, clickable Table row, highlighted Menu / Select
+  item and DatePicker day showed no hover, and a `subtle` Button had no fill.
+  They now take `layer.1.hover` / `layer.1.active`, the same way light takes
+  `layer.2.hover` / `layer.2.active` over its white surface. Anything an app
+  fills with `primary.wash` at rest (unread rows, selected cards) is now
+  visible in dark as well.
+
+## 5.0.0-alpha.54
+
+### Minor Changes
+
+- 9dd3090: New `DragPreview` and `dragPlaceholder`: the look of a drag, with no drag and
+  drop of its own. `DragPreview` is the lifted copy an app renders inside its drag
+  library's overlay (dnd-kit `DragOverlay`): `bg.surface`, `md` shadow, `md`
+  radius, `cursor: grabbing`, grows to `DRAG_PREVIEW_SCALE` (1.02, the design-law
+  hover cap) on the `press` clock via a new `drag-lift` keyframe, and a hairline
+  edge in dark mode. Under reduced motion it stays raised but does not grow. It is
+  `aria-hidden` by default, since the source item stays the accessible one.
+  `dragPlaceholder` marks the source item left behind as the drop slot with a
+  `bg.muted` fill and a dashed `border.strong` edge, keeping its text at full
+  contrast. The usage page covers tables (a `<tr>` cannot be the overlay's copy),
+  one `DragOverlay` per `DndContext`, and turning off dnd-kit's transitions under
+  reduced motion.
+
+## 5.0.0-alpha.53
+
+### Patch Changes
+
+- 5375011: NavList.Group: a collapsible title's chevron now sits right after the title text (`1rem`, previously at the row's end), leaving the row's end free for an app-placed action such as ＋. The whole title row still toggles.
+
+## 5.0.0-alpha.52
+
+### Patch Changes
+
+- c864519: CountBadge: trim the number's box to cap height and baseline (`text-box: trim-both cap alphabetic`) so the digits sit in the middle of the pill. Chrome rounds Wanted Sans's ascent and descent to whole pixels, which put the `sm` digits about 0.4px low and up to 0.75px low when the badge landed on a fractional pixel. Browsers without `text-box` render as before.
+
+## 5.0.0-alpha.51
+
+### Patch Changes
+
+- fbc88c3: SingleDatePicker: the calendar's keyboard works inside a `Modal`. Its popover is now a modal popover (zag's own focus trap, stacked above the Modal's) instead of a non-modal one with a hand-set `aria-modal="true"`, which made the Modal's focus trap pull every focus out of the calendar back to the trigger. Escape or a click outside closes the calendar only; the Modal stays open. `defaultIsOpen` now also puts focus on the day.
+
+## 5.0.0-alpha.50
+
+### Patch Changes
+
+- 5588b33: `SingleDatePicker` draws its own calendar (WAI-ARIA APG date picker dialog)
+  instead of `chakra-dayzed-datepicker`'s. Same props, same look. Fixes three
+  defects that every consumer had:
+  - **Arrow keys stay in the grid.** ←/→ a day, ↑/↓ a week, Home/End the week's
+    start/end, PageUp/PageDown a month (Shift: a year), crossing month edges and
+    stopping at `minDate`/`maxDate`. Before, the arrows walked every `<button>`
+    in the document. Tab cycles inside the dialog; Escape and a pick return
+    focus to the trigger.
+  - **Names follow the provider `language`.** The month buttons are 이전 달 /
+    다음 달 (not "Go forward 1 month"), each day is its full date
+    (2026년 11월 29일 일요일, not "Sun Nov 29 2026") with `aria-selected`,
+    `aria-current="date"` and `aria-disabled`, and the grid is named by its month.
+    The dialog (`role="dialog"`) is named by the field's `<label>` /
+    `aria-label` (else `placeholder`) plus the month it shows. New translation keys:
+    `date_picker_prev_month`, `date_picker_next_month`, `date_picker_prev_year`,
+    `date_picker_next_year`, `date_picker_keyboard_hint`.
+  - **Opens on the right month.** It opens on the picked date, else on `minDate`
+    when that is ahead, else on today, every time it opens. Before, a month
+    offset survived a selection, so the calendar opened months off.
+
+  Also: `minDate`/`maxDate` compare by day (a `minDate` of "now" no longer
+  disables today), `usePortal={false}` now actually renders in place, each day has a 44×44px
+  touch area on coarse pointers (in 44px tracks, so areas never overlap), and the
+  heading is the locale's month-year (2026년 11월) unless `configs.monthNames`
+  is passed. `RangeDatePicker` is unchanged.
+
+## 5.0.0-alpha.49
+
+### Minor Changes
+
+- f7453bc: Touch targets: IconButton's 44px coarse-pointer hit area is now a shared style,
+  `touchHitArea` (new export, `src/utils/touchHitArea.ts`). It is applied to the
+  Tag remove (×) button and the Toast close button. Checkbox, Radio and Switch
+  controls get it through `unlabelledControlHitArea` (new export) when no visible
+  label sits beside them, e.g. a table row-select checkbox whose label is
+  `srOnly`; a visibly labelled control keeps its label as the target so stacked
+  options do not overlap. `Checkbox.Label`, `Switch.Label` and `Radio.Text` mark
+  `srOnly` with `data-sr-only` for that. Drawn sizes do not change and a mouse
+  gets no extra area. The `iconButtonHitLimit` caps apply to all of them.
+
+### Patch Changes
+
+- f7453bc: Fields:
+  - The invalid outline of `Input`, `Textarea`, `Select` / `Combobox` /
+    `FieldTrigger` and `PinInput` is `danger.fg` instead of `danger.solid`. In
+    high-contrast dark mode `danger.solid` was 2.53:1 on the canvas, under the
+    3:1 a field boundary needs. Light mode is unchanged; in dark mode the outline
+    is the lighter error-text red.
+  - `ComboboxField`'s default `emptyText` is the translated built-in
+    `no_results` string (검색 결과가 없습니다 / No results found …), following
+    `LogicianProvider`'s language, instead of the English literal.
+
+- f7453bc: Type polish from the design-terms audit (reel 4):
+  - Tabular figures (`font-variant-numeric: tabular-nums`) in Table `cell` and
+    `columnHeader`, the `MaxLengthIndicator` counter, the `Pagination` page text
+    and the `RadialProgress` label, so number columns line up and ticking
+    counters keep their width.
+  - `RadialProgress`: the centre label inherits the brand face (the hard-coded
+    system font stack is gone) and is centred with flex on the ring box.
+  - `textStyle="2xs"` is 11px → 12px. It read Chakra's rem tokens and rendered
+    8.75px / 10.5px against the 14px root. `textStyle="caption"` gets a px floor,
+    `max(11px, 0.6875em)` → `max(12px, 0.75em)`: 11 → 12px at the root (was
+    9.6 / 10.5px), unchanged in a 16px `ScaledContext`.
+  - `textStyle="overline"` drops its +0.05em tracking when the language is
+    Korean (`:lang(ko)`); Latin eyebrows keep it.
+  - Typography `H1`–`H5`, `Text`, `Subtitle`, `Subtext`, `Caption`, `Overline`:
+    passing `fontSize` no longer drops the tier's `textStyle`. Only the size
+    changes; line height, tracking and weight stay, and the size applies at every
+    breakpoint. A sized heading now carries its tier's weight (h1/h2 extrabold)
+    and a sized body tier its medium weight, where both used to fall back to the
+    recipe or the inherited weight; pass `fontWeight` to keep a lighter one.
+  - Global styles: `text-wrap: balance` on `h1`–`h6` and `text-wrap: pretty` on
+    `p`, `li`, `figcaption`. Progressive; an element's own `textWrap` wins.
+
+## 5.0.0-alpha.48
+
+### Patch Changes
+
+- dff8379: CountBadge `md`: horizontal padding 5px → 4px, so the badge sits on the 4px spacing scale like `sm`. Two-digit counts get 2px narrower (28 → 26px); single digits keep the 18px minimum width.
+
+## 5.0.0-alpha.47
+
+### Patch Changes
+
+- cd9c628: `NavList`: the list's text direction (used only to place row tooltips) is read on mount and when a pointer or focus enters the list, instead of with `getComputedStyle` in a layout effect after every render. An app rail that re-renders on each list update no longer forces a style recalculation inside each commit. Tooltip placement in right-to-left pages is unchanged; a page that switches `dir` after mount is picked up before the next tooltip opens. `onPointerEnter` and `onFocus` passed to `NavList` still run.
+
 ## 5.0.0-alpha.46
 
 ### Patch Changes

@@ -21,9 +21,19 @@ export const countBadgeBaseStyles: BoxProps = {
   fontVariantNumeric: 'tabular-nums',
 };
 
+/**
+ * The number's own box, trimmed to cap height and baseline so the flex
+ * centring centres the digits themselves rather than the font's line box.
+ * Browsers without `text-box` render it as before.
+ */
+export const countBadgeTextStyles: BoxProps = {
+  display: 'block',
+  css: { textBox: 'trim-both cap alphabetic' },
+};
+
 export const countBadgeSizeStyles: Record<CountBadgeSize, BoxProps> = {
   sm: { h: '16px', minW: '16px', px: '4px', fontSize: '10px' },
-  md: { h: '18px', minW: '18px', px: '5px', fontSize: '11px' },
+  md: { h: '18px', minW: '18px', px: '4px', fontSize: '11px' },
   lg: { h: '22px', minW: '22px', px: '6px', fontSize: '12px' },
 };
 

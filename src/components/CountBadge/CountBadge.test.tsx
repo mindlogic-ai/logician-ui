@@ -8,6 +8,19 @@ import { CountBadge } from './CountBadge';
 const wrap = (ui: React.ReactNode) =>
   render(<ChakraProvider value={system}>{ui}</ChakraProvider>);
 
+// jsdom does not compute `text-box`, so look for it in the emotion rules of
+// the element's classes.
+const hasTextBoxTrim = (el: HTMLElement) => {
+  const rules = Array.from(document.querySelectorAll('style'))
+    .map((style) => style.textContent ?? '')
+    .join('');
+  return Array.from(el.classList).some((cls) =>
+    new RegExp(
+      `\\.${cls}\\s*\\{[^}]*text-box:\\s*trim-both cap alphabetic`
+    ).test(rules)
+  );
+};
+
 describe('CountBadge', () => {
   it('renders the count as text', () => {
     wrap(<CountBadge count={5} data-testid="b" />);
@@ -36,6 +49,20 @@ describe('CountBadge', () => {
     wrap(<CountBadge count={120} label="읽지 않은 알림 120개" />);
     expect(screen.getByText('읽지 않은 알림 120개')).toBeTruthy();
     expect(screen.getByText('99+').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('trims the number to cap height so the digits centre in the pill', () => {
+    wrap(<CountBadge count={2} data-testid="b" />);
+    const digits = screen.getByText('2');
+    expect(digits).not.toBe(screen.getByTestId('b'));
+    expect(hasTextBoxTrim(digits)).toBe(true);
+  });
+
+  it('trims the visible number when a label is given', () => {
+    wrap(<CountBadge count={3} label="읽지 않은 알림 3개" />);
+    const digits = screen.getByText('3');
+    expect(digits.getAttribute('aria-hidden')).toBe('true');
+    expect(hasTextBoxTrim(digits)).toBe(true);
   });
 
   it('dot mode renders a hidden dot with no number', () => {

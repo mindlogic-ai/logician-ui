@@ -4,6 +4,7 @@ import {
 } from '@chakra-ui/react';
 
 import { disabledControl, disabledText } from '@/utils/disabledControl';
+import { hitCapVars, MIN_HIT, touchHitAreaRules } from '@/utils/touchHitArea';
 
 import { resolveLegacyButtonVariant } from '../Button/Button.legacy';
 import {
@@ -60,7 +61,7 @@ export const iconButtonVariantStyles: Record<IconButtonVariant, StyleProps> = {
 };
 
 /** WCAG 2.5.5 / Apple HIG minimum touch target. */
-export const ICON_BUTTON_MIN_HIT = '44px';
+export const ICON_BUTTON_MIN_HIT = MIN_HIT;
 
 /**
  * The custom properties a parent sets to cap how far its IconButtons' touch
@@ -69,9 +70,7 @@ export const ICON_BUTTON_MIN_HIT = '44px';
  * wrapper, and touches nothing else. Set them with `iconButtonHitLimit`.
  */
 export const iconButtonHitVars = {
-  block: '--icon-button-hit-block',
-  inlineStart: '--icon-button-hit-inline-start',
-  inlineEnd: '--icon-button-hit-inline-end',
+  ...hitCapVars,
   /** The gap between controls in a row; set it with `iconButtonRow`. */
   gap: '--icon-button-hit-gap',
 } as const;
@@ -86,20 +85,6 @@ const NEIGHBOUR_END = '--icon-button-hit-neighbour-end';
  * button's border.
  */
 const HALF_GAP = `calc(var(${iconButtonHitVars.gap}, 0px) / 2 + 1px)`;
-
-/**
- * How far the area reaches past one edge: half the shortfall to 44px (0 once
- * the button is 44px or larger), and never more than the parent's cap.
- * Top/bottom percentages resolve against the button's height and
- * left/right against its width, so the same value centres it on both axes.
- * Insets are negative outward, hence `max` of two negatives = the smaller
- * reach.
- */
-const hitOutset = (...capVars: string[]) =>
-  `max(${[
-    `min(0px, calc((100% - ${ICON_BUTTON_MIN_HIT}) / 2))`,
-    ...capVars.map((v) => `calc(-1 * var(${v}, ${ICON_BUTTON_MIN_HIT}))`),
-  ].join(', ')})`;
 
 /**
  * Cap the touch area of every IconButton inside an element, for dense rows
@@ -173,27 +158,16 @@ const CONTROLS =
  */
 export const iconButtonHitArea: SystemStyleObject = {
   '@media (pointer: coarse)': {
-    // The area's insets are percentages of its containing block, which must
-    // be the button. Chakra's `position: relative` and the resting
-    // `scale="1"` both make it one, but a call site can clear either —
+    // The shared area (utils/touchHitArea): the self-anchoring `translate`,
+    // the centred `::before` and no taps while disabled. The anchor matters
+    // here because a call site can clear Chakra's `position: relative` —
     // `<Drawer.CloseTrigger asChild position="static">` arrives as a merged
-    // class that IconButton never sees. A non-`none` `translate` is a
-    // containing block too and moves nothing, so the area anchors itself.
-    // `:where()` keeps it at zero specificity: a caller's own `translate`
-    // (centring with `0 -50%`) always wins, and any value but `none` anchors.
-    // Chakra's selector type wants `&` at an end; the emitted `:where()` is
-    // what keeps the specificity at zero, so the type is widened here only.
-    ...({ '*:where(&)': { translate: '0 0' } } as unknown as SystemStyleObject),
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      insetBlock: hitOutset(iconButtonHitVars.block),
-      insetInlineStart: hitOutset(
-        iconButtonHitVars.inlineStart,
-        NEIGHBOUR_START
-      ),
-      insetInlineEnd: hitOutset(iconButtonHitVars.inlineEnd, NEIGHBOUR_END),
-    },
+    // class that IconButton never sees. IconButton adds a cap per side toward
+    // a neighbouring control.
+    ...touchHitAreaRules({
+      inlineStart: [NEIGHBOUR_START],
+      inlineEnd: [NEIGHBOUR_END],
+    }),
     // Toward a control right before or after it (a hidden element between
     // takes no space, so up to two are skipped), the area reaches half the
     // declared row gap: neighbours meet at the midpoint, each area centred
@@ -211,9 +185,6 @@ export const iconButtonHitArea: SystemStyleObject = {
     // One `:has()` with a relative selector list, not three rules.
     [`&:has(+ ${CONTROLS}:not([hidden]), + [hidden] + ${CONTROLS}:not([hidden]), + [hidden] + [hidden] + ${CONTROLS}:not([hidden]))`]:
       { [NEIGHBOUR_END]: HALF_GAP },
-    '&:is(:disabled, [aria-disabled="true"])::before': {
-      pointerEvents: 'none',
-    },
   },
 };
 

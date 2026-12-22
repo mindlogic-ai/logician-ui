@@ -395,6 +395,10 @@ a component owns, so a component change meets them before it ships:
 - [ ] **Touch target**: an icon-only or small control has a 44px hit area under
       `pointer: coarse` without growing what it draws (`iconButtonHitArea`,
       `ICON_BUTTON_MIN_HIT`; rows declare their gap with `iconButtonRow(gap)`).
+      Other small controls use the shared `touchHitArea` from
+      `src/utils/touchHitArea.ts` (Tag remove, Toast close), or
+      `unlabelledControlHitArea` for Checkbox / Radio / Switch without a
+      visible label.
 - [ ] **Focus ring**: `focusRing` on `:focus-visible` only, or the inset variant
       in packed rows. Nothing in the component sets `boxShadow: 'none'` on focus.
 - [ ] **Reveal on focus**: anything shown on hover is also shown on

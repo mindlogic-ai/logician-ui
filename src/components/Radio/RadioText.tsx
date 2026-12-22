@@ -5,6 +5,13 @@ export const RadioText = forwardRef<
   HTMLSpanElement,
   React.ComponentPropsWithoutRef<typeof RadioGroup.ItemText>
 >((props, ref) => (
-  <RadioGroup.ItemText ref={ref} cursor="inherit" {...props} />
+  <RadioGroup.ItemText
+    ref={ref}
+    cursor="inherit"
+    // See Checkbox.Label: a screen-reader-only label leaves the control to
+    // take the touch area.
+    data-sr-only={props.srOnly ? '' : undefined}
+    {...props}
+  />
 ));
 RadioText.displayName = 'Radio.Text';

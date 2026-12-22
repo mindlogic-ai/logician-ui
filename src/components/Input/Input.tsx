@@ -411,6 +411,13 @@ export const Input = forwardRef(
         startElement={leftIcon}
         endElement={endElement}
         {...wrapperProps}
+        // Chakra's InputElement defaults to `fg.muted`, darker than the
+        // `border.control` outline. Icons without their own colour read `fg.icon`.
+        startElementProps={{
+          color: 'fg.icon',
+          ...wrapperProps?.startElementProps,
+        }}
+        endElementProps={{ color: 'fg.icon', ...wrapperProps?.endElementProps }}
       >
         <ChakraInput
           ref={setRefs}
@@ -431,26 +438,26 @@ export const Input = forwardRef(
           bg="bg.surface"
           color="fg.default"
           borderColor={
-            borderColor ?? (invalid ? 'danger.solid' : 'border.control')
+            borderColor ?? (invalid ? 'danger.fg' : 'border.control')
           }
           _hover={{
-            borderColor: invalid ? 'danger.solid' : 'fg.icon',
+            borderColor: invalid ? 'danger.fg' : 'fg.icon',
             ..._hover,
           }}
           _focus={{
-            borderColor: invalid ? 'danger.solid' : 'primary.main',
+            borderColor: invalid ? 'danger.fg' : 'primary.main',
             boxShadow: invalid
               ? 'none'
               : '0 0 0 1px var(--chakra-colors-primary-main)',
             ..._focus,
           }}
           _invalid={{
-            borderColor: 'danger.solid',
+            borderColor: 'danger.fg',
             _hover: {
-              borderColor: 'danger.solid',
+              borderColor: 'danger.fg',
             },
             _focus: {
-              borderColor: 'danger.solid',
+              borderColor: 'danger.fg',
             },
           }}
           _readOnly={{
@@ -476,7 +483,7 @@ export const Input = forwardRef(
             {
               paddingInlineEnd: rightElementWidth,
               '--focus-color': 'var(--chakra-colors-primary-main)',
-              '--error-color': 'var(--chakra-colors-danger-solid)',
+              '--error-color': 'var(--chakra-colors-danger-fg)',
             },
             css
           )}

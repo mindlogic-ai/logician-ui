@@ -3,6 +3,9 @@ import { Switch as ChakraSwitch, SwitchControlProps } from '@chakra-ui/react';
 
 import { disabledControl } from '@/utils/disabledControl';
 import { FOCUS_RING_SHADOW, focusRing } from '@/utils/focusRing';
+import { unlabelledControlHitArea } from '@/utils/touchHitArea';
+
+import { cssList } from '../Button/Button.styles';
 
 // Drawn as an inset shadow, not a border, so the thumb's travel and the
 // track's size stay exactly what Chakra's recipe computes.
@@ -53,6 +56,9 @@ export const SwitchControl = forwardRef<HTMLSpanElement, SwitchControlProps>(
         _checked: { boxShadow: FOCUS_RING_SHADOW },
       }}
       {...props}
+      // Without a label beside it, a 44px target on touch screens; the
+      // control keeps its drawn size (utils/touchHitArea).
+      css={cssList(unlabelledControlHitArea, props.css)}
     >
       <ChakraSwitch.Thumb
         // A toggle is the metaphor of a physical switch, so the thumb settles

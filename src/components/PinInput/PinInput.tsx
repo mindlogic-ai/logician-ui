@@ -50,7 +50,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
                 borderColor: 'primary.main',
                 boxShadow: '0 0 0 1px var(--chakra-colors-primary-main)',
               }}
-              _invalid={{ borderColor: 'danger.solid' }}
+              _invalid={{ borderColor: 'danger.fg' }}
               _disabled={{ ...disabledControl }}
               css={noZoomOnFocus}
             />

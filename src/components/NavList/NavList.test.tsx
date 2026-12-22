@@ -828,6 +828,23 @@ describe('NavList', () => {
       expect(screen.getByRole('link', { name: 'A' })).toBeVisible();
     });
 
+    it('puts the chevron right after the title, inside the full-width button', () => {
+      renderUi(
+        <NavList aria-label="메뉴">
+          <NavList.Group title="관리" isCollapsible>
+            <NavList.Item href="/a">A</NavList.Item>
+          </NavList.Group>
+        </NavList>
+      );
+      const trigger = screen.getByRole('button', { name: '관리' });
+      const [title, chevron] = Array.from(trigger.children);
+      expect(title).toHaveTextContent('관리');
+      expect(chevron.tagName.toLowerCase()).toBe('svg');
+      expect(chevron).toHaveAttribute('aria-hidden');
+      // Packed at the start, not pushed to the row's end.
+      expect(getComputedStyle(trigger).justifyContent).toBe('flex-start');
+    });
+
     it("animates on Collapsible's own motion: its keyframes, the presence clock, a fade under reduced motion", () => {
       renderUi(
         <NavList aria-label="메뉴">
@@ -1121,6 +1138,29 @@ describe('NavList', () => {
       expect(row.getAttribute('dir')).toBe('ltr');
       expect(row).toHaveAttribute('data-nav-list-row');
       expect(row.querySelector('[style*="direction"]')).toBeNull();
+    });
+
+    it('reads the list direction on mount and when a pointer enters, not on every render', () => {
+      const list = (label: string) => (
+        <ChakraProvider value={system}>
+          <NavList aria-label="메뉴">
+            <NavList.Item href="/1">{label}</NavList.Item>
+          </NavList>
+        </ChakraProvider>
+      );
+      const spy = vi.spyOn(window, 'getComputedStyle');
+      const { rerender } = render(list('홈'));
+      const ul = screen.getByRole('list');
+      const reads = () => spy.mock.calls.filter(([el]) => el === ul).length;
+      const afterMount = reads();
+      expect(afterMount).toBeGreaterThan(0);
+
+      rerender(list('대시보드'));
+      expect(reads()).toBe(afterMount);
+
+      fireEvent.pointerEnter(ul);
+      expect(reads()).toBe(afterMount + 1);
+      spy.mockRestore();
     });
   });
 

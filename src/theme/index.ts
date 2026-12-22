@@ -85,7 +85,12 @@ const SHARED_TEXT_STYLE_VALUES = {
   },
   caption: {
     fontFamily: 'body',
-    fontSize: { base: '0.688em', md: '0.75em' }, // 11px → 12px
+    // A px floor under the em size. The em alone resolves against the 14px
+    // root to 9.6px (mobile) / 10.5px (desktop), too small for Wanted Sans /
+    // Pretendard's x-height; the floor holds it at 11px → 12px there, and a
+    // 16px ScaledContext (where the em gives exactly 11 → 12px) or anything
+    // larger still scales up with it.
+    fontSize: { base: 'max(11px, 0.6875em)', md: 'max(12px, 0.75em)' },
     fontWeight: '500',
     // Tighter leading than the body scale (1.5): captions are compact,
     // typically single-line metadata (timestamps, counts, helper microcopy).
@@ -98,6 +103,10 @@ const SHARED_TEXT_STYLE_VALUES = {
     lineHeight: '1.5',
     letterSpacing: '0.05em', // Chakra 'wider' tracking
     textTransform: 'uppercase',
+    // The tracking is for Latin all-caps eyebrows. Hangul has no case and is
+    // already evenly spaced, so +0.05em only pulls a Korean label apart.
+    // `:lang()` matches the language the element inherits from <html lang>.
+    '&:lang(ko)': { letterSpacing: '0' },
   },
 } as const;
 
@@ -118,9 +127,13 @@ export const textStyles = defineTextStyles({
   // Override Chakra v3 default textStyles - 커스텀 textStyles 값 재사용
   // 모든 Chakra 컴포넌트(Button, Table 등)에 글로벌하게 적용됨
   '2xs': {
-    description: 'Chakra 2xs override - responsive 10-12px (original)',
+    description: 'Chakra 2xs override - the type floor, 11px → 12px',
     value: {
-      fontSize: { base: '2xs', md: 'xs' }, // 10px → 12px (기존 유지 - 최소 크기)
+      // px, not Chakra's rem `2xs` / `xs` tokens: against the 14px root those
+      // rendered 8.75px (mobile) / 10.5px (desktop), not the 10 → 12px they
+      // were labelled. Chakra's xs Badge and ProgressCircle read it, and it is
+      // the smallest text the system draws, so it is pinned to a legible floor.
+      fontSize: { base: '11px', md: '12px' },
       lineHeight: '1rem',
     },
   },
@@ -213,7 +226,7 @@ export const textStyles = defineTextStyles({
   },
   caption: {
     description:
-      'Smallest metadata tier — timestamps, counts, helper microcopy (11-12px)',
+      'Smallest metadata tier — timestamps, counts, helper microcopy (11-12px, px floor; scales up in a larger ScaledContext)',
     value: SHARED_TEXT_STYLE_VALUES.caption,
   },
   overline: {

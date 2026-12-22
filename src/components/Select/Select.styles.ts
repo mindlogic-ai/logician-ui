@@ -12,7 +12,7 @@ import { disabledControl, disabledText } from '@/utils/disabledControl';
 
 const focusVars = {
   '--focus-color': 'var(--chakra-colors-primary-main)',
-  '--error-color': 'var(--chakra-colors-danger-solid)',
+  '--error-color': 'var(--chakra-colors-danger-fg)',
 };
 
 const fieldBase = {
@@ -25,10 +25,15 @@ const fieldBase = {
     borderColor: 'primary.main',
     boxShadow: '0 0 0 1px var(--chakra-colors-primary-main)',
   },
+  // The invalid outline is danger.fg, the error text's colour, not
+  // danger.solid: the solid is a fill tuned for 7:1 white text, which in
+  // high-contrast dark leaves it 2.5:1 on the canvas, under the 3:1 a field
+  // boundary needs (WCAG 1.4.11). danger.fg clears it in every mode
+  // (contrast.test.ts). Same in Input, Textarea and PinInput.
   _invalid: {
-    borderColor: 'danger.solid',
-    _hover: { borderColor: 'danger.solid' },
-    _focus: { borderColor: 'danger.solid' },
+    borderColor: 'danger.fg',
+    _hover: { borderColor: 'danger.fg' },
+    _focus: { borderColor: 'danger.fg' },
   },
   _disabled: {
     ...disabledControl,

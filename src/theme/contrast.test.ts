@@ -57,6 +57,10 @@ const PAIRS: [string, string, Kind][] = [
   // A field's outline is its only boundary (WCAG 1.4.11): Input, Select and
   // FieldTrigger draw border.control on their own bg.surface fill.
   ['border-control', 'bg-surface', 'nontext'],
+  // An invalid field's outline (Input, Textarea, Select, PinInput) is
+  // danger.fg on that same fill. Not danger.solid: a fill tuned for 7:1 white
+  // text, it is 2.5:1 on the high-contrast dark canvas.
+  ['danger-fg', 'bg-surface', 'nontext'],
   // Input/Textarea `subtle` variant fill.
   ['fg-placeholder', 'bg-muted', 'text'],
   ['fg-default', 'primary-wash', 'text'],
@@ -70,6 +74,8 @@ const PAIRS: [string, string, Kind][] = [
   ['fg-default', 'bg-muted', 'text'],
   ['fg-muted', 'bg-muted', 'text'],
   ['secondary-fgStrong', 'bg-muted', 'text'],
+  // dragPlaceholder slot: a dragged row's grip and index (fg.subtle) on bg.muted.
+  ['fg-subtle', 'bg-muted', 'text'],
   ['fg-default', 'bg-subtle', 'text'],
   ['fg-muted', 'bg-subtle', 'text'],
   ['fg-icon', 'bg-muted', 'nontext'],
@@ -249,6 +255,27 @@ describe.each(SCHEME_NAMES)('contrast — %s scheme', (neutral) => {
     });
     expect(failures).toEqual([]);
   });
+
+  // secondary / ghost Button, IconButton, Menu and Select rows sit on
+  // bg.surface and hover to primary.wash, press to primary.washActive. Hover
+  // steps are smaller than layer separation (light wash on surface is 1.135),
+  // hence a lower floor than SEP's 1.10 — but never the same colour. A subtle
+  // Button hovers to washActive and presses to selected, so those step too.
+  it.each(MODES)(
+    'surface, hover, press and selected washes step apart in %s',
+    (mode) => {
+      const steps: [string, string][] = [
+        ['primary-wash', 'bg-surface'],
+        ['primary-washActive', 'primary-wash'],
+        ['primary-selected', 'primary-washActive'],
+      ];
+      const failures = steps.flatMap(([a, b]) => {
+        const c = ratio(flat(a, mode), flat(b, mode));
+        return c >= 1.05 ? [] : [`${a} vs ${b}: ${c.toFixed(3)}`];
+      });
+      expect(failures).toEqual([]);
+    }
+  );
 
   it('the theme ships exactly the generated values', () => {
     const table = SCHEMES[neutral] as unknown as Record<

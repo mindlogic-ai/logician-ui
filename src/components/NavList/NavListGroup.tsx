@@ -110,10 +110,14 @@ export const NavListGroup = forwardRef<HTMLLIElement, NavListGroupProps>(
           aria-expanded={isOpen}
           aria-controls={listId}
           onClick={toggle}
+          // The chevron sits right after the title, not at the row's end: it
+          // reads as part of the title, and the end stays free for a control
+          // the app lays over the row (a ＋ to create). The whole row is
+          // still the button, so the hit area does not shrink to the text.
           display="flex"
           alignItems="center"
-          justifyContent="space-between"
-          gap={2}
+          justifyContent="flex-start"
+          gap={1}
           minH={8}
           px={2.5}
           borderRadius="md"
@@ -129,6 +133,7 @@ export const NavListGroup = forwardRef<HTMLLIElement, NavListGroupProps>(
           {titleText}
           <ChevronDownIcon
             aria-hidden
+            // `1rem` (size 4), right after the title.
             boxSize={4}
             flexShrink={0}
             // Closed points to the inline end: right, or left on an RTL page.

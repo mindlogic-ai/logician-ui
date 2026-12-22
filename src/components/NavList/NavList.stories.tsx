@@ -580,7 +580,8 @@ export const TrailingActionVisibility: Story = {
 };
 
 /**
- * `isCollapsible` turns a group title into a disclosure button. Persisting the
+ * `isCollapsible` turns a group title into a disclosure button. The chevron
+ * follows the title text, and the whole title row toggles. Persisting the
  * state is the caller's: here `isOpen` / `onOpenChange` write local storage.
  */
 export const CollapsibleGroups: Story = {

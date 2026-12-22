@@ -5,6 +5,7 @@ import { activityRunning } from './ActivityBorder/ActivityBorder.styles';
 import { checkmarkDraw } from './Checkbox/Checkbox.styles';
 import { contentIn, fallbackOut } from './ContentSwap/ContentSwap.styles';
 import { digitIn } from './CountUp/CountUp.styles';
+import { dragPreview } from './DragPreview/DragPreview.styles';
 import { iconCrossfadeGlyph, iconRotate } from './IconSwap/IconSwap.styles';
 import { clearDissolve } from './Input/Input.styles';
 import { growFromTrigger } from './Menu/Menu.styles';
@@ -58,6 +59,7 @@ const LOCAL = [
   { name: 'seeMoreArrowNudge', style: seeMoreArrowNudge, loop: false },
   { name: 'toastMotion', style: toastMotion, loop: false },
   { name: 'growFromTrigger', style: growFromTrigger, loop: false },
+  { name: 'dragPreview', style: dragPreview, loop: false },
 ] as const;
 
 describe('component-local motion', () => {
