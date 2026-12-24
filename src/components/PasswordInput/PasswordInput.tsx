@@ -7,6 +7,7 @@ import {
 } from '@chakra-ui/react';
 
 import { EyeIcon, EyeOffIcon } from '@/components/Icon';
+import { IconSwap } from '@/components/IconSwap';
 
 import { Input } from '../Input';
 import { PasswordInputProps } from './PasswordInput.types';
@@ -50,7 +51,12 @@ export const PasswordInput = forwardRef(
               handleToggle();
             }}
           >
-            {visible ? visibilityIcon.off : visibilityIcon.on}
+            <IconSwap
+              mode="crossfade"
+              swapped={visible}
+              from={visibilityIcon.on}
+              to={visibilityIcon.off}
+            />
           </IconButton>
         }
         {...rootProps}

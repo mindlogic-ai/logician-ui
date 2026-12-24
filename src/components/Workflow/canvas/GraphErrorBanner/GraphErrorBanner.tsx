@@ -5,6 +5,7 @@ import { Box, Flex, VStack } from '@chakra-ui/react';
 import { useReactFlow } from '@xyflow/react';
 
 import { ChevronDownIcon } from '@/components/Icon';
+import { IconSwap } from '@/components/IconSwap';
 import { Spinner } from '@/components/Spinner';
 import { Subtext, Text } from '@/components/Typography';
 
@@ -190,6 +191,7 @@ export function GraphErrorBanner({
       ) : null}
       <Box
         as="button"
+        aria-expanded={open}
         w="100%"
         display="flex"
         alignItems="center"
@@ -208,12 +210,10 @@ export function GraphErrorBanner({
         <Text fontSize="sm" fontWeight="semibold" color="fg.default">
           {summarize(errorCount, warningCount)}
         </Text>
-        <ChevronDownIcon
-          boxSize="xs"
-          color="fg.icon"
-          transform={open ? 'rotate(180deg)' : 'none'}
-          animationStyle="feedback"
-          transitionProperty="transform"
+        <IconSwap
+          swapped={open}
+          angle={180}
+          from={<ChevronDownIcon boxSize="xs" color="fg.icon" />}
         />
       </Box>
       {open ? (

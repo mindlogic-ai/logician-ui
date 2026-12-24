@@ -1,6 +1,7 @@
 import { ChangeEventHandler, forwardRef } from 'react';
 import { Box, Flex, Input } from '@chakra-ui/react';
 
+import { ContentSwap } from '@/components/ContentSwap';
 import { UploadIcon } from '@/components/Icon';
 import { Spinner } from '@/components/Spinner';
 import { Text } from '@/components/Typography';
@@ -91,9 +92,13 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
             transitionProperty="opacity"
             _groupHover={{ opacity: 1 }} // Set opacity to 1 on parent hover
           >
-            {isLoading ? (
-              <Spinner />
-            ) : (
+            <ContentSwap
+              loading={!!isLoading}
+              fallback={<Spinner />}
+              w="100%"
+              display="flex"
+              justifyContent="center"
+            >
               <Flex w="100%" flexDir="column" align="center" justify="center">
                 <Box
                   borderRadius="lg"
@@ -108,7 +113,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
                   {fileInputLabel || translate('upload_your_file')}
                 </Text>
               </Flex>
-            )}
+            </ContentSwap>
           </Flex>
         </label>
       </Flex>
