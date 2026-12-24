@@ -69,13 +69,8 @@ Once direction is chosen, ask about specifics:
 ### Step 4: Reference Existing Patterns
 Check the codebase for similar patterns:
 
-```bash
-# Find similar components
-grep -r "ComponentName" src/components/
-
-# Check existing UI patterns
-glob "src/components/**/Button*.tsx"
-```
+- Find similar components with `Grep`: `pattern="ComponentName"`, `path="src/components/"`.
+- Check existing UI patterns with `Glob`: `pattern="src/components/**/Button*.tsx"`.
 
 Ask: "I found [Component] in the codebase. Should we follow that pattern or create something new?"
 
@@ -108,10 +103,10 @@ Questions to ask:
 - "Are there mobile-specific interactions we should consider?"
 
 ### Accessibility
-Every option you present should already meet the polish checklist in
+Only present options that meet the polish checklist in
 factchat-nextjs `docs/design-laws.md` (component items: **Design polish
-checklist** in `src/components/claude.md`). Say which items an option would
-break.
+checklist** in `src/components/claude.md`). If you mention an excluded approach,
+say which items it fails to meet.
 
 Questions to ask:
 - "Is this keyboard navigable?"
@@ -127,13 +122,13 @@ Questions to ask:
 - Interactive: `Button`, `IconButton`, `Link`
 - Feedback: `useToast`
 - Data: `Table`, `TableContainer`, `Tbody`, `Td`, `Th`, `Thead`, `Tr`
-- Icons: `Icon` with `IconTypes`
+- Icons: import individual icons by name from `@mindlogic-ai/logician-ui/icons`
 
 ### Chakra UI Tokens
 Always suggest using tokens instead of hardcoded values:
 - **Spacing**: `p={4}` (16px), `m={6}` (24px), `gap={3}` (12px)
 - **Typography**: `fontSize="sm"`, `fontSize="md"`, `fontSize="lg"`
-- **Colors**: role tokens only — `color="fg.muted"`, `bg="info.bg"`, `borderColor="danger.border"`. 5.0 removed the raw numbered palettes, and a raw step falls through to Chakra's default palette without an error; see `src/theme/SemanticTokens.mdx`
+- **Colors**: role tokens only — `color="fg.muted"`, `bg="info.bg"`, `borderColor="danger.border"`. Raw palettes build the roles; components and apps use roles to follow theme and tenant settings. 5.0 removed the legacy numbered palettes, and a leftover step such as `blue.500` falls through to Chakra's default palette without an error. See `src/theme/SemanticTokens.mdx` and `MIGRATION-5.0.md`.
 
 ## Example Consultation Flow
 

@@ -59,7 +59,7 @@ The command will:
 2. Launch the debug-consultant agent with Task tool
 3. Agent asks diagnostic questions
 4. Agent gathers evidence (diagnostics, logs, diffs)
-5. Agent forms and tests hypotheses
+5. Agent forms hypotheses, guides you through testing, and narrows down the causes based on your results
 6. Agent guides you to root cause and fix
 
 **Note**: The agent teaches you to debug, it doesn't debug for you. You learn the process!
@@ -93,7 +93,7 @@ Agent will ask:
 - Is state updating? (React DevTools)
 - Does refresh show the change?
 
-Then tests:
+Then guides you through testing for:
 - State management issue
 - Optimistic update bug
 - Cache not invalidating
