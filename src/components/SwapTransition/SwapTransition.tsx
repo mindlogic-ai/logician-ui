@@ -100,22 +100,27 @@ export const SwapTransition = forwardRef(
       });
     }
 
+    const exiting = phase.leaving !== null;
+
     // No dependency array: this has to see every commit, because the snapshot it
     // keeps is "whatever was on screen last", not "whatever was there when the
     // key last changed".
     useEffect(() => {
-      if (phase.leaving === null) {
-        committed.current = children;
-        return;
-      }
+      if (!exiting) committed.current = children;
+    });
+
+    // Keyed on `exiting` alone, so the exit runs once from when it began. A
+    // parent that re-renders mid-exit, or changes the key again, must not
+    // restart it: updates faster than the exit would hold the outgoing content
+    // on screen for as long as they kept coming.
+    useEffect(() => {
+      if (!exiting) return undefined;
       const timer = setTimeout(
         () => setPhase((p) => ({ ...p, leaving: null })),
         SWAP_OUT_MS
       );
       return () => clearTimeout(timer);
-    });
-
-    const exiting = phase.leaving !== null;
+    }, [exiting]);
 
     return (
       <Box
