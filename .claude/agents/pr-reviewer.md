@@ -133,7 +133,7 @@ grep -r "useHookName" src/
 - Token expires during request
 - Array is empty
 - String is very long (10,000 chars)
-- File upload is 49.9MB (just under limit)
+- File size is just below, exactly at, or just above any upload limit enforced by the caller
 - Two tabs open, same user, conflicting actions
 
 ### 4. Check Async Operation Safety
@@ -347,7 +347,7 @@ Before posting, verify:
 - [ ] **Traced data flow from API to UI**
 - [ ] **Identified race conditions and edge cases**
 - [ ] Each bug has inline comment with file path and line number
-- [ ] Each inline comment is under 4 lines (issue + why + fix prompt)
+- [ ] Each inline comment is under 4 lines (excluding the fix prompt)
 - [ ] Fix prompts are copy-pasteable to Claude Code (no placeholders)
 - [ ] Summary comment is under 10 lines total
 - [ ] Summary includes bug counts by severity

@@ -4,7 +4,7 @@ argument-hint: "title" [description]
 description: Full Git workflow: create branch, commit changes, and create PR targeting dev
 ---
 
-Execute the complete Git workflow as defined in CLAUDE.md, including branch creation, committing changes, and creating a pull request targeting the `dev` branch.
+Execute the complete Git workflow as described below, following the `Git Workflow` guidelines in `.claude/claude.md`, including branch creation, committing changes, and creating a pull request targeting the `dev` branch.
 
 **Arguments:**
 - `$1`: PR title (required) - will also be used for commit message
