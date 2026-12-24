@@ -439,9 +439,8 @@ export const UsageTokens: Story = {
 };
 
 /**
- * `onClear`: a × appears while the field has a value. Pressing it dissolves
- * the text (one `fast` beat), then calls `onClear` and leaves focus in the
- * field. Under reduced motion only the fade is left.
+ * `onClear`: a × appears while the field has a value. Pressing it empties
+ * the field at once, calls `onClear` and leaves focus in the field.
  */
 export const Clearable: Story = {
   render: () => {

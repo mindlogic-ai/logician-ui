@@ -21,16 +21,14 @@ New options (off by default):
 
 - `SwapTransition` `axis="y"` and `blur` — a line of text turning into the next.
 - `CountUp` `mode="digits"` — only the changed digits drop into place.
-- `Input` `onClear` — a × that dissolves the text, calls `onClear` and keeps
-  focus.
+- `Input` `onClear` — a × that empties the field, calls `onClear` and keeps focus.
 
 New components: `ShimmerText`, `IconSwap`, `SuccessMark`, `ContentSwap`
 (owns no skeleton — pass your own as `fallback`) and `ActivityBorder`. Every
 new animation has a reduced-motion branch. `Appear` gains a usage example for
 lines of text revealing in sequence with `staggerProps`.
 
-Theme keyframes: `digit-in`, `clear-dissolve`, `shimmer-sweep`,
-`activity-turn`, and blurred variants `appear-in-blur`, `swap-in-blur`,
+Theme keyframes: `digit-in`, `shimmer-sweep`, `activity-turn`, and blurred variants `appear-in-blur`, `swap-in-blur`,
 `swap-out-blur`. The existing `appear-in`, `swap-in` and `swap-out` are
 unchanged and still never touch `filter`.
 

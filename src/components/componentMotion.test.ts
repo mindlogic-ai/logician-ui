@@ -7,7 +7,6 @@ import { contentIn, fallbackOut } from './ContentSwap/ContentSwap.styles';
 import { digitIn } from './CountUp/CountUp.styles';
 import { dragPreview } from './DragPreview/DragPreview.styles';
 import { iconCrossfadeGlyph, iconRotate } from './IconSwap/IconSwap.styles';
-import { clearDissolve } from './Input/Input.styles';
 import { growFromTrigger } from './Menu/Menu.styles';
 import { modalAnimation } from './Modal/Modal.styles';
 import { indeterminateSweep } from './ProgressBar/ProgressBar.styles';
@@ -48,7 +47,6 @@ const LOCAL = [
   { name: 'shimmerSweep', style: shimmerSweep, loop: true },
   { name: 'activityRunning', style: activityRunning, loop: true },
   { name: 'digitIn', style: digitIn, loop: false },
-  { name: 'clearDissolve', style: clearDissolve, loop: false },
   { name: 'iconRotate', style: iconRotate, loop: false },
   { name: 'iconCrossfadeGlyph', style: iconCrossfadeGlyph, loop: false },
   { name: 'successMarkIn', style: successMarkIn, loop: false },
@@ -222,13 +220,6 @@ describe('motion pack (BZ-6816)', () => {
       (reducedOf(iconCrossfadeGlyph)['&[data-hidden]'] as Styles)
         .transitionDuration
     ).toBe('motion.instant');
-  });
-
-  it('keeps only the fade of the clear dissolve under reduced motion', () => {
-    const reduced = reducedOf(clearDissolve)['&[data-clearing]'] as Styles;
-    expect(reduced['--clear-blur']).toBe('0px');
-    expect(reduced['--clear-tracking']).toBe('0em');
-    expect(reduced['--clear-drift']).toBe('0px');
   });
 
   it('fades changed digits in place, without the deal, under reduced motion', () => {

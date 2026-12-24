@@ -1,5 +1,4 @@
 import {
-  ClipboardEvent,
   CompositionEvent,
   ForwardedRef,
   forwardRef,
@@ -18,14 +17,13 @@ import {
 
 import { useTranslate } from '@/hooks/useTranslate';
 import { noZoomOnFocus } from '@/theme/formControls';
-import { MOTION_DURATION_MS } from '@/theme/motion';
 import { disabledControl } from '@/utils/disabledControl';
 import { formatNumber } from '@/utils/formatNumber';
 import { mergeCss } from '@/utils/mergeCss';
 
 import { CloseIcon } from '../Icon';
 import { IconButton } from '../IconButton';
-import { clearButtonHidden, clearDissolve } from './Input.styles';
+import { clearButtonHidden } from './Input.styles';
 import { InputProps } from './Input.types';
 
 // Helper function for unformatting numbers
@@ -74,7 +72,6 @@ export const Input = forwardRef(
       onKeyDown,
       onCompositionEnd,
       onCompositionStart,
-      onPaste,
       maxLength,
       value: propValue,
       onChange,
@@ -108,27 +105,12 @@ export const Input = forwardRef(
     // Memoised so the caller's callback ref is not detached and re-attached on
     // every render.
     const setRefs = useMemo(() => mergeRefs(ref, inputRef), [ref]);
-    const [clearing, setClearing] = useState(false);
-    const clearTimer = useRef<ReturnType<typeof setTimeout>>();
-    useEffect(() => () => clearTimeout(clearTimer.current), []);
     // A surrounding `Field` (FieldRow, FormControl) can disable or lock the
     // input through context without either prop reaching us; the × has to
     // honour the same state the native input does.
     const field = useFieldContext();
     const isDisabled = !!(disabled || field?.disabled);
     const isReadOnly = !!(readOnly || field?.readOnly);
-
-    // The end of a clear: empty the field and tell the caller. Runs when the
-    // dissolve has played, or early if the user starts editing during it. The
-    // DOM value is emptied directly too, so an edit that triggered this lands
-    // in an empty field before React re-renders.
-    const finishClear = () => {
-      clearTimeout(clearTimer.current);
-      if (inputRef.current) inputRef.current.value = '';
-      setClearing(false);
-      setCurrentValue('');
-      onClear?.();
-    };
 
     useEffect(() => {
       if (rightElementRef.current) {
@@ -183,7 +165,6 @@ export const Input = forwardRef(
 
     // 한글 타이핑 관련 버그 해결을 위해 composition event handler들을 사용합니다
     const handleCompositionStart = (e: CompositionEvent<HTMLInputElement>) => {
-      if (clearing) finishClear();
       isComposing.current = true;
       if (onCompositionStart) onCompositionStart(e);
     };
@@ -194,17 +175,6 @@ export const Input = forwardRef(
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-      // Typing while the old text dissolves: finish the clear now, so the key
-      // lands in an empty field instead of being wiped by the pending timer.
-      if (
-        clearing &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')
-      ) {
-        finishClear();
-      }
-
       if (e.key === 'Enter') {
         if (isComposing.current) {
           e.preventDefault();
@@ -358,20 +328,14 @@ export const Input = forwardRef(
       String(shownValue) !== '';
     const canClear = !!onClear && hasValue && !isDisabled && !isReadOnly;
 
-    // The text dissolves first (`data-clearing`, one `fast` beat), then the
-    // value goes. Focus is put back in the field before anything moves, so a
-    // keyboard user who pressed the × lands where they will type next, and a
-    // pointer user never leaves it (the button refuses focus on mouse down).
+    // Focus goes back to the field first, so a keyboard user who pressed the ×
+    // lands where they will type next; a pointer user never leaves it (the
+    // button refuses focus on mouse down).
     const handleClear = () => {
-      if (!canClear || clearing) return;
+      if (!canClear) return;
       inputRef.current?.focus();
-      setClearing(true);
-      clearTimer.current = setTimeout(finishClear, MOTION_DURATION_MS.fast);
-    };
-
-    const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
-      if (clearing) finishClear();
-      onPaste?.(e);
+      setCurrentValue('');
+      onClear?.();
     };
 
     const clearButton = onClear ? (
@@ -429,12 +393,10 @@ export const Input = forwardRef(
           onCompositionStart={handleCompositionStart}
           onCompositionEnd={handleCompositionEnd}
           onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
           type={inputType}
           disabled={disabled}
           readOnly={readOnly}
           data-invalid={invalid || undefined}
-          data-clearing={clearing || undefined}
           bg="bg.surface"
           color="fg.default"
           borderColor={
@@ -479,7 +441,6 @@ export const Input = forwardRef(
           {...rest}
           css={mergeCss(
             noZoomOnFocus,
-            onClear ? clearDissolve : undefined,
             {
               paddingInlineEnd: rightElementWidth,
               '--focus-color': 'var(--chakra-colors-primary-main)',

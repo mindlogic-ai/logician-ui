@@ -595,29 +595,6 @@ export const keyframes = {
     to: { opacity: '1', translate: '0 0', filter: 'none' },
   },
 
-  // A field's text dissolving when it is cleared: it loosens, drifts a few
-  // pixels the way it was read, blurs and fades.
-  //
-  // Text-only properties, because this runs on the `<input>` itself and an
-  // input's text has no element of its own: `opacity`, `filter` and
-  // `translate` would dissolve the field's border and background with it. So
-  // the glyphs are hidden (`color: transparent`) and redrawn as their own
-  // shadow in `--clear-ink`, and the shadow is what blurs and fades;
-  // `letter-spacing` loosens and `text-indent` drifts. The amounts are custom
-  // properties so the reduced-motion branch can zero them and keep the fade.
-  'clear-dissolve': {
-    from: {
-      color: 'transparent',
-      textShadow: '0 0 0 var(--clear-ink, currentColor)',
-    },
-    to: {
-      color: 'transparent',
-      textShadow: '0 0 var(--clear-blur, 4px) transparent',
-      letterSpacing: 'var(--clear-tracking, 0.08em)',
-      textIndent: 'var(--clear-drift, 6px)',
-    },
-  },
-
   // A highlight crossing text that is clipped to its own background. Moves the
   // background position, so it never re-lays out the text; the call site owns
   // the gradient and its width (250% in `ShimmerText`), which is what keeps
