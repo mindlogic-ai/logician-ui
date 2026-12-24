@@ -225,4 +225,20 @@ describe('SwapTransition under re-renders during the exit', () => {
     tick(200);
     expect(screen.getByText('five')).toBeInTheDocument();
   });
+
+  it('starts a new exit when the key changes in the render that ends one', () => {
+    // The timer's update and the parent's land in one render, so the box goes
+    // from exiting to exiting. The second exit still needs its own timer.
+    const { rerender } = render(ui('one'));
+    rerender(ui('two'));
+    act(() => {
+      vi.advanceTimersByTime(150);
+      rerender(ui('three'));
+    });
+    tick(200);
+
+    expect(screen.getByText('three').parentElement).not.toHaveAttribute(
+      'aria-hidden'
+    );
+  });
 });
