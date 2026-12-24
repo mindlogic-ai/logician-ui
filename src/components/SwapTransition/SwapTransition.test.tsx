@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Box, ChakraProvider } from '@chakra-ui/react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { system } from '../../theme';
 import { SwapTransition } from './SwapTransition';
@@ -176,5 +176,69 @@ describe('SwapTransition axis and blur', () => {
     expect(rules).toContain('--swap-dx:0px');
     expect(rules).toContain('--swap-dy:4px');
     expect(rules).toContain('--swap-blur:blur(4px)');
+  });
+});
+
+describe('SwapTransition under re-renders during the exit', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const ui = (step: string, text = step) => (
+    <ChakraProvider value={system}>
+      <SwapTransition transitionKey={step}>
+        <div>{text}</div>
+      </SwapTransition>
+    </ChakraProvider>
+  );
+  const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  it('finishes the exit while the parent keeps re-rendering', () => {
+    // The regression: every commit restarted the exit timer, so a parent that
+    // re-rendered faster than the exit (a streaming reply) held the outgoing
+    // content on screen, faded out and `aria-hidden`, until it stopped.
+    const { rerender } = render(ui('one'));
+    rerender(ui('two', 'two 0'));
+
+    for (let i = 1; i <= 4; i += 1) {
+      tick(50);
+      rerender(ui('two', `two ${i}`));
+    }
+
+    expect(screen.queryByText('one')).not.toBeInTheDocument();
+    expect(screen.getByText('two 4').parentElement).not.toHaveAttribute(
+      'aria-hidden'
+    );
+  });
+
+  it('leaves on time and lands on the latest key when the key changes again mid-exit', () => {
+    const { rerender } = render(ui('one'));
+    for (const step of ['two', 'three', 'four', 'five']) {
+      rerender(ui(step));
+      tick(50);
+    }
+
+    expect(screen.queryByText('one')).not.toBeInTheDocument();
+    tick(200);
+    expect(screen.getByText('five')).toBeInTheDocument();
+  });
+
+  it('starts a new exit when the key changes in the render that ends one', () => {
+    // The timer's update and the parent's land in one render, so the box goes
+    // from exiting to exiting. The second exit still needs its own timer.
+    const { rerender } = render(ui('one'));
+    rerender(ui('two'));
+    act(() => {
+      vi.advanceTimersByTime(150);
+      rerender(ui('three'));
+    });
+    tick(200);
+
+    expect(screen.getByText('three').parentElement).not.toHaveAttribute(
+      'aria-hidden'
+    );
   });
 });

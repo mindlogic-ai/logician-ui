@@ -93,29 +93,40 @@ export const SwapTransition = forwardRef(
     // to begin in the same commit the key changed, or the incoming content
     // paints for a frame before the outgoing has started to leave.
     if (phase.key !== transitionKey) {
-      setPhase({
-        key: transitionKey,
-        leaving: committed.current,
-        play: phase.play + 1,
-      });
+      setPhase(
+        phase.leaving === null
+          ? {
+              key: transitionKey,
+              leaving: committed.current,
+              play: phase.play + 1,
+            }
+          : // Already leaving: the same exit carries on, to the newer content.
+            { ...phase, key: transitionKey }
+      );
     }
+
+    const exiting = phase.leaving !== null;
 
     // No dependency array: this has to see every commit, because the snapshot it
     // keeps is "whatever was on screen last", not "whatever was there when the
     // key last changed".
     useEffect(() => {
-      if (phase.leaving === null) {
-        committed.current = children;
-        return;
-      }
+      if (!exiting) committed.current = children;
+    });
+
+    // Once per exit, timed from when it began. A parent that re-renders mid-exit,
+    // or changes the key again, must not restart it: updates faster than the exit
+    // would hold the outgoing content on screen for as long as they kept coming.
+    // `play` is here because one exit can end and the next begin in a single
+    // render, where `exiting` never turns false.
+    useEffect(() => {
+      if (!exiting) return undefined;
       const timer = setTimeout(
         () => setPhase((p) => ({ ...p, leaving: null })),
         SWAP_OUT_MS
       );
       return () => clearTimeout(timer);
-    });
-
-    const exiting = phase.leaving !== null;
+    }, [exiting, phase.play]);
 
     return (
       <Box
