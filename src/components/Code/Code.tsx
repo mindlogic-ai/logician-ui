@@ -9,6 +9,7 @@ import { omitUndefined } from '@/utils/omitUndefined';
 
 import { FaCheck, FaRegCopy } from '../Icon';
 import { IconButton } from '../IconButton';
+import { IconSwap } from '../IconSwap';
 import { Tooltip } from '../Tooltip';
 import { CodeProps } from './Code.types';
 import { shikiAdapter } from './shikiAdapter';
@@ -94,12 +95,21 @@ export const Code = ({
   const headerCopyTrigger = onCopy ? (
     <ChakraCodeBlock.CopyTrigger
       aria-label="Copy code"
+      // A flex box, so the icon centres instead of sitting on a text baseline.
+      display="inline-flex"
       color="fg.muted"
       cursor="pointer"
     >
-      <ChakraCodeBlock.CopyIndicator
-        copied={<FaCheck color="success.fg" boxSize="xs" />}
-      />
+      <ChakraCodeBlock.Context>
+        {({ clipboard }) => (
+          <IconSwap
+            mode="crossfade"
+            swapped={clipboard.copied}
+            from={<FaRegCopy boxSize="xs" />}
+            to={<FaCheck color="success.fg" boxSize="xs" />}
+          />
+        )}
+      </ChakraCodeBlock.Context>
     </ChakraCodeBlock.CopyTrigger>
   ) : null;
 
@@ -162,11 +172,12 @@ export const Code = ({
               color="fg.muted"
               onClick={handleOverlayCopy}
             >
-              {isCopied ? (
-                <FaCheck color="success.fg" boxSize="xs" />
-              ) : (
-                <FaRegCopy boxSize="xs" />
-              )}
+              <IconSwap
+                mode="crossfade"
+                swapped={isCopied}
+                from={<FaRegCopy boxSize="xs" />}
+                to={<FaCheck color="success.fg" boxSize="xs" />}
+              />
             </IconButton>
           </Tooltip>
         )}

@@ -3,11 +3,8 @@
 import { ReactNode, useId, useState } from 'react';
 import { Box, HStack, Stack, type StackProps } from '@chakra-ui/react';
 
-import {
-  AlertCircleIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-} from '@/components/Icon';
+import { AlertCircleIcon, ChevronDownIcon } from '@/components/Icon';
+import { IconSwap } from '@/components/IconSwap';
 import { Subtext } from '@/components/Typography';
 
 export type CollapsibleSectionProps = StackProps & {
@@ -82,10 +79,12 @@ export function CollapsibleSection({
           <Box color="fg.muted" display="flex" alignItems="center">
             {showErrorGlyph ? (
               <AlertCircleIcon boxSize="xs" color="danger.fg" />
-            ) : expanded ? (
-              <ChevronUpIcon boxSize="xs" />
             ) : (
-              <ChevronDownIcon boxSize="xs" />
+              <IconSwap
+                swapped={expanded}
+                angle={180}
+                from={<ChevronDownIcon boxSize="xs" />}
+              />
             )}
           </Box>
         </HStack>

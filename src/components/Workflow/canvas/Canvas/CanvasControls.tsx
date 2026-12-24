@@ -19,6 +19,7 @@ import {
   PlusIcon,
   SitemapIcon,
 } from '@/components/Icon';
+import { IconSwap } from '@/components/IconSwap';
 import { Tooltip } from '@/components/Tooltip';
 
 import { useWorkflow, useWorkflowTranslate } from '../../WorkflowContext';
@@ -162,7 +163,12 @@ export function CanvasControls({
             onClick={onToggleInteractivity}
             aria-label={interactivityLabel}
           >
-            {isInteractive ? <LockOpenIcon /> : <LockIcon />}
+            <IconSwap
+              mode="crossfade"
+              swapped={!isInteractive}
+              from={<LockOpenIcon />}
+              to={<LockIcon />}
+            />
           </ControlButton>
         </Tooltip>
       )}
