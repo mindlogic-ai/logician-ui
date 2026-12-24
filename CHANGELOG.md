@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0-alpha.59
+
+### Patch Changes
+
+- 5ffc676: `SwapTransition` finishes its exit on time when its parent re-renders, or the key changes again, while the old content is leaving. Before, each update restarted the exit, so frequent updates kept the old content on screen.
+
 ## 5.0.0-alpha.58
 
 ### Minor Changes
