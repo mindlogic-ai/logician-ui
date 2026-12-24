@@ -6,6 +6,7 @@ import { noZoomOnFocus } from '@/theme/formControls';
 import { mergeCss } from '@/utils/mergeCss';
 
 import { CloseIcon } from '../Icon';
+import { growFromTrigger } from '../Menu/Menu.styles';
 import {
   comboboxClearTriggerStyles,
   contentStyles,
@@ -36,7 +37,9 @@ const Content = forwardRef<HTMLDivElement, ChakraCombobox.ContentProps>(
         // vanishes mid-keystroke with no exit at all. Same policy as Select.
         animationStyle="presence-anchored"
         {...props}
-        css={mergeCss(contentStyles, css)}
+        // Grows out of the input it opens under, like Menu — see
+        // `growFromTrigger`.
+        css={mergeCss(contentStyles, growFromTrigger, css)}
       />
     );
   }

@@ -36,3 +36,15 @@ export const swapOut: SystemStyleObject = {
 
 /** Matches `swapOut`'s duration — the JS timer and the CSS clock are one value. */
 export const SWAP_OUT_MS = 150;
+
+/**
+ * The blur the two halves run through when `blur` is on — a whole `filter`
+ * value, read as `--swap-blur` by the `swap-in-blur` / `swap-out-blur`
+ * keyframes, which `SwapTransition` switches to when `blur` is on.
+ *
+ * 4px: enough that the outgoing and incoming text never read as two words
+ * printed over each other mid-swap, small enough that the shape of the line
+ * stays put. Under reduced motion both halves are already instant, so the blur
+ * never shows.
+ */
+export const SWAP_BLUR = 'blur(4px)';

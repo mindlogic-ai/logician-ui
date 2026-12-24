@@ -2,7 +2,8 @@ import { Flex, Stack, Toast as ChakraToast } from '@chakra-ui/react';
 
 import { touchHitArea } from '@/utils/touchHitArea';
 
-import { actionStyles, closeButtonStyles } from './Toast.styles';
+import { cssList } from '../Button/Button.styles';
+import { actionStyles, closeButtonStyles, toastMotion } from './Toast.styles';
 import { ToastProps } from './Toast.types';
 import { ToastIcon } from './ToastIcon/ToastIcon';
 
@@ -22,6 +23,7 @@ export const Toast = ({
   status = 'neutral',
   onClose,
   action,
+  css,
   ...rest
 }: ToastProps) => (
   <ChakraToast.Root
@@ -31,6 +33,10 @@ export const Toast = ({
     boxShadow="lg"
     pointerEvents="auto"
     {...rest}
+    // Enter on `motion.base`, exit in half — see `toastMotion`. Composed, so a
+    // caller's own `css` (e.g. `useToast({ styles: { css } })`) adds to the
+    // motion instead of replacing it, and only wins where it says so.
+    css={cssList(toastMotion, css)}
   >
     <Flex align="center" gap={2}>
       {/* Custom icon based on status */}

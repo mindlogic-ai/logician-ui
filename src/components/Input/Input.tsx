@@ -4,16 +4,26 @@ import {
   forwardRef,
   KeyboardEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import { Input as ChakraInput, InputGroup } from '@chakra-ui/react';
+import {
+  Input as ChakraInput,
+  InputGroup,
+  mergeRefs,
+  useFieldContext,
+} from '@chakra-ui/react';
 
+import { useTranslate } from '@/hooks/useTranslate';
 import { noZoomOnFocus } from '@/theme/formControls';
 import { disabledControl } from '@/utils/disabledControl';
 import { formatNumber } from '@/utils/formatNumber';
 import { mergeCss } from '@/utils/mergeCss';
 
+import { CloseIcon } from '../Icon';
+import { IconButton } from '../IconButton';
+import { clearButtonHidden } from './Input.styles';
 import { InputProps } from './Input.types';
 
 // Helper function for unformatting numbers
@@ -77,6 +87,7 @@ export const Input = forwardRef(
       invalid,
       readOnly,
       borderColor,
+      onClear,
       css,
       ...rest
     }: InputProps,
@@ -87,6 +98,19 @@ export const Input = forwardRef(
     const isComposing = useRef(false);
     const cursorPosition = useRef<number | null>(null);
     const [shouldRestoreCursor, setShouldRestoreCursor] = useState(false);
+    const translate = useTranslate();
+    // Our own handle on the element, for the clear button to return focus to;
+    // the caller's `ref` may be a callback, which has no `.current` to read.
+    const inputRef = useRef<HTMLInputElement>(null);
+    // Memoised so the caller's callback ref is not detached and re-attached on
+    // every render.
+    const setRefs = useMemo(() => mergeRefs(ref, inputRef), [ref]);
+    // A surrounding `Field` (FieldRow, FormControl) can disable or lock the
+    // input through context without either prop reaching us; the × has to
+    // honour the same state the native input does.
+    const field = useFieldContext();
+    const isDisabled = !!(disabled || field?.disabled);
+    const isReadOnly = !!(readOnly || field?.readOnly);
 
     useEffect(() => {
       if (rightElementRef.current) {
@@ -295,6 +319,53 @@ export const Input = forwardRef(
       }
     };
 
+    // Uncontrolled fields start from `defaultValue`; `currentValue` only
+    // follows `value` until the first edit.
+    const shownValue = currentValue ?? rest.defaultValue;
+    const hasValue =
+      shownValue !== undefined &&
+      shownValue !== null &&
+      String(shownValue) !== '';
+    const canClear = !!onClear && hasValue && !isDisabled && !isReadOnly;
+
+    // Focus goes back to the field first, so a keyboard user who pressed the ×
+    // lands where they will type next; a pointer user never leaves it (the
+    // button refuses focus on mouse down).
+    const handleClear = () => {
+      if (!canClear) return;
+      inputRef.current?.focus();
+      setCurrentValue('');
+      onClear?.();
+    };
+
+    const clearButton = onClear ? (
+      <IconButton
+        size="xs"
+        variant="ghost"
+        aria-label={translate('clear') as string}
+        // Kept in the layout while empty so the text never reflows when the
+        // button appears; hidden from sight, pointer and keyboard instead.
+        aria-hidden={!canClear || undefined}
+        tabIndex={canClear ? undefined : -1}
+        css={canClear ? undefined : clearButtonHidden}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={handleClear}
+      >
+        <CloseIcon aria-hidden />
+      </IconButton>
+    ) : null;
+
+    const endElement =
+      clearButton || rightIcon ? (
+        <div
+          ref={rightElementRef}
+          style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+        >
+          {clearButton}
+          {rightIcon}
+        </div>
+      ) : undefined;
+
     // If maskNumber is true and type is number, we need to use text type
     // to allow for comma formatting
     const inputType = maskNumber && type === 'number' ? 'text' : type;
@@ -302,9 +373,7 @@ export const Input = forwardRef(
     return (
       <InputGroup
         startElement={leftIcon}
-        endElement={
-          rightIcon ? <div ref={rightElementRef}>{rightIcon}</div> : undefined
-        }
+        endElement={endElement}
         {...wrapperProps}
         // Chakra's InputElement defaults to `fg.muted`, darker than the
         // `border.control` outline. Icons without their own colour read `fg.icon`.
@@ -315,7 +384,7 @@ export const Input = forwardRef(
         endElementProps={{ color: 'fg.icon', ...wrapperProps?.endElementProps }}
       >
         <ChakraInput
-          ref={ref}
+          ref={setRefs}
           size={size}
           maxLength={maxLength}
           value={currentValue}

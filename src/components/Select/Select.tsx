@@ -5,6 +5,7 @@ import { useTranslate } from '@/hooks/useTranslate';
 import { mergeCss } from '@/utils/mergeCss';
 
 import { CloseIcon } from '../Icon';
+import { growFromTrigger } from '../Menu/Menu.styles';
 import {
   contentStyles,
   ghostTriggerStyles,
@@ -44,7 +45,9 @@ const Content = forwardRef<HTMLDivElement, ChakraSelect.ContentProps>(
         // read as the list being cut off rather than dismissed.
         animationStyle="presence-anchored"
         {...props}
-        css={mergeCss(contentStyles, css)}
+        // Grows out of the trigger it opens under, like Menu and Combobox —
+        // see `growFromTrigger`.
+        css={mergeCss(contentStyles, growFromTrigger, css)}
       />
     );
   }

@@ -1,0 +1,85 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/blocks';
+
+import { En, Ko, LangToggle } from '../../guidelines/_components/Lang';
+import * as IconSwapStories from './IconSwap.stories';
+
+<Meta of={IconSwapStories} name="Usage" />
+
+<LangToggle />
+
+<En>
+
+# IconSwap
+
+An icon that follows its control's state: one glyph turned in place
+(`rotate`), or two glyphs crossfading (`crossfade`).
+
+</En>
+
+<Ko>
+
+# IconSwap
+
+컨트롤 상태에 따라 아이콘이 바뀝니다. 글리프 하나를 제자리에서 돌리거나(`rotate`), 두
+글리프를 교차해서 바꿉니다(`crossfade`).
+
+</Ko>
+
+<Canvas of={IconSwapStories.Rotate} />
+
+<En>
+
+## When to use
+
+- A trigger whose icon says the opposite once it is open: the composer's attach
+  `+` turning into `×` (`rotate`, 135° by default; a chevron would be 180°).
+- A control that confirms in place: copy → check (`crossfade`).
+
+## When not to use
+
+- The two icons are rotations of each other → `rotate`, not `crossfade`. Two
+  half-transparent glyphs in the middle of a crossfade read as a glitch.
+- The icon changes with no state behind it (decoration) → leave it still.
+
+## Reduced motion and accessibility
+
+- With `prefers-reduced-motion: reduce` the icon swaps instantly.
+- The icon is `aria-hidden`. Label the `IconButton` around it for what it does
+  now — `aria-expanded` on a menu trigger, or a label that changes
+  ("복사" → "복사됨").
+- It renders one `<span>`, so it is valid inside a `<button>`, and changes
+  nothing about the `IconButton` it sits in.
+
+## Props
+
+</En>
+
+<Ko>
+
+## 언제 쓰나요
+
+- 열리면 아이콘이 반대 뜻이 되는 트리거: 입력창 첨부 버튼의 `+`가 `×`로 돌아갑니다
+  (`rotate`, 기본 135°, 셰브런이라면 180°).
+- 제자리에서 확인을 보여 주는 컨트롤: 복사 → 체크(`crossfade`).
+
+## 언제 쓰지 않나요
+
+- 두 아이콘이 서로 회전한 모양이라면 `crossfade`가 아니라 `rotate`를 씁니다. 교차하는
+  도중 반투명한 글리프 둘이 겹쳐 보이면 오류처럼 읽힙니다.
+- 상태 없이 장식으로 바뀌는 아이콘이라면 그냥 둡니다.
+
+## 동작 줄이기와 접근성
+
+- `prefers-reduced-motion: reduce`에서는 아이콘이 즉시 바뀝니다.
+- 아이콘은 `aria-hidden`입니다. 감싸는 `IconButton`에 지금 하는 일을 이름으로 붙입니다.
+  메뉴 트리거라면 `aria-expanded`, 아니면 바뀌는 레이블("복사" → "복사됨").
+- `<span>` 하나를 그리므로 `<button>` 안에 넣어도 되고, 감싸는 `IconButton`은 그대로입니다.
+
+## 속성
+
+</Ko>
+
+<ArgTypes
+  of={IconSwapStories}
+  include={['swapped', 'from', 'to', 'mode', 'angle']}
+/>

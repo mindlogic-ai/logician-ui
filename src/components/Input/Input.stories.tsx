@@ -437,3 +437,31 @@ export const UsageTokens: Story = {
     />
   ),
 };
+
+/**
+ * `onClear`: a × appears while the field has a value. Pressing it empties
+ * the field at once, calls `onClear` and leaves focus in the field.
+ */
+export const Clearable: Story = {
+  render: () => {
+    const [value, setValue] = useState('3분기 매출 보고서');
+
+    return (
+      <Stack gap={3} maxW="320px">
+        <Input
+          aria-label="대화 검색"
+          placeholder="대화 검색"
+          leftIcon={<SearchIcon />}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onClear={() => setValue('')}
+        />
+        <Box>
+          <button type="button" onClick={() => setValue('3분기 매출 보고서')}>
+            다시 채우기
+          </button>
+        </Box>
+      </Stack>
+    );
+  },
+};

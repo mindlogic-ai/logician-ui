@@ -1,5 +1,6 @@
 // Core Components
 export * from './components/Accordion';
+export * from './components/ActivityBorder';
 export * from './components/Appear';
 export * from './components/Avatar';
 export * from './components/Badge';
@@ -16,6 +17,7 @@ export * from './components/Collapsible';
 export * from './components/ColorMode';
 export * from './components/Confetti';
 export * from './components/Container';
+export * from './components/ContentSwap';
 export * from './components/CopyableCode';
 export * from './components/CornerBadge';
 export * from './components/CountBadge';
@@ -40,6 +42,7 @@ export * from './components/FormLabel';
 // Icon Components (wrapper only, individual icons available via @mindlogic-ai/logician-ui/icons)
 export type { IconProps } from './components/Icon/_utils/createIcon';
 export * from './components/IconButton';
+export * from './components/IconSwap';
 
 // Icon Utilities
 export type {
@@ -90,8 +93,10 @@ export * from './components/SegmentedControl';
 export * from './components/SegmentedProgressBar';
 export * from './components/Select';
 export * from './components/Shake';
+export * from './components/ShimmerText';
 export * from './components/Slider';
 export * from './components/Spinner';
+export * from './components/SuccessMark';
 export * from './components/SwapTransition';
 export * from './components/Switch';
 

@@ -95,16 +95,21 @@ CSS transitions need a before-value to interpolate from, so they cannot animate
 something that did not exist a moment ago, and cannot be replayed on demand.
 That is what these are for.
 
-| Component        | For                                                  |
-| ---------------- | ---------------------------------------------------- |
-| `Pulse`          | A value just landed — pop once                       |
-| `Shake`          | Refusal. Never use it for emphasis                   |
-| `Appear`         | One element entering on mount                        |
-| `Reveal`         | A block opening underneath what is being read        |
-| `FlyTo`          | This went there — a ghost between two measured rects |
-| `Confetti`       | One celebratory burst                                |
-| `CountUp`        | A number rising                                      |
-| `SwapTransition` | Content being replaced — steps, records              |
+| Component        | For                                                      |
+| ---------------- | -------------------------------------------------------- |
+| `Pulse`          | A value just landed — pop once                           |
+| `Shake`          | Refusal. Never use it for emphasis                       |
+| `Appear`         | One element entering on mount                            |
+| `Reveal`         | A block opening underneath what is being read            |
+| `FlyTo`          | This went there — a ghost between two measured rects     |
+| `Confetti`       | One celebratory burst                                    |
+| `CountUp`        | A number rising                                          |
+| `SwapTransition` | Content being replaced — steps, records (`axis`, `blur`) |
+| `ShimmerText`    | The one status line that is still working                |
+| `IconSwap`       | An icon following its control's state (+ → ×)            |
+| `SuccessMark`    | An inline "done" next to the control, announced          |
+| `ContentSwap`    | Placeholder → loaded content (owns no skeleton)          |
+| `ActivityBorder` | The one long-running surface — one per screen            |
 
 `Pulse` and `Shake` replay when `trigger` **changes**, and never on first render
 (a counter that mounts at 12 has not just become 12).
@@ -115,7 +120,12 @@ the element can close, use `presence`; if siblings arrive with it, `stagger`.
 Each wraps differently, so check its TSDoc before putting one inside a `<tr>` or
 an Ark part that walks its own children: `Pulse` / `Shake` / `Appear` add one
 `div`, `Reveal` / `SwapTransition` add two, `FlyTo` portals, `Confetti` is an
-overlay, `CountUp` is the `<span>` itself.
+overlay, `CountUp` / `ShimmerText` / `IconSwap` / `SuccessMark` are a `<span>`,
+`ContentSwap` / `ActivityBorder` are one `div` that takes your props.
+
+**Blur budget.** `SwapTransition blur`, `ContentSwap` and `ShimmerText` are one
+element at a time — never per list row. A blur or a background sweep is a
+paint per frame, and per row it is one per row for the same picture.
 
 ### Raw values — the escape hatch
 

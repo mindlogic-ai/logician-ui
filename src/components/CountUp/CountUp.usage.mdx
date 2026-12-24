@@ -103,5 +103,42 @@ landed.
 
 <ArgTypes
   of={CountUpStories}
-  include={['to', 'from', 'durationMs', 'delayMs', 'format', 'onEnd']}
+  include={['to', 'from', 'mode', 'durationMs', 'delayMs', 'format', 'onEnd']}
 />
+
+<En>
+
+## Only the changed digits — `mode="digits"`
+
+`mode="digits"` shows the new value at once, and only the digits that changed
+drop into place (`motion.slow` · `overshoot`, from 60% below with a 2px blur),
+right to left, 35ms apart. It suits a balance that jumps by a round amount —
+12,480 → 32,480 moves one digit where a count would roll all five — and a
+number that changes often. `format` is kept, and `tabular-nums` keeps the width
+still. `durationMs` applies to the default `tween` mode only.
+
+The whole number is rendered once more in a visually hidden span and the
+per-digit spans are hidden from assistive tech, so a screen reader reads
+"32,480", not one digit at a time. Under reduced motion the changed digits
+fade in where they stand.
+
+</En>
+
+<Ko>
+
+## 바뀐 자리만 — `mode="digits"`
+
+`mode="digits"`는 새 값을 바로 보여 주고, 바뀐 자리만 아래 60%에서 2px 블러와 함께
+올라와 자리를 잡습니다(`motion.slow` · `overshoot`). 오른쪽부터 35ms 간격입니다. 딱
+떨어지는 금액만큼 뛰는 잔액에 맞습니다. 12,480 → 32,480은 카운트라면 다섯 자리를 다
+굴리지만 여기서는 한 자리만 움직입니다. 자주 바뀌는 숫자에도 맞습니다. `format`은
+그대로 쓰고, `tabular-nums`라 폭이 흔들리지 않습니다. `durationMs`는 기본 `tween`
+모드에만 적용됩니다.
+
+전체 숫자를 한 번 더 시각적으로 숨긴 span에 넣고 자리별 span은 보조 기술에서 숨기므로,
+스크린 리더는 한 자리씩이 아니라 "32,480"으로 읽습니다. 동작 줄이기에서는 바뀐 자리가
+제자리에서 페이드로 나타납니다.
+
+</Ko>
+
+<Canvas of={CountUpStories.Digits} />

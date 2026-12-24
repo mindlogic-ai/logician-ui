@@ -6,7 +6,8 @@ import { useTranslate } from '@/hooks/useTranslate';
 import { mergeCss } from '@/utils/mergeCss';
 
 import { polymorphic } from '../../types/polymorphic';
-import { seeMoreButtonStyles } from './SeeMoreButton.styles';
+import { cssList } from '../Button/Button.styles';
+import { seeMoreArrowNudge, seeMoreButtonStyles } from './SeeMoreButton.styles';
 import { SeeMoreButtonOwnProps } from './SeeMoreButton.types';
 
 /**
@@ -22,6 +23,7 @@ const SeeMoreButtonImpl = ({
   currentCount,
   maxCount,
   _disabled: disabledProp,
+  css,
   ...rest
 }: SeeMoreButtonOwnProps) => {
   const translate = useTranslate();
@@ -33,6 +35,8 @@ const SeeMoreButtonImpl = ({
       // Merged so a call site's `_disabled` cannot drop the hairline.
       _disabled={mergeCss(seeMoreButtonStyles._disabled, disabledProp)}
       {...rest}
+      // The arrow nudge first, so a call site's own `css` still wins.
+      css={cssList(seeMoreArrowNudge, css)}
     >
       {translate('see_more')} ({currentCount}/{maxCount}){' '}
       <ChevronDownIcon color="inherit" />

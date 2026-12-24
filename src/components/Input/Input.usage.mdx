@@ -68,8 +68,36 @@ A single-line text field: names, email addresses, amounts, search terms.
     'invalid',
     'leftIcon',
     'rightIcon',
+    'onClear',
   ]}
 />
+
+<En>
+
+## A clear button — `onClear`
+
+Pass `onClear` and a × appears at the end of the field while it has a value,
+labelled with the `clear` translation ("지우기"). Pressing it empties the field
+at once, calls `onClear` — reset your value there — and leaves focus in the
+field. The button keeps its space while the field is empty (hidden
+and out of the tab order), so the text does not reflow when it appears. It is
+not shown on a `disabled` or `readOnly` field.
+
+</En>
+
+<Ko>
+
+## 지우기 버튼 — `onClear`
+
+`onClear`를 넘기면 값이 있는 동안 입력란 끝에 ×가 나타납니다. 레이블은 `clear` 번역
+("지우기")입니다. 누르면 바로 비워지고 `onClear`를 부르며(값은 여기서 비웁니다) 초점은
+입력란에 남습니다. 입력란이 비어 있어도 버튼 자리는 남겨 두므로
+(보이지 않고 탭 순서에서도 빠짐) 버튼이 나타날 때 글자가 밀리지 않습니다. `disabled`나
+`readOnly`인 입력란에는 나타나지 않습니다.
+
+</Ko>
+
+<Canvas of={InputStories.Clearable} />
 
 <En>
 

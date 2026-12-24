@@ -17,4 +17,10 @@ export interface InputProps extends ChakraInputProps {
   noSpaces?: boolean;
   /** Controls invalid visual state */
   invalid?: boolean;
+  /**
+   * Shows a × button at the end of the field while it has a value. Pressing it
+   * empties the field and calls this — reset your value here — and leaves
+   * focus in the field. Not shown while `disabled` or `readOnly`. Labelled with the `clear` translation ("지우기").
+   */
+  onClear?: () => void;
 }

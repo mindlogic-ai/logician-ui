@@ -226,3 +226,46 @@ export const CallSiteShapes: Story = {
     );
   },
 };
+
+const STATUS = ['웹 검색 중', '문서 읽는 중', '답변 작성 중'];
+
+/**
+ * `axis="y"` with a small `distance` and `blur`: one line of text turning into
+ * the next in place — the chat status line. Blur budget: one element at a
+ * time, never per list row.
+ */
+export const VerticalBlur: Story = {
+  render: () => {
+    const [i, setI] = useState(0);
+    const [blur, setBlur] = useState(true);
+
+    return (
+      <Stack gap={4} align="flex-start">
+        <HStack gap={2}>
+          <Button
+            size="xs"
+            onClick={() => setI((n) => (n + 1) % STATUS.length)}
+          >
+            다음 상태
+          </Button>
+          <Button
+            size="xs"
+            variant="secondary"
+            onClick={() => setBlur((b) => !b)}
+          >
+            blur {blur ? '끄기' : '켜기'}
+          </Button>
+        </HStack>
+        <SwapTransition transitionKey={i} axis="y" distance={4} blur={blur}>
+          <Text fontWeight="500" color="fg.subtle" mb={0}>
+            {STATUS[i]}
+          </Text>
+        </SwapTransition>
+        <Subtext color="fg.muted" mb={0}>
+          axis=&quot;y&quot; distance={'{4}'} blur — 나갈 때 위로 4px, 들어올 때
+          아래에서 4px, 둘 다 4px 블러를 지나갑니다.
+        </Subtext>
+      </Stack>
+    );
+  },
+};

@@ -1,0 +1,90 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/blocks';
+
+import { En, Ko, LangToggle } from '../../guidelines/_components/Lang';
+import * as ContentSwapStories from './ContentSwap.stories';
+
+<Meta of={ContentSwapStories} name="Usage" />
+
+<LangToggle />
+
+<En>
+
+# ContentSwap
+
+Hands over from a loading placeholder to the content it stood in for: the
+placeholder fades out, then the content comes in, sharpening from a 3px blur.
+It does not draw a skeleton — pass your own as `fallback`.
+
+</En>
+
+<Ko>
+
+# ContentSwap
+
+로딩 자리표시에서 실제 내용으로 넘겨 줍니다. 자리표시가 빠진 뒤 내용이 3px 블러에서
+또렷해지며 들어옵니다. 스켈레톤은 그리지 않습니다. 앱의 스켈레톤을 `fallback`으로
+넘깁니다.
+
+</Ko>
+
+<Canvas of={ContentSwapStories.Default} />
+
+<En>
+
+## When to use
+
+- A list or panel that shows a skeleton while its query loads: the sidebar
+  session list, ⌘K search results, the share modal.
+
+## When not to use
+
+- One piece of loaded content replaces another → `SwapTransition`.
+- The data is usually cached → it still works, and shows no motion when
+  `loading` is `false` on mount; there is no need to branch around it.
+
+## Blur budget
+
+**Wrap the whole list or panel, never each row.** The blur is one filter pass
+on one container; per row it is one per row, for the same picture.
+
+## Reduced motion and accessibility
+
+- With `prefers-reduced-motion: reduce` the placeholder is replaced by the
+  content in place, with no fade and no wait.
+- While `loading` the box carries `aria-busy="true"`.
+- ContentSwap renders one `div`, and every prop you pass lands on it.
+
+## Props
+
+</En>
+
+<Ko>
+
+## 언제 쓰나요
+
+- 쿼리를 불러오는 동안 스켈레톤을 보여 주는 목록이나 패널: 사이드바 대화 목록, ⌘K 검색
+  결과, 공유 모달.
+
+## 언제 쓰지 않나요
+
+- 불러온 내용이 다른 내용으로 바뀐다면 `SwapTransition`을 씁니다.
+- 데이터가 대부분 캐시돼 있어도 그대로 쓰면 됩니다. 마운트할 때 `loading`이 `false`면
+  움직이지 않으므로 따로 분기하지 않아도 됩니다.
+
+## 블러 예산
+
+**목록이나 패널 전체를 감싸고, 행마다 감싸지 않습니다.** 블러는 컨테이너 하나에 한 번
+그리는 필터입니다. 행마다 감싸면 같은 그림을 행 수만큼 그립니다.
+
+## 동작 줄이기와 접근성
+
+- `prefers-reduced-motion: reduce`에서는 자리표시가 페이드도, 기다림도 없이 내용으로
+  바뀝니다.
+- `loading`인 동안 감싸는 요소에 `aria-busy="true"`가 붙습니다.
+- ContentSwap은 `div` 하나를 그리고, 넘긴 속성은 모두 그 요소에 붙습니다.
+
+## 속성
+
+</Ko>
+
+<ArgTypes of={ContentSwapStories} include={['loading', 'fallback']} />
