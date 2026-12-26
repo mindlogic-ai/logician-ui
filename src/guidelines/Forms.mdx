@@ -19,17 +19,17 @@ themselves (`FieldRow`, `FormSection`, `FormModalFooter`) are on
 
 Count the options, then look at how much each one needs to say.
 
-| The answer is | Options | Use |
-| --- | --- | --- |
-| One of a few short words | 2–5, on one line | `SegmentedControl` |
-| One of a few names | 2–7, may wrap | `RadioGroup` with each `Radio` drawn as a `Tag` |
-| One of a few that need explaining | 2–7 | `Radio` with a line of text under each |
-| One of a long list | 8 or more | `SelectField`; `ComboboxField` when people search it |
-| Several, or an optional pick that can be undone | 2–7 | `Tag as="button"` with `selected` |
-| Several of a long list | 8 or more | `Combobox` or `Select` with the picked items shown as tags |
-| On or off, applied at once | – | `Switch` |
-| Agreed or not, sent with the form | – | `Checkbox` |
-| A date | – | `SingleDatePicker`, next to presets such as 7 days or 30 days |
+| The answer is                                   | Options          | Use                                                           |
+| ----------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| One of a few short words                        | 2–5, on one line | `SegmentedControl`                                            |
+| One of a few names                              | 2–7, may wrap    | `RadioGroup` with each `Radio` drawn as a `Tag`               |
+| One of a few that need explaining               | 2–7              | `Radio` with a line of text under each                        |
+| One of a long list                              | 8 or more        | `SelectField`; `ComboboxField` when people search it          |
+| Several, or an optional pick that can be undone | 2–7              | `Tag as="button"` with `selected`                             |
+| Several of a long list                          | 8 or more        | `Combobox` or `Select` with the picked items shown as tags    |
+| On or off, applied at once                      | –                | `Switch`                                                      |
+| Agreed or not, sent with the form               | –                | `Checkbox`                                                    |
+| A date                                          | –                | `SingleDatePicker`, next to presets such as 7 days or 30 days |
 
 If the list comes from data, let its length decide: chips up to seven, a
 dropdown above that. In FactChat `OptionPicker` does this.
@@ -50,17 +50,17 @@ or grow, and a value in a detail panel that saves when it is picked.
 
 선택지가 몇 개인지 세고, 선택지마다 설명이 얼마나 필요한지 봅니다.
 
-| 답 | 선택지 | 컨트롤 |
-| --- | --- | --- |
-| 짧은 낱말 중 하나 | 2~5개, 한 줄 | `SegmentedControl` |
-| 이름 몇 개 중 하나 | 2~7개, 줄바꿈 가능 | `RadioGroup` 안에 `Tag` 모양으로 그린 `Radio` |
-| 설명이 필요한 것 중 하나 | 2~7개 | 선택지마다 한 줄 설명을 붙인 `Radio` |
-| 긴 목록 중 하나 | 8개 이상 | `SelectField`, 이름으로 찾는 목록이면 `ComboboxField` |
-| 여러 개, 또는 골랐다가 취소할 수 있는 선택 항목 | 2~7개 | `selected`를 넘긴 `Tag as="button"` |
-| 긴 목록에서 여러 개 | 8개 이상 | 고른 항목을 태그로 보여 주는 `Combobox`나 `Select` |
-| 바로 적용되는 켜고 끄기 | – | `Switch` |
-| 폼과 함께 보내는 동의 | – | `Checkbox` |
-| 날짜 | – | 7일, 30일 같은 기본 선택지 옆에 `SingleDatePicker` |
+| 답                                              | 선택지             | 컨트롤                                                |
+| ----------------------------------------------- | ------------------ | ----------------------------------------------------- |
+| 짧은 낱말 중 하나                               | 2~5개, 한 줄       | `SegmentedControl`                                    |
+| 이름 몇 개 중 하나                              | 2~7개, 줄바꿈 가능 | `RadioGroup` 안에 `Tag` 모양으로 그린 `Radio`         |
+| 설명이 필요한 것 중 하나                        | 2~7개              | 선택지마다 한 줄 설명을 붙인 `Radio`                  |
+| 긴 목록 중 하나                                 | 8개 이상           | `SelectField`, 이름으로 찾는 목록이면 `ComboboxField` |
+| 여러 개, 또는 골랐다가 취소할 수 있는 선택 항목 | 2~7개              | `selected`를 넘긴 `Tag as="button"`                   |
+| 긴 목록에서 여러 개                             | 8개 이상           | 고른 항목을 태그로 보여 주는 `Combobox`나 `Select`    |
+| 바로 적용되는 켜고 끄기                         | –                  | `Switch`                                              |
+| 폼과 함께 보내는 동의                           | –                  | `Checkbox`                                            |
+| 날짜                                            | –                  | 7일, 30일 같은 기본 선택지 옆에 `SingleDatePicker`    |
 
 목록을 데이터에서 받아 온다면 개수에 맡깁니다. 7개까지는 칩, 그보다 많으면
 드롭다운입니다. FactChat에서는 `OptionPicker`가 이 일을 합니다.
@@ -106,15 +106,15 @@ A label is a **noun** when it names a fact: name, email, password, URL. It is a
 **question** when the noun leaves the reader asking "which?", "whose?" or "for
 what?". These are from FactChat:
 
-| Before | After | What the noun left out |
-| --- | --- | --- |
-| Action (동작) | What should happen to connections that match? | whose action |
-| Match by (대상) | How should connections be matched? | it read as a person |
-| Usage reset (사용량 초기화) | When should usage reset? | it read as a button |
-| Metric (측정 기준) | Which activity should be counted? | jargon |
-| Expires on (만료일) | How long should this rule apply? | the options are durations |
-| Reason (사유) | Why is this exception needed? | the reason for what |
-| Name, Email, URL | unchanged | nothing |
+| Before                      | After                                         | What the noun left out    |
+| --------------------------- | --------------------------------------------- | ------------------------- |
+| Action (동작)               | What should happen to connections that match? | whose action              |
+| Match by (대상)             | How should connections be matched?            | it read as a person       |
+| Usage reset (사용량 초기화) | When should usage reset?                      | it read as a button       |
+| Metric (측정 기준)          | Which activity should be counted?             | jargon                    |
+| Expires on (만료일)         | How long should this rule apply?              | the options are durations |
+| Reason (사유)               | Why is this exception needed?                 | the reason for what       |
+| Name, Email, URL            | unchanged                                     | nothing                   |
 
 - One short question, ending in a question mark. No "Please".
 - Filters, table headers, toolbars and read-only rows keep nouns.
@@ -133,15 +133,15 @@ what?". These are from FactChat:
 이름, 이메일, 비밀번호, URL처럼 사실을 적는 칸은 **명사**로 씁니다. 명사만 보고 "어떤
 것?", "누구의?", "무엇 때문에?"가 남으면 **질문**으로 씁니다. FactChat에서 바꾼 예입니다.
 
-| 전 | 후 | 명사만으로 모자랐던 점 |
-| --- | --- | --- |
-| 동작 | 이 규칙에 맞는 접속을 어떻게 할까요? | 무엇의 동작인지 |
-| 대상 | 무엇을 기준으로 구분할까요? | 사람을 가리키는 말로 읽힘 |
-| 사용량 초기화 | 사용량을 언제 초기화할까요? | 누르면 초기화되는 버튼으로 읽힘 |
-| 측정 기준 | 어떤 활동을 셀까요? | 낯선 용어 |
-| 만료일 | 언제까지 적용할까요? | 선택지는 날짜가 아니라 기간 |
-| 사유 | 이 예외가 왜 필요한가요? | 무엇에 대한 사유인지 |
-| 이름, 이메일, URL | 그대로 | 없음 |
+| 전                | 후                                   | 명사만으로 모자랐던 점          |
+| ----------------- | ------------------------------------ | ------------------------------- |
+| 동작              | 이 규칙에 맞는 접속을 어떻게 할까요? | 무엇의 동작인지                 |
+| 대상              | 무엇을 기준으로 구분할까요?          | 사람을 가리키는 말로 읽힘       |
+| 사용량 초기화     | 사용량을 언제 초기화할까요?          | 누르면 초기화되는 버튼으로 읽힘 |
+| 측정 기준         | 어떤 활동을 셀까요?                  | 낯선 용어                       |
+| 만료일            | 언제까지 적용할까요?                 | 선택지는 날짜가 아니라 기간     |
+| 사유              | 이 예외가 왜 필요한가요?             | 무엇에 대한 사유인지            |
+| 이름, 이메일, URL | 그대로                               | 없음                            |
 
 - 짧은 질문 하나로 쓰고 물음표로 끝냅니다. "~해 주세요"는 쓰지 않습니다.
 - 필터, 표 머리글, 툴바, 읽기 전용 행은 명사로 둡니다.
@@ -171,12 +171,12 @@ what?". These are from FactChat:
 
 ## Label, placeholder, helper text
 
-| Text | Says | When |
-| --- | --- | --- |
-| Label | What is asked | Always, above the control |
-| Placeholder | One example: `name@company.com`, `e.g. Busan office` | When the format is not obvious |
-| Helper text | A limit or a result the label cannot hold | Only if leaving it out causes a mistake |
-| Error | How to fix it | In place of the helper text |
+| Text        | Says                                                 | When                                    |
+| ----------- | ---------------------------------------------------- | --------------------------------------- |
+| Label       | What is asked                                        | Always, above the control               |
+| Placeholder | One example: `name@company.com`, `e.g. Busan office` | When the format is not obvious          |
+| Helper text | A limit or a result the label cannot hold            | Only if leaving it out causes a mistake |
+| Error       | How to fix it                                        | In place of the helper text             |
 
 ## Required, optional, defaults
 
@@ -252,12 +252,12 @@ what?". These are from FactChat:
 
 ## 라벨, 플레이스홀더, 도움말
 
-| 문구 | 하는 말 | 언제 |
-| --- | --- | --- |
-| 라벨 | 무엇을 묻는지 | 항상, 컨트롤 위에 |
+| 문구         | 하는 말                                                 | 언제                         |
+| ------------ | ------------------------------------------------------- | ---------------------------- |
+| 라벨         | 무엇을 묻는지                                           | 항상, 컨트롤 위에            |
 | 플레이스홀더 | 예시 하나: `name@company.com`, `예: 부산 지사에서 접속` | 형식이 바로 떠오르지 않을 때 |
-| 도움말 | 라벨에 담지 못한 제한이나 결과 | 없으면 실수가 생길 때만 |
-| 오류 | 고치는 방법 | 도움말 자리에 |
+| 도움말       | 라벨에 담지 못한 제한이나 결과                          | 없으면 실수가 생길 때만      |
+| 오류         | 고치는 방법                                             | 도움말 자리에                |
 
 ## 필수, 선택, 기본값
 
