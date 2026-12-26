@@ -27,17 +27,17 @@ const ACTIONS = [
 ];
 
 /** A 44px target under a finger, whatever size the chip is drawn at. */
-const touchTarget = { '@media (pointer: coarse)': { minHeight: '44px' } };
+const touchTarget = {
+  '@media (pointer: coarse)': {
+    minHeight: '44px',
+    minWidth: '44px',
+    justifyContent: 'center',
+  },
+};
 
 const CYCLES = ['매월', '매주', '분기마다', '학기마다', '초기화 안 함'];
 
-const REASONS = [
-  '사실과 다름',
-  '질문을 이해하지 못함',
-  '출처가 없음',
-  '너무 김',
-  '느림',
-];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
 /** Two short answers, both in view, under a question that says what is decided. */
 export const DoShowOptions: Story = {
@@ -112,27 +112,27 @@ export const DoChips: Story = {
 /** Several answers: chips that press on and off, so the picked ones stay in view. */
 export const DoSeveral: Story = {
   render: function DoSeveral() {
-    const label = '어떤 점이 아쉬웠나요? (선택)';
-    const [values, setValues] = useState(['출처가 없음', '느림']);
+    const label = '무슨 요일에 보낼까요?';
+    const [values, setValues] = useState(['월', '목']);
     return (
       <FieldRow label={label}>
         <Flex role="group" aria-label={label} gap={2} flexWrap="wrap">
-          {REASONS.map((reason) => (
+          {DAYS.map((day) => (
             <Tag
-              key={reason}
+              key={day}
               as="button"
               size="sm"
               css={touchTarget}
-              selected={values.includes(reason)}
+              selected={values.includes(day)}
               onClick={() =>
                 setValues((current) =>
-                  current.includes(reason)
-                    ? current.filter((value) => value !== reason)
-                    : [...current, reason]
+                  current.includes(day)
+                    ? current.filter((value) => value !== day)
+                    : [...current, day]
                 )
               }
             >
-              {reason}
+              {day}
             </Tag>
           ))}
         </Flex>
