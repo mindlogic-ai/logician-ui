@@ -25,8 +25,8 @@ parts for building your own.
 
 ## When to use
 
-- Five or more options, or options that would crowd the page if shown at once:
-  a language, a model, a role.
+- Eight or more options in a form: a language, a model, a department.
+- Filters, sort order, page size and toolbars, at any length.
 - A setting in a dense list where each row ends in a choice: `SelectField`
   with `variant="ghost"`.
 - A list the user searches by name, such as groups or members:
@@ -34,8 +34,9 @@ parts for building your own.
 
 ## When not to use
 
-- Two to four options that fit on screen → `Radio`, so the user sees every
-  option without opening anything. A single on/off → `Switch` or `Checkbox`.
+- Two to seven options in a form → `SegmentedControl`, `Radio` or chips, so the
+  user sees every option without opening anything (**Guidelines / Forms**). A
+  single on/off → `Switch` or `Checkbox`.
 - Switching the view of the same content → `SegmentedControl` or `Tabs`.
 - Running an action (Rename, Delete) → `Menu`. A select holds a value; a menu
   does something.
@@ -62,14 +63,16 @@ parts for building your own.
 
 ## 언제 쓰나요
 
-- 선택지가 다섯 개 이상이거나, 한꺼번에 보이면 화면이 복잡해질 때: 언어, 모델, 역할.
+- 폼에서 선택지가 여덟 개 이상일 때: 언어, 모델, 부서.
+- 필터, 정렬, 페이지 크기, 툴바. 개수와 관계없이 씁니다.
 - 행마다 끝에 선택이 하나씩 있는 촘촘한 설정 목록: `variant="ghost"`인 `SelectField`.
 - 이름으로 찾는 목록(그룹, 멤버): `ComboboxField`.
 
 ## 언제 쓰지 않나요
 
-- 화면에 다 들어가는 두세 개의 선택지는 `Radio`를 씁니다. 아무것도 열지 않고 모든
-  선택지를 볼 수 있습니다. 켜고 끄는 값 하나는 `Switch`나 `Checkbox`를 씁니다.
+- 폼의 선택지가 두 개에서 일곱 개면 `SegmentedControl`, `Radio`, 칩 중에서 고릅니다.
+  열지 않고 모든 선택지를 볼 수 있습니다(**Guidelines / Forms**). 켜고 끄는 값 하나는
+  `Switch`나 `Checkbox`를 씁니다.
 - 같은 내용의 보기 방식을 바꿀 때는 `SegmentedControl`이나 `Tabs`를 씁니다.
 - 이름 바꾸기, 삭제 같은 동작은 `Menu`를 씁니다. 셀렉트는 값을 담고, 메뉴는 일을
   합니다.
