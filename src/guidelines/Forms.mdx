@@ -119,7 +119,7 @@ what?". These are from FactChat:
 - One short question, ending in a question mark. No "Please".
 - Filters, table headers, toolbars and read-only rows keep nouns.
 - When a label becomes a question, delete the helper line that repeated it.
-- If an error or a menu reuses the label ("{label} is required"), give the
+- If an error or a menu reuses the label (`{label} is required`), give the
   question its own translation key, or the sentence breaks.
 - Write each language on its own. Korean ends in ~할까요? when the reader
   decides, ~나요? when they tell us something.
@@ -146,7 +146,7 @@ what?". These are from FactChat:
 - 짧은 질문 하나로 쓰고 물음표로 끝냅니다. "~해 주세요"는 쓰지 않습니다.
 - 필터, 표 머리글, 툴바, 읽기 전용 행은 명사로 둡니다.
 - 라벨을 질문으로 바꾸면 같은 말을 되풀이하던 도움말은 지웁니다.
-- 오류 문구가 라벨을 가져다 쓴다면("{label}을 입력해 주세요") 질문에는 번역 키를 따로
+- 오류 문구가 라벨을 가져다 쓴다면(`{label}을 입력해 주세요`) 질문에는 번역 키를 따로
   만듭니다. 그러지 않으면 문장이 깨집니다.
 - 언어마다 따로 씁니다. 읽는 사람이 정하는 것이면 ~할까요?, 알려 주는 것이면 ~나요?로
   끝냅니다.
@@ -207,7 +207,8 @@ what?". These are from FactChat:
 
 - Check at 390px and at a short height. Options wrap or scroll inside the
   field; the page never scrolls sideways.
-- A control is 44px tall under a finger (`pointer: coarse`).
+- Under a finger (`pointer: coarse`) every option has a 44px target, even when it
+  is drawn smaller.
 - Do not autofocus a text field on touch. The keyboard covers the form.
 - Use `type` and `inputMode` so the right keyboard opens.
 
@@ -288,7 +289,8 @@ what?". These are from FactChat:
 
 - 390px 폭과 낮은 높이에서 확인합니다. 선택지는 칸 안에서 줄바꿈되거나 스크롤되고,
   페이지가 옆으로 밀리지 않습니다.
-- 손가락으로 누르는 화면(`pointer: coarse`)에서 컨트롤 높이는 44px입니다.
+- 손가락으로 누르는 화면(`pointer: coarse`)에서는 선택지마다 누르는 영역이 44px입니다. 보이는
+  크기는 더 작아도 됩니다.
 - 터치 화면에서는 입력란에 자동으로 초점을 두지 않습니다. 키보드가 폼을 가립니다.
 - `type`과 `inputMode`를 정해 알맞은 키보드가 뜨게 합니다.
 
