@@ -49,6 +49,7 @@ export const DoShowOptions: Story = {
           aria-label="이 규칙에 맞는 접속을 어떻게 할까요?"
           size="sm"
           w="fit-content"
+          css={{ '& [data-part="item"]': touchTarget }}
           options={ACTIONS}
           value={value}
           onSelect={(next: string) => setValue(next)}
