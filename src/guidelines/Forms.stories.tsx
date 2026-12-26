@@ -21,9 +21,9 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
-const ACTIONS = [
-  { value: 'allow', label: '허용' },
-  { value: 'deny', label: '차단' },
+const TIMES = [
+  { value: 'now', label: '지금' },
+  { value: 'later', label: '예약' },
 ];
 
 /** A 44px target under a finger, whatever size the chip is drawn at. */
@@ -42,15 +42,15 @@ const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 /** Two short answers, both in view, under a question that says what is decided. */
 export const DoShowOptions: Story = {
   render: function DoShowOptions() {
-    const [value, setValue] = useState('allow');
+    const [value, setValue] = useState('now');
     return (
-      <FieldRow label="이 규칙에 맞는 접속을 어떻게 할까요?">
+      <FieldRow label="언제 보낼까요?">
         <SegmentedControl
-          aria-label="이 규칙에 맞는 접속을 어떻게 할까요?"
+          aria-label="언제 보낼까요?"
           size="sm"
           w="fit-content"
           css={{ '& [data-part="item"]': touchTarget }}
-          options={ACTIONS}
+          options={TIMES}
           value={value}
           onSelect={(next: string) => setValue(next)}
         />
@@ -62,11 +62,11 @@ export const DoShowOptions: Story = {
 /** The same two answers behind a click, under a noun that says too little. */
 export const DontHideOptions: Story = {
   render: function DontHideOptions() {
-    const [value, setValue] = useState<string | null>('allow');
+    const [value, setValue] = useState<string | null>('now');
     return (
       <SelectField
-        label="동작"
-        options={ACTIONS}
+        label="발송"
+        options={TIMES}
         value={value}
         onChange={setValue}
       />
