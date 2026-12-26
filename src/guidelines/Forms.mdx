@@ -183,7 +183,8 @@ what?". These are from FactChat:
 - Mark whichever is rarer. If most fields are required, put "(optional)" in the
   label of the others. Otherwise pass `required` and let the asterisk say it.
 - Preselect the usual answer when it is safe. Leave the group empty when a
-  wrong guess would cost money, open access or delete something.
+  wrong guess would cost money, open access or delete something. Use a required
+  `RadioGroup` for that: a `SegmentedControl` always has one option picked.
 - A radio group cannot be emptied. If "none" is a real answer, list it (선택 안
   함), or use chips that press off.
 
@@ -191,9 +192,56 @@ what?". These are from FactChat:
 
 - Check a field when the reader leaves it, and everything on submit. Not on
   each key press.
-- Pass `error` to `FieldRow`. It marks the control invalid and links the text.
+- Pass `error` to `FieldRow`. It marks an `Input` invalid and links the text.
+  Groups do not pick this up: give them `invalid` and `aria-describedby`
+  yourself, as in the example below.
 - Say what to do: "Pick a date after today", not "Invalid date".
 - If submit fails, keep what was typed and move focus to the first error.
+
+</En>
+
+<Ko>
+
+## 라벨, 플레이스홀더, 도움말
+
+| 문구         | 하는 말                                                 | 언제                         |
+| ------------ | ------------------------------------------------------- | ---------------------------- |
+| 라벨         | 무엇을 묻는지                                           | 항상, 컨트롤 위에            |
+| 플레이스홀더 | 예시 하나: `name@company.com`, `예: 부산 지사에서 접속` | 형식이 바로 떠오르지 않을 때 |
+| 도움말       | 라벨에 담지 못한 제한이나 결과                          | 없으면 실수가 생길 때만      |
+| 오류         | 고치는 방법                                             | 도움말 자리에                |
+
+## 필수, 선택, 기본값
+
+- 더 적은 쪽에 표시합니다. 대부분 필수라면 나머지 라벨에 "(선택)"을 붙이고, 아니라면
+  `required`를 넘겨 별표로 알립니다.
+- 흔히 고르는 답이 안전하면 미리 골라 둡니다. 잘못 골랐을 때 돈이 나가거나, 접근이
+  열리거나, 무언가 지워진다면 비워 둡니다. 이때는 `required`를 넘긴 `RadioGroup`을 씁니다.
+  `SegmentedControl`은 항상 하나가 골라져 있습니다.
+- 라디오는 한 번 고르면 비울 수 없습니다. "없음"도 답이라면 선택지로 넣거나(선택 안
+  함), 다시 눌러 끌 수 있는 칩을 씁니다.
+
+## 오류
+
+- 칸을 벗어날 때 그 칸을, 제출할 때 전체를 검사합니다. 글자를 칠 때마다 검사하지
+  않습니다.
+- `FieldRow`에 `error`를 넘깁니다. `Input`은 오류 상태로 바뀌고 문구도 연결됩니다.
+  묶음에는 자동으로 적용되지 않으니 아래 예시처럼 `invalid`와 `aria-describedby`를
+  직접 넘깁니다.
+- 고치는 방법을 적습니다. "날짜가 올바르지 않습니다"가 아니라 "내일 이후 날짜를 골라
+  주세요"입니다.
+- 제출에 실패하면 입력한 내용을 남기고 첫 오류로 초점을 옮깁니다.
+
+</Ko>
+
+<Canvas of={FormStories.DoLeaveEmpty} />
+<Verdict
+  kind="do"
+  en="Leave a choice that opens access empty and require an answer."
+  ko="접근을 여는 선택은 비워 두고 답을 받습니다."
+/>
+
+<En>
 
 ## Order and spacing
 
@@ -226,8 +274,9 @@ what?". These are from FactChat:
 ## Submit
 
 - The button names the action: "Save rule", not "OK".
-- Keep it enabled, and show errors on press. If it must be disabled, say why
-  in a tooltip and keep it focusable (`focusableWhenDisabled`).
+- Keep it enabled, and show errors on press. If it must be disabled
+  (`submitDisabled`), say why in text next to it. A tooltip works only on a
+  `Button` you render yourself with `focusableWhenDisabled`.
 - Pass `isSubmitting` to `FormModalFooter`. It blocks a second press.
 - Do not close the dialog until the server has answered.
 
@@ -250,33 +299,6 @@ what?". These are from FactChat:
 </En>
 
 <Ko>
-
-## 라벨, 플레이스홀더, 도움말
-
-| 문구         | 하는 말                                                 | 언제                         |
-| ------------ | ------------------------------------------------------- | ---------------------------- |
-| 라벨         | 무엇을 묻는지                                           | 항상, 컨트롤 위에            |
-| 플레이스홀더 | 예시 하나: `name@company.com`, `예: 부산 지사에서 접속` | 형식이 바로 떠오르지 않을 때 |
-| 도움말       | 라벨에 담지 못한 제한이나 결과                          | 없으면 실수가 생길 때만      |
-| 오류         | 고치는 방법                                             | 도움말 자리에                |
-
-## 필수, 선택, 기본값
-
-- 더 적은 쪽에 표시합니다. 대부분 필수라면 나머지 라벨에 "(선택)"을 붙이고, 아니라면
-  `required`를 넘겨 별표로 알립니다.
-- 흔히 고르는 답이 안전하면 미리 골라 둡니다. 잘못 골랐을 때 돈이 나가거나, 접근이
-  열리거나, 무언가 지워진다면 비워 둡니다.
-- 라디오는 한 번 고르면 비울 수 없습니다. "없음"도 답이라면 선택지로 넣거나(선택 안
-  함), 다시 눌러 끌 수 있는 칩을 씁니다.
-
-## 오류
-
-- 칸을 벗어날 때 그 칸을, 제출할 때 전체를 검사합니다. 글자를 칠 때마다 검사하지
-  않습니다.
-- `FieldRow`에 `error`를 넘깁니다. 컨트롤을 오류 상태로 바꾸고 문구를 연결해 줍니다.
-- 고치는 방법을 적습니다. "날짜가 올바르지 않습니다"가 아니라 "내일 이후 날짜를 골라
-  주세요"입니다.
-- 제출에 실패하면 입력한 내용을 남기고 첫 오류로 초점을 옮깁니다.
 
 ## 순서와 간격
 
@@ -306,8 +328,9 @@ what?". These are from FactChat:
 ## 제출
 
 - 버튼에는 하는 일을 적습니다. "확인"이 아니라 "규칙 저장"입니다.
-- 버튼은 켜 두고, 누르면 오류를 보여 줍니다. 꺼야 한다면 툴팁으로 이유를 알리고 초점은
-  갈 수 있게 둡니다(`focusableWhenDisabled`).
+- 버튼은 켜 두고, 누르면 오류를 보여 줍니다. 꺼야 한다면(`submitDisabled`) 이유를
+  옆에 글로 적습니다. 툴팁은 `focusableWhenDisabled`를 넘겨 직접 그린 `Button`에서만
+  쓸 수 있습니다.
 - `FormModalFooter`에 `isSubmitting`을 넘깁니다. 두 번 눌리는 것을 막아 줍니다.
 - 서버가 답하기 전에는 대화상자를 닫지 않습니다.
 

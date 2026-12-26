@@ -8,6 +8,7 @@ import { Radio, RadioGroup } from '@/components/Radio';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SelectField } from '@/components/Select';
 import { Tag } from '@/components/Tag';
+import { focusRing } from '@/utils/focusRing';
 
 /** The examples shown on **Guidelines / Forms**. */
 const meta = {
@@ -24,6 +25,9 @@ const ACTIONS = [
   { value: 'allow', label: '허용' },
   { value: 'deny', label: '차단' },
 ];
+
+/** A 44px target under a finger, whatever size the chip is drawn at. */
+const touchTarget = { '@media (pointer: coarse)': { minHeight: '44px' } };
 
 const CYCLES = ['매월', '매주', '분기마다', '학기마다', '초기화 안 함'];
 
@@ -59,14 +63,12 @@ export const DontHideOptions: Story = {
   render: function DontHideOptions() {
     const [value, setValue] = useState<string | null>('allow');
     return (
-      <FieldRow label="동작">
-        <SelectField
-          ariaLabel="동작"
-          options={ACTIONS}
-          value={value}
-          onChange={setValue}
-        />
-      </FieldRow>
+      <SelectField
+        label="동작"
+        options={ACTIONS}
+        value={value}
+        onChange={setValue}
+      />
     );
   },
 };
@@ -84,7 +86,15 @@ export const DoChips: Story = {
         >
           <Flex gap={2} flexWrap="wrap">
             {CYCLES.map((cycle) => (
-              <Radio key={cycle} value={cycle} mb={0} borderRadius="md">
+              // The hidden input takes the focus, so the ring goes on the item.
+              <Radio
+                key={cycle}
+                value={cycle}
+                mb={0}
+                borderRadius="md"
+                css={touchTarget}
+                {...focusRing}
+              >
                 <Radio.Text>
                   <Tag size="sm" selected={cycle === value} cursor="pointer">
                     {cycle}
@@ -112,6 +122,7 @@ export const DoSeveral: Story = {
               key={reason}
               as="button"
               size="sm"
+              css={touchTarget}
               selected={values.includes(reason)}
               onClick={() =>
                 setValues((current) =>
@@ -154,4 +165,49 @@ export const DontQuestionForFacts: Story = {
       <Input type="email" placeholder="이메일 주소를 입력해 주세요" />
     </FieldRow>
   ),
+};
+
+const AUDIENCES = [
+  { value: 'me', label: '나만' },
+  { value: 'members', label: '구성원 전체' },
+  { value: 'link', label: '링크가 있는 모든 사람' },
+];
+
+/** Nothing is picked for the reader, and the error is tied to the group by hand. */
+export const DoLeaveEmpty: Story = {
+  render: function DoLeaveEmpty() {
+    const [value, setValue] = useState<string | null>(null);
+    const error = value ? undefined : '볼 수 있는 사람을 골라 주세요.';
+    return (
+      <FieldRow
+        label="누가 볼 수 있게 할까요?"
+        required
+        error={error}
+        ids={{ errorText: 'audience-error' }}
+      >
+        <RadioGroup
+          aria-label="누가 볼 수 있게 할까요?"
+          required
+          invalid={Boolean(error)}
+          aria-describedby={error ? 'audience-error' : undefined}
+          value={value}
+          onValueChange={(details) => setValue(details.value)}
+        >
+          <Stack gap={2}>
+            {AUDIENCES.map((audience) => (
+              <Radio
+                key={audience.value}
+                value={audience.value}
+                mb={0}
+                css={touchTarget}
+              >
+                <Radio.Control />
+                <Radio.Text>{audience.label}</Radio.Text>
+              </Radio>
+            ))}
+          </Stack>
+        </RadioGroup>
+      </FieldRow>
+    );
+  },
 };
