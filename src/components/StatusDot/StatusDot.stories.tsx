@@ -31,7 +31,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Basic: Story = {};
+/** The controls drive this story. `size` is a 2px step: 6px or 8px. */
+export const Basic: Story = {
+  args: { size: 'md', pulse: false, hideLabel: false },
+};
+
+/** The stories below show fixed props, so their controls would do nothing. */
+const FIXED = { controls: { disable: true } };
 
 const TONES = [
   { tone: 'success', label: '게시 중' },
@@ -75,16 +81,21 @@ const ToneMatrixGrid = () => (
 );
 
 /** Every tone at both sizes, alone and with a label. */
-export const ToneMatrix: Story = { render: () => <ToneMatrixGrid /> };
+export const ToneMatrix: Story = {
+  parameters: FIXED,
+  render: () => <ToneMatrixGrid />,
+};
 
 /** `ToneMatrix` with the colour mode pinned to dark. */
 export const ToneMatrixDark: Story = {
+  parameters: FIXED,
   render: () => <ToneMatrixGrid />,
   globals: { colorMode: 'dark' },
 };
 
 /** Something still running. The dot is still under reduced motion. */
 export const Pulse: Story = {
+  parameters: FIXED,
   render: () => (
     <HStack gap={6}>
       <StatusDot tone="success" pulse>
@@ -106,6 +117,7 @@ export const Pulse: Story = {
 
 /** The dot and a tooltip on screen; screen readers read "게시 게시하지 않은 변경 있음". */
 export const HiddenLabel: Story = {
+  parameters: FIXED,
   render: () => (
     <Tooltip content="게시하지 않은 변경 있음">
       <Button size="sm">
@@ -120,6 +132,7 @@ export const HiddenLabel: Story = {
 
 /** The dot takes its place from the row; `mt` lines it up with the first line. */
 export const DotOnly: Story = {
+  parameters: FIXED,
   render: () => (
     <Stack gap={3} w="280px">
       {[
