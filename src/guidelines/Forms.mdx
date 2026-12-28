@@ -1,0 +1,356 @@
+import { Canvas, Meta } from '@storybook/blocks';
+
+import { En, Ko, LangToggle, Verdict } from './_components/Lang';
+import * as FormStories from './Forms.stories';
+
+<Meta title="Guidelines/Forms" />
+
+<LangToggle />
+
+<En>
+
+# Forms
+
+How to choose a control, write its label and lay out the rest. The parts
+themselves (`FieldRow`, `FormSection`, `FormModalFooter`) are on
+**Components / Form**.
+
+## Which control?
+
+Count the options, then look at how much each one needs to say.
+
+| The answer is                                   | Options          | Use                                                           |
+| ----------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| One of a few short words                        | 2–5, on one line | `SegmentedControl`                                            |
+| One of a few names                              | 2–7, may wrap    | `RadioGroup` with each `Radio` drawn as a `Tag`               |
+| One of a few that need explaining               | 2–7              | `Radio` with a line of text under each                        |
+| One of a long list                              | 8 or more        | `SelectField`; `ComboboxField` when people search it          |
+| Several, or an optional pick that can be undone | 2–7              | `Tag as="button"` with `selected`                             |
+| Several of a long list                          | 8 or more        | `Combobox` or `Select` with the picked items shown as tags    |
+| On or off, applied at once                      | –                | `Switch`                                                      |
+| Agreed or not, sent with the form               | –                | `Checkbox`                                                    |
+| A date                                          | –                | `SingleDatePicker`, next to presets such as 7 days or 30 days |
+
+If the list comes from data, let its length decide: chips up to seven, a
+dropdown above that. In FactChat `OptionPicker` does this,
+and `OptionChips` and `OptionToggles` are the chips below ready-made.
+
+**Keep a dropdown** for filters, sort and page size, toolbars, rows that repeat
+or grow, and a value in a detail panel that saves when it is picked.
+
+</En>
+
+<Ko>
+
+# 폼
+
+컨트롤을 고르고, 라벨을 쓰고, 나머지를 배치하는 방법입니다. 부품(`FieldRow`,
+`FormSection`, `FormModalFooter`) 설명은 **Components / Form**에 있습니다.
+
+## 어떤 컨트롤을 쓸까요?
+
+선택지가 몇 개인지 세고, 선택지마다 설명이 얼마나 필요한지 봅니다.
+
+| 답                                              | 선택지             | 컨트롤                                                |
+| ----------------------------------------------- | ------------------ | ----------------------------------------------------- |
+| 짧은 낱말 중 하나                               | 2~5개, 한 줄       | `SegmentedControl`                                    |
+| 이름 몇 개 중 하나                              | 2~7개, 줄바꿈 가능 | `RadioGroup` 안에 `Tag` 모양으로 그린 `Radio`         |
+| 설명이 필요한 것 중 하나                        | 2~7개              | 선택지마다 한 줄 설명을 붙인 `Radio`                  |
+| 긴 목록 중 하나                                 | 8개 이상           | `SelectField`, 이름으로 찾는 목록이면 `ComboboxField` |
+| 여러 개, 또는 골랐다가 취소할 수 있는 선택 항목 | 2~7개              | `selected`를 넘긴 `Tag as="button"`                   |
+| 긴 목록에서 여러 개                             | 8개 이상           | 고른 항목을 태그로 보여 주는 `Combobox`나 `Select`    |
+| 바로 적용되는 켜고 끄기                         | –                  | `Switch`                                              |
+| 폼과 함께 보내는 동의                           | –                  | `Checkbox`                                            |
+| 날짜                                            | –                  | 7일, 30일 같은 기본 선택지 옆에 `SingleDatePicker`    |
+
+목록을 데이터에서 받아 온다면 개수에 맡깁니다. 7개까지는 칩, 그보다 많으면
+드롭다운입니다. FactChat에서는 `OptionPicker`가 이 일을 하고, 아래의 칩은
+`OptionChips`와 `OptionToggles`로 만들어져 있습니다.
+
+**드롭다운을 그대로 두는 곳**: 필터, 정렬과 페이지 크기, 툴바, 반복되거나 늘어나는 행,
+고르면 바로 저장되는 상세 패널의 값.
+
+</Ko>
+
+<Canvas of={FormStories.DoShowOptions} />
+<Verdict
+  kind="do"
+  en="Show both answers. The reader sees the choice and the current answer without a click."
+  ko="두 답을 모두 보여 줍니다. 누르지 않아도 무엇을 고를 수 있고 지금 무엇인지 보입니다."
+/>
+
+<Canvas of={FormStories.DontHideOptions} />
+<Verdict
+  kind="dont"
+  en="Put two answers behind a dropdown. The other one stays unknown until it is opened."
+  ko="답 두 개를 드롭다운에 넣지 마세요. 열어 보기 전에는 다른 답이 무엇인지 알 수 없습니다."
+/>
+
+<Canvas of={FormStories.DoChips} />
+<Verdict
+  kind="do"
+  en="Use chips when the options do not fit on one line. Each chip is a radio, so Tab reaches the group once and the arrow keys move inside it."
+  ko="한 줄에 다 들어가지 않으면 칩을 씁니다. 칩마다 라디오라서 Tab은 묶음에 한 번만 멈추고 방향키로 안에서 움직입니다."
+/>
+
+<Canvas of={FormStories.DoSeveral} />
+<Verdict
+  kind="do"
+  en="For several answers, use chips that press on and off. What is picked stays in view."
+  ko="여러 개를 고를 때는 켜고 끄는 칩을 씁니다. 고른 것이 계속 보입니다."
+/>
+
+<En>
+
+## Noun or question?
+
+A label is a **noun** when it names a fact: name, email, password, URL. It is a
+**question** when the noun leaves the reader asking "which?", "whose?" or "for
+what?". These are from FactChat:
+
+| Before                      | After                                         | What the noun left out    |
+| --------------------------- | --------------------------------------------- | ------------------------- |
+| Action (동작)               | What should happen to connections that match? | whose action              |
+| Match by (대상)             | How should connections be matched?            | it read as a person       |
+| Usage reset (사용량 초기화) | When should usage reset?                      | it read as a button       |
+| Metric (측정 기준)          | Which activity should be counted?             | jargon                    |
+| Expires on (만료일)         | How long should this rule apply?              | the options are durations |
+| Reason (사유)               | Why is this exception needed?                 | the reason for what       |
+| Name, Email, URL            | unchanged                                     | nothing                   |
+
+- One short question, ending in a question mark. No "Please".
+- Filters, table headers, toolbars and read-only rows keep nouns.
+- When a label becomes a question, delete the helper line that repeated it.
+- If an error or a menu reuses the label (`{label} is required`), give the
+  question its own translation key, or the sentence breaks.
+- Write each language on its own. Korean ends in ~할까요? when the reader
+  decides, ~나요? when they tell us something.
+
+</En>
+
+<Ko>
+
+## 명사로 쓸까요, 질문으로 쓸까요?
+
+이름, 이메일, 비밀번호, URL처럼 사실을 적는 칸은 **명사**로 씁니다. 명사만 보고 "어떤
+것?", "누구의?", "무엇 때문에?"가 남으면 **질문**으로 씁니다. FactChat에서 바꾼 예입니다.
+
+| 전                | 후                                   | 명사만으로 모자랐던 점          |
+| ----------------- | ------------------------------------ | ------------------------------- |
+| 동작              | 이 규칙에 맞는 접속을 어떻게 할까요? | 무엇의 동작인지                 |
+| 대상              | 무엇을 기준으로 구분할까요?          | 사람을 가리키는 말로 읽힘       |
+| 사용량 초기화     | 사용량을 언제 초기화할까요?          | 누르면 초기화되는 버튼으로 읽힘 |
+| 측정 기준         | 어떤 활동을 셀까요?                  | 낯선 용어                       |
+| 만료일            | 언제까지 적용할까요?                 | 선택지는 날짜가 아니라 기간     |
+| 사유              | 이 예외가 왜 필요한가요?             | 무엇에 대한 사유인지            |
+| 이름, 이메일, URL | 그대로                               | 없음                            |
+
+- 짧은 질문 하나로 쓰고 물음표로 끝냅니다. "~해 주세요"는 쓰지 않습니다.
+- 필터, 표 머리글, 툴바, 읽기 전용 행은 명사로 둡니다.
+- 라벨을 질문으로 바꾸면 같은 말을 되풀이하던 도움말은 지웁니다.
+- 오류 문구가 라벨을 가져다 쓴다면(`{label}을 입력해 주세요`) 질문에는 번역 키를 따로
+  만듭니다. 그러지 않으면 문장이 깨집니다.
+- 언어마다 따로 씁니다. 읽는 사람이 정하는 것이면 ~할까요?, 알려 주는 것이면 ~나요?로
+  끝냅니다.
+
+</Ko>
+
+<Canvas of={FormStories.DoNounForFacts} />
+<Verdict
+  kind="do"
+  en="Keep the noun for a fact, ask for a reason, and show an example in the placeholder."
+  ko="사실은 명사로 두고, 이유는 묻고, 플레이스홀더에는 예시를 보여 줍니다."
+/>
+
+<Canvas of={FormStories.DontQuestionForFacts} />
+<Verdict
+  kind="dont"
+  en="Turn a fact into a question, or say the same thing in the label, the placeholder and the helper text."
+  ko="사실을 묻는 문장으로 늘리거나, 라벨과 플레이스홀더와 도움말에 같은 말을 쓰지 마세요."
+/>
+
+<En>
+
+## Label, placeholder, helper text
+
+| Text        | Says                                                 | When                                    |
+| ----------- | ---------------------------------------------------- | --------------------------------------- |
+| Label       | What is asked                                        | Always, above the control               |
+| Placeholder | One example: `name@company.com`, `e.g. Busan office` | When the format is not obvious          |
+| Helper text | A limit or a result the label cannot hold            | Only if leaving it out causes a mistake |
+| Error       | How to fix it                                        | In place of the helper text             |
+
+## Required, optional, defaults
+
+- Mark whichever is rarer. If most fields are required, put "(optional)" in the
+  label of the others. Otherwise pass `required` and let the asterisk say it.
+- Preselect the usual answer when it is safe. Leave the group empty when a
+  wrong guess would cost money, open access or delete something. Use a required
+  `RadioGroup` for that: a `SegmentedControl` picks its first option unless you
+  pass `value` or `defaultValue`.
+- A radio group cannot be emptied. If "none" is a real answer, list it (선택 안
+  함), or use chips that press off.
+
+## Errors
+
+- Check a field when the reader leaves it, and everything on submit. Not on
+  each key press.
+- Pass `error` to `FieldRow`. It marks an `Input` invalid and links the text.
+  Groups do not pick this up: give them `invalid` and `aria-describedby`
+  yourself, as in the example below.
+- Say what to do: "Pick a date after today", not "Invalid date".
+- If submit fails, keep what was typed and move focus to the first error.
+
+</En>
+
+<Ko>
+
+## 라벨, 플레이스홀더, 도움말
+
+| 문구         | 하는 말                                                 | 언제                         |
+| ------------ | ------------------------------------------------------- | ---------------------------- |
+| 라벨         | 무엇을 묻는지                                           | 항상, 컨트롤 위에            |
+| 플레이스홀더 | 예시 하나: `name@company.com`, `예: 부산 지사에서 접속` | 형식이 바로 떠오르지 않을 때 |
+| 도움말       | 라벨에 담지 못한 제한이나 결과                          | 없으면 실수가 생길 때만      |
+| 오류         | 고치는 방법                                             | 도움말 자리에                |
+
+## 필수, 선택, 기본값
+
+- 더 적은 쪽에 표시합니다. 대부분 필수라면 나머지 라벨에 "(선택)"을 붙이고, 아니라면
+  `required`를 넘겨 별표로 알립니다.
+- 흔히 고르는 답이 안전하면 미리 골라 둡니다. 잘못 골랐을 때 돈이 나가거나, 접근이
+  열리거나, 무언가 지워진다면 비워 둡니다. 이때는 `required`를 넘긴 `RadioGroup`을 씁니다.
+  `SegmentedControl`은 `value`나 `defaultValue`를 넘기지 않으면 첫 번째 옵션이 골라져 있습니다.
+- 라디오는 한 번 고르면 비울 수 없습니다. "없음"도 답이라면 선택지로 넣거나(선택 안
+  함), 다시 눌러 끌 수 있는 칩을 씁니다.
+
+## 오류
+
+- 칸을 벗어날 때 그 칸을, 제출할 때 전체를 검사합니다. 글자를 칠 때마다 검사하지
+  않습니다.
+- `FieldRow`에 `error`를 넘깁니다. `Input`은 오류 상태로 바뀌고 문구도 연결됩니다.
+  묶음에는 자동으로 적용되지 않으니 아래 예시처럼 `invalid`와 `aria-describedby`를
+  직접 넘깁니다.
+- 고치는 방법을 적습니다. "날짜가 올바르지 않습니다"가 아니라 "내일 이후 날짜를 골라
+  주세요"입니다.
+- 제출에 실패하면 입력한 내용을 남기고 첫 오류로 초점을 옮깁니다.
+
+</Ko>
+
+<Canvas of={FormStories.DoLeaveEmpty} />
+<Verdict
+  kind="do"
+  en="Leave a choice that opens access empty and require an answer."
+  ko="접근을 여는 선택은 비워 두고 답을 받습니다."
+/>
+
+<En>
+
+## Order and spacing
+
+- Ask what the later answers depend on first. Put the control a choice opens
+  (a date, a custom number) right under that choice.
+- One column. Two short related fields may share a row on wide screens.
+- Gap `4` between fields, `8` between sections. Give a section a title from
+  about five fields up.
+
+## Touch and small screens
+
+- Check at 390px and at a short height. Options wrap or scroll inside the
+  field; the page never scrolls sideways.
+- Under a finger (`pointer: coarse`) every option has a 44px target, even when it
+  is drawn smaller.
+- Do not autofocus a text field on touch. The keyboard covers the form.
+- Use `type` and `inputMode` so the right keyboard opens.
+
+## Keyboard and names
+
+- The accessible name is the visible label, word for word. A `SegmentedControl`,
+  `RadioGroup` or chip group needs `aria-label` even inside `FieldRow`.
+- Tab reaches a radio group once. In a chip group for several answers, Tab
+  reaches each chip.
+- In a radio group the arrow keys pick as they move. If a pick saves or opens a
+  dialog at once, make the arrows move focus only and let Space or Enter pick
+  (WCAG 3.2.2).
+- When a dialog opens, focus the first field that needs an answer.
+
+## Submit
+
+- The button names the action: "Save rule", not "OK".
+- Keep it enabled, and show errors on press. If it must be disabled
+  (`submitDisabled`), say why in text next to it. A tooltip works only on a
+  `Button` you render yourself with `focusableWhenDisabled`.
+- Pass `isSubmitting` to `FormModalFooter`. It blocks a second press.
+- Do not close the dialog until the server has answered.
+
+## Before you open the PR
+
+- [ ] No dropdown with two to seven options, unless it is one of the exceptions
+- [ ] Picked answers are visible when several can be picked
+- [ ] Every label reads clearly without its helper text
+- [ ] Placeholders are examples
+- [ ] Labels read naturally in ko, en and ja, and the longest one fits
+- [ ] Tab, arrow keys, Space and Enter work, with a visible focus ring
+- [ ] 390px, a short window, dark mode
+- [ ] Zero, one, seven and eight options, and a very long name
+
+## Related
+
+**Components / Form** (layout) · **Radio** · **SegmentedControl** · **Select** ·
+**Tag** · **Input**
+
+</En>
+
+<Ko>
+
+## 순서와 간격
+
+- 뒤의 답을 좌우하는 것부터 묻습니다. 고르면 열리는 칸(날짜, 직접 입력)은 그 선택지
+  바로 아래에 둡니다.
+- 한 열로 놓습니다. 짧고 관련 있는 두 칸은 넓은 화면에서 한 줄에 둘 수 있습니다.
+- 칸 사이는 `4`, 섹션 사이는 `8`입니다. 칸이 다섯 개쯤 되면 섹션에 제목을 붙입니다.
+
+## 터치와 작은 화면
+
+- 390px 폭과 낮은 높이에서 확인합니다. 선택지는 칸 안에서 줄바꿈되거나 스크롤되고,
+  페이지가 옆으로 밀리지 않습니다.
+- 손가락으로 누르는 화면(`pointer: coarse`)에서는 선택지마다 누르는 영역이 44px입니다. 보이는
+  크기는 더 작아도 됩니다.
+- 터치 화면에서는 입력란에 자동으로 초점을 두지 않습니다. 키보드가 폼을 가립니다.
+- `type`과 `inputMode`를 정해 알맞은 키보드가 뜨게 합니다.
+
+## 키보드와 이름
+
+- 접근성 이름은 보이는 라벨과 똑같이 씁니다. `SegmentedControl`, `RadioGroup`, 칩
+  묶음은 `FieldRow` 안에 있어도 `aria-label`이 필요합니다.
+- Tab은 라디오 묶음에 한 번 멈춥니다. 여러 개를 고르는 칩 묶음에서는 칩마다 멈춥니다.
+- 라디오는 방향키로 움직이면 바로 골라집니다. 고르는 순간 저장되거나 대화상자가
+  열린다면, 방향키로는 초점만 옮기고 Space나 Enter로 고르게 합니다(WCAG 3.2.2).
+- 대화상자가 열리면 답이 필요한 첫 칸에 초점을 둡니다.
+
+## 제출
+
+- 버튼에는 하는 일을 적습니다. "확인"이 아니라 "규칙 저장"입니다.
+- 버튼은 켜 두고, 누르면 오류를 보여 줍니다. 꺼야 한다면(`submitDisabled`) 이유를
+  옆에 글로 적습니다. 툴팁은 `focusableWhenDisabled`를 넘겨 직접 그린 `Button`에서만
+  쓸 수 있습니다.
+- `FormModalFooter`에 `isSubmitting`을 넘깁니다. 두 번 눌리는 것을 막아 줍니다.
+- 서버가 답하기 전에는 대화상자를 닫지 않습니다.
+
+## PR을 올리기 전에
+
+- [ ] 예외가 아닌데 선택지 2~7개를 드롭다운에 넣은 곳이 없습니다
+- [ ] 여러 개를 고르는 칸에서 고른 답이 보입니다
+- [ ] 도움말 없이 라벨만 읽어도 뜻이 통합니다
+- [ ] 플레이스홀더는 예시입니다
+- [ ] 라벨이 한국어, 영어, 일본어에서 자연스럽고 가장 긴 것도 들어갑니다
+- [ ] Tab, 방향키, Space, Enter로 쓸 수 있고 초점이 보입니다
+- [ ] 390px 폭, 낮은 창, 다크 모드에서 확인했습니다
+- [ ] 선택지가 0개, 1개, 7개, 8개일 때와 아주 긴 이름을 확인했습니다
+
+## 관련 문서
+
+**Components / Form**(배치) · **Radio** · **SegmentedControl** · **Select** ·
+**Tag** · **Input**
+
+</Ko>

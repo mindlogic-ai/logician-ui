@@ -19,15 +19,15 @@ changes how the content next to it is shown, or which setting applies.
 - To change the unit or view of the same data: 일 / 주 / 월, chart / table.
 - To filter one list by a small, fixed set: all models, chat models, image
   models.
-- For a setting with a few named values that all fit on screen, such as
-  상위 설정 따름 / 허용 / 차단.
+- For a form field or setting with a few short values that fit on one line, such
+  as 상위 설정 따름 / 허용 / 차단, or 7일 / 30일 / 무기한.
 - To switch the language of a field being edited (한국어 / English).
 
 ## When not to use
 
 - To switch between different sections with their own content → `Tabs`.
-- For more than five options, or options that do not fit on one line →
-  `Select` or `Radio`.
+- For more than five options, or options that do not fit on one line → `Radio`,
+  or `Select` above seven (**Guidelines / Forms**).
 - For on / off → `Switch`.
 - For actions (저장, 삭제) → `Button`s. A segment holds a value; it does not
   do something when pressed.
@@ -52,13 +52,15 @@ so a control and a button line up in one row.
 
 - 같은 데이터의 단위나 보기를 바꿀 때: 일 / 주 / 월, 차트 / 표.
 - 적고 정해진 기준으로 목록 하나를 거를 때: 전체 모델, 대화 모델, 이미지 모델.
-- 이름 붙은 값 몇 개가 화면에 다 들어가는 설정: 상위 설정 따름 / 허용 / 차단.
+- 짧은 값 몇 개가 한 줄에 들어가는 폼 필드나 설정: 상위 설정 따름 / 허용 / 차단,
+  7일 / 30일 / 무기한.
 - 편집 중인 입력란의 언어를 바꿀 때(한국어 / English).
 
 ## 언제 쓰지 않나요
 
 - 내용이 따로 있는 서로 다른 구역을 오갈 때는 `Tabs`를 씁니다.
-- 선택지가 다섯 개보다 많거나 한 줄에 들어가지 않으면 `Select`나 `Radio`를 씁니다.
+- 선택지가 다섯 개보다 많거나 한 줄에 들어가지 않으면 `Radio`를, 일곱 개보다 많으면
+  `Select`를 씁니다(**Guidelines / Forms**).
 - 켜고 끄는 것은 `Switch`를 씁니다.
 - 저장, 삭제 같은 동작은 `Button`으로 둡니다. 세그먼트는 값을 고르는 것이지 누르면 무언가를
   하는 것이 아닙니다.
@@ -71,7 +73,10 @@ SegmentedControl의 모양은 하나입니다. `bg.subtle` 트랙 위에 선택�
 
 </Ko>
 
-<ArgTypes of={SegmentedControlStories} include={['options', 'value', 'defaultValue', 'onSelect', 'size']} />
+<ArgTypes
+  of={SegmentedControlStories}
+  include={['options', 'value', 'defaultValue', 'onSelect', 'size']}
+/>
 
 <En>
 
@@ -79,12 +84,12 @@ Heights come from the shared control scale (`controlSizes`), so they are
 always the `Button` height of the same size: px below at the 14px root, and in
 brackets inside a 16px `ScaledContext` (FactChat's `ReadingScale`).
 
-| `size` | Height | Next to |
-| --- | --- | --- |
-| `xs` | 28px (28px) | A `Button size="xs"`, a dense field header |
-| `sm` | 31.5px (36px) | Settings rows and filters in admin tables |
-| `md` (default) | 35px (40px) | Page-level view switches |
-| `lg` | 38.5px (44px) | A `Button size="lg"` |
+| `size`         | Height        | Next to                                    |
+| -------------- | ------------- | ------------------------------------------ |
+| `xs`           | 28px (28px)   | A `Button size="xs"`, a dense field header |
+| `sm`           | 31.5px (36px) | Settings rows and filters in admin tables  |
+| `md` (default) | 35px (40px)   | Page-level view switches                   |
+| `lg`           | 38.5px (44px) | A `Button size="lg"`                       |
 
 ## Do / Don't
 
@@ -95,12 +100,12 @@ brackets inside a 16px `ScaledContext` (FactChat's `ReadingScale`).
 높이는 공통 컨트롤 스케일(`controlSizes`)에서 오므로 언제나 같은 크기 `Button`의 높이와 같습니다.
 아래 값은 14px 루트 기준이고, 괄호 안은 16px `ScaledContext`(FactChat `ReadingScale`) 안의 값입니다.
 
-| `size` | 높이 | 함께 두는 것 |
-| --- | --- | --- |
-| `xs` | 28px (28px) | `Button size="xs"`, 촘촘한 입력란 머리 |
-| `sm` | 31.5px (36px) | 관리 화면 표의 설정 줄과 필터 |
-| `md` (기본) | 35px (40px) | 페이지 전체의 보기 전환 |
-| `lg` | 38.5px (44px) | `Button size="lg"` |
+| `size`      | 높이          | 함께 두는 것                           |
+| ----------- | ------------- | -------------------------------------- |
+| `xs`        | 28px (28px)   | `Button size="xs"`, 촘촘한 입력란 머리 |
+| `sm`        | 31.5px (36px) | 관리 화면 표의 설정 줄과 필터          |
+| `md` (기본) | 35px (40px)   | 페이지 전체의 보기 전환                |
+| `lg`        | 38.5px (44px) | `Button size="lg"`                     |
 
 ## 이렇게 하세요 / 이렇게 하지 마세요
 

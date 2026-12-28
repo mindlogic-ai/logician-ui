@@ -318,7 +318,15 @@ Storybook page **Foundations / Control sizes**.
 </HStack>
 ```
 
-### 5. Actions in Feedback Surfaces
+### 5. Forms
+
+- Two to seven options are shown, not put in a dropdown; several answers are chips
+- A label is a noun for a fact and a short question for a choice
+- A placeholder is an example, never the label
+
+Which control, how to word it, and a checklist: Storybook → **Guidelines / Forms** (`src/guidelines/Forms.mdx`).
+
+### 6. Actions in Feedback Surfaces
 
 - A toast takes at most one action, through the `action` prop; dismiss is the ×
 - Never put a `<Button>` inside a toast's `description`

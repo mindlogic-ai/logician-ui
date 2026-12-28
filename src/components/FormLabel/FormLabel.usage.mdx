@@ -54,8 +54,8 @@ control and shows the required asterisk on its own.
 <Canvas of={FormLabelStories.DoNounLabels} />
 <Verdict
   kind="do"
-  en="Write short nouns and let FormControl required add the asterisk."
-  ko="짧은 명사로 쓰고, 별표는 FormControl의 required가 붙이게 둡니다."
+  en="Write short nouns for facts and let FormControl required add the asterisk."
+  ko="사실을 적는 칸은 짧은 명사로 쓰고, 별표는 FormControl의 required가 붙이게 둡니다."
 />
 
 <Canvas of={FormLabelStories.DontSentenceLabels} />
@@ -69,9 +69,11 @@ control and shows the required asterisk on its own.
 
 ## Content
 
-- A noun phrase in sentence case, no colon, no "(required)".
-- Keep it under about four words; anything longer goes in `FieldRow`
-  `description` or helper text.
+- A noun phrase in sentence case for a fact (Email, URL), or one short question
+  when the noun leaves the choice open (How long should this rule apply?).
+  **Guidelines / Forms** has the test and examples.
+- No colon, no "(required)". Keep a noun under about four words and a question
+  on one line; detail goes in `FieldRow` `description` or helper text.
 
 ## Accessibility
 
@@ -99,9 +101,11 @@ The label text is `fg.muted` from its wrapper (`FieldLabel` overrides it to
 
 ## 문구
 
-- 문장형 대소문자의 명사구로 쓰고, 쌍점이나 "(필수)"를 붙이지 않습니다.
-- 네 단어 안팎으로 씁니다. 더 긴 설명은 `FieldRow`의 `description`이나 도움말에
-  넣습니다.
+- 사실을 적는 칸은 명사로 씁니다(이메일, URL). 명사만으로 무엇을 정하는지 알기 어려우면
+  짧은 질문 하나로 씁니다(언제까지 적용할까요?). 기준과 예시는 **Guidelines / Forms**에
+  있습니다.
+- 쌍점이나 "(필수)"를 붙이지 않습니다. 명사는 네 단어 안팎, 질문은 한 줄로 쓰고, 더 긴
+  설명은 `FieldRow`의 `description`이나 도움말에 넣습니다.
 
 ## 접근성
 
