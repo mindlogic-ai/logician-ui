@@ -178,7 +178,9 @@ const AUDIENCES = [
 export const DoLeaveEmpty: Story = {
   render: function DoLeaveEmpty() {
     const [value, setValue] = useState<string | null>(null);
-    const error = value ? undefined : '볼 수 있는 사람을 골라 주세요.';
+    const [hasLeft, setHasLeft] = useState(false);
+    const error =
+      hasLeft && !value ? '볼 수 있는 사람을 골라 주세요.' : undefined;
     return (
       <FieldRow
         label="누가 볼 수 있게 할까요?"
@@ -193,6 +195,12 @@ export const DoLeaveEmpty: Story = {
           aria-describedby={error ? 'audience-error' : undefined}
           value={value}
           onValueChange={(details) => setValue(details.value)}
+          // Not while focus moves between the group's own radios.
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setHasLeft(true);
+            }
+          }}
         >
           <Stack gap={2}>
             {AUDIENCES.map((audience) => (

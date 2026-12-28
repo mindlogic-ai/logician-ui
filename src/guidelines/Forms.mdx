@@ -186,7 +186,8 @@ what?". These are from FactChat:
   label of the others. Otherwise pass `required` and let the asterisk say it.
 - Preselect the usual answer when it is safe. Leave the group empty when a
   wrong guess would cost money, open access or delete something. Use a required
-  `RadioGroup` for that: a `SegmentedControl` always has one option picked.
+  `RadioGroup` for that: a `SegmentedControl` picks its first option unless you
+  control its value.
 - A radio group cannot be emptied. If "none" is a real answer, list it (선택 안
   함), or use chips that press off.
 
@@ -219,7 +220,7 @@ what?". These are from FactChat:
   `required`를 넘겨 별표로 알립니다.
 - 흔히 고르는 답이 안전하면 미리 골라 둡니다. 잘못 골랐을 때 돈이 나가거나, 접근이
   열리거나, 무언가 지워진다면 비워 둡니다. 이때는 `required`를 넘긴 `RadioGroup`을 씁니다.
-  `SegmentedControl`은 항상 하나가 골라져 있습니다.
+  `SegmentedControl`은 값을 직접 제어하지 않으면 첫 번째 옵션이 골라져 있습니다.
 - 라디오는 한 번 고르면 비울 수 없습니다. "없음"도 답이라면 선택지로 넣거나(선택 안
   함), 다시 눌러 끌 수 있는 칩을 씁니다.
 
