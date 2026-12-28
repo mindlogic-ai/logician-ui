@@ -42,7 +42,9 @@ describe('StatusDot', () => {
         </StatusDot>
       </button>
     );
-    expect(screen.getByRole('button').textContent).toBe('게시변경 있음');
+    expect(
+      screen.getByRole('button', { name: /게시\s*변경 있음/ })
+    ).toBeTruthy();
     const label = screen.getByText('변경 있음');
     expect(label.closest('[aria-hidden]')).toBeNull();
     expect(cssOf(label)).toMatch(/position:absolute/);

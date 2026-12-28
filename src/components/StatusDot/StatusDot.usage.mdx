@@ -163,6 +163,11 @@ What you still have to do:
   (WCAG 1.4.1).
 - **Inside an element with its own `aria-label`, put the status in that
   `aria-label`** (WCAG 4.1.2). The dot's label is not announced there.
+- **Do not rely on the amber dot being seen.** `warning.solid` is about 2:1 on a
+  light surface, under the 3:1 for graphics (WCAG 1.4.11), so the words have to
+  be on screen somewhere too.
+- Keep `pulse` for work that is really running: it repeats until you turn it off
+  (WCAG 2.2.2).
 - It does not announce changes. If a change matters while the reader is on the
   page, use a polite live region as well (WCAG 4.1.3).
 
@@ -187,6 +192,10 @@ StatusDot이 알아서 하는 일
   괜찮습니다(WCAG 1.4.1).
 - **`aria-label`이 있는 요소 안에서는 상태를 그 `aria-label`에 넣습니다**(WCAG 4.1.2). 그
   자리에서 점의 라벨은 읽히지 않습니다.
+- **주황색 점이 잘 보일 것이라고 기대하지 않습니다.** `warning.solid`는 밝은 바탕에서 대비가 약
+  2:1로 그래픽 기준 3:1(WCAG 1.4.11)보다 낮습니다. 같은 내용을 화면 어딘가에 글자로도 보여
+  줍니다.
+- `pulse`는 실제로 진행 중일 때만 켭니다. 끌 때까지 반복됩니다(WCAG 2.2.2).
 - 상태가 바뀌어도 알려 주지 않습니다. 화면을 보는 동안의 변화가 중요하다면 공손한 라이브
   영역으로도 알립니다(WCAG 4.1.3).
 

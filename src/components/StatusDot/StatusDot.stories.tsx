@@ -6,6 +6,7 @@ import { T } from '../../guidelines/_components/Lang';
 import { TokenTable } from '../../guidelines/_components/TokenTable';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
+import { Tooltip } from '../Tooltip';
 import { StatusDot } from '.';
 import { statusDotToneColors } from './StatusDot.styles';
 
@@ -103,15 +104,17 @@ export const Pulse: Story = {
   ),
 };
 
-/** The dot shows; screen readers read "게시 게시하지 않은 변경 있음". */
+/** The dot and a tooltip on screen; screen readers read "게시 게시하지 않은 변경 있음". */
 export const HiddenLabel: Story = {
   render: () => (
-    <Button size="sm">
-      게시
-      <StatusDot tone="warning" size="sm" hideLabel>
-        게시하지 않은 변경 있음
-      </StatusDot>
-    </Button>
+    <Tooltip content="게시하지 않은 변경 있음">
+      <Button size="sm">
+        게시
+        <StatusDot tone="warning" size="sm" hideLabel>
+          게시하지 않은 변경 있음
+        </StatusDot>
+      </Button>
+    </Tooltip>
   ),
 };
 

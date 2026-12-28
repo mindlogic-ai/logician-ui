@@ -67,7 +67,6 @@ export const StatusDot = forwardRef(
         display="inline-flex"
         alignItems="center"
         gap="6px"
-        flexShrink={0}
         {...rest}
         ref={ref}
       >

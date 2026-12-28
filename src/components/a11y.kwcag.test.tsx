@@ -16,6 +16,7 @@ import {
   SliderThumb,
   SliderTrack,
 } from '@/components/Slider';
+import { StatusDot } from '@/components/StatusDot';
 import { TAB_RAMP } from '@/components/Tabs';
 import { Link, LINK_RAMP, Subtitle } from '@/components/Typography';
 import { ROLE_TOKEN_PATHS } from '@/theme/colors';
@@ -294,6 +295,15 @@ describe('axe — 구조·ARIA 규칙', () => {
       </RadioGroup>,
     ],
     ['파일 입력', <FileInput key="file" onChange={() => {}} />],
+    [
+      '숨긴 라벨이 있는 상태 점을 담은 버튼',
+      <button key="status-dot" type="button">
+        게시
+        <StatusDot tone="warning" hideLabel>
+          변경 있음
+        </StatusDot>
+      </button>,
+    ],
     [
       // Rows are links or buttons with aria-current — never tabs — and the
       // trailing action sits beside its row, not inside it (nested-interactive).
