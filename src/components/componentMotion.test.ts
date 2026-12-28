@@ -15,6 +15,7 @@ import { seeMoreArrowNudge } from './SeeMoreButton/SeeMoreButton.styles';
 import { indicatorTravel } from './SegmentedControl/SegmentedControl.styles';
 import { shimmerSweep } from './ShimmerText/ShimmerText.styles';
 import { spinAnimation } from './Spinner/Spinner.styles';
+import { statusDotPulse } from './StatusDot/StatusDot.styles';
 import {
   successLabelIn,
   successMarkIn,
@@ -45,6 +46,7 @@ const LOCAL = [
   { name: 'indicatorTravel', style: indicatorTravel, loop: false },
   // The motion pack (BZ-6816).
   { name: 'shimmerSweep', style: shimmerSweep, loop: true },
+  { name: 'statusDotPulse', style: statusDotPulse, loop: true },
   { name: 'activityRunning', style: activityRunning, loop: true },
   { name: 'digitIn', style: digitIn, loop: false },
   { name: 'iconRotate', style: iconRotate, loop: false },
