@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0-alpha.61
+
+### Minor Changes
+
+- c2bd281: New `StatusDot`: a small filled dot in a status `tone` (`success`, `warning`,
+  `danger`, `info`, `neutral`), with an optional label as `children`.
+  `hideLabel` keeps the label for screen readers only, and a dot with no label is
+  `aria-hidden`. `size` is `sm` (6px) or `md` (8px, default). `pulse` marks
+  something still running and stops under reduced motion.
+
 ## 5.0.0-alpha.60
 
 ### Patch Changes
