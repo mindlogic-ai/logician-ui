@@ -96,6 +96,7 @@ export * from './components/Shake';
 export * from './components/ShimmerText';
 export * from './components/Slider';
 export * from './components/Spinner';
+export * from './components/StatusDot';
 export * from './components/SuccessMark';
 export * from './components/SwapTransition';
 export * from './components/Switch';
