@@ -764,3 +764,34 @@ export const MOTION_EASE_CSS: Record<MotionEaseToken, string> = {
   emphasized: 'cubic-bezier(0.22, 1, 0.36, 1)',
   overshoot: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
 };
+
+/**
+ * Springs, for motion that takes over from a finger.
+ *
+ * A duration and a curve cannot carry speed: whatever the finger was doing, the
+ * element restarts on the curve's own first frame. A spring starts from the
+ * speed it is given, so a released sheet leaves the finger at the finger's pace.
+ * Everything nobody drags (hover, menus, modals) stays on the presets above.
+ *
+ * Written in framer-motion's own `visualDuration` (seconds) / `bounce` shape,
+ * so it spreads straight into a transition there. `springTo` in
+ * `@/utils/spring` is the same spring without framer-motion.
+ *
+ * ```ts
+ * animate(y, 0, { ...MOTION_SPRING.settle, velocity });
+ * ```
+ *
+ * - `settle` — something released coming to rest. No bounce.
+ */
+export const MOTION_SPRING = {
+  settle: { type: 'spring', visualDuration: 0.26, bounce: 0 },
+} as const;
+
+export type MotionSpringToken = keyof typeof MOTION_SPRING;
+
+/**
+ * How readily content follows a finger dragged past its edge: a little over
+ * half the pull at first, less the further it goes. Read it through
+ * `rubberBand` in `@/utils/rubberBand`.
+ */
+export const MOTION_RUBBER_BAND = 0.55;

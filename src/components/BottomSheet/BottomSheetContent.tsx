@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback, useState } from 'react';
 
 import { ScaledContext } from '../ScaledContext';
 import type { BottomSheetContentProps } from './BottomSheet.types';
@@ -8,6 +8,7 @@ import {
   StyledGrabberIndicator,
   StyledPositioner,
 } from './BottomSheetContext';
+import { useSheetSpring } from './useSheetSpring';
 
 /**
  * The sheet surface: Ark's positioner, the content panel and, by default, the
@@ -20,9 +21,27 @@ export const BottomSheetContent = forwardRef<
   HTMLDivElement,
   BottomSheetContentProps
 >(({ showGrabber = true, children, ...rest }, ref) => {
+  // State, not a ref: the panel mounts after `open` turns true and leaves after
+  // its exit, and the spring has to hear about both.
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      setPanel(node);
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref]
+  );
+  const isSprung = useSheetSpring(panel, rest.draggable !== false);
+
   return (
     <StyledPositioner>
-      <StyledContent ref={ref} pt={showGrabber ? undefined : 3} {...rest}>
+      <StyledContent
+        ref={setRefs}
+        data-sprung={isSprung || undefined}
+        pt={showGrabber ? undefined : 3}
+        {...rest}
+      >
         {showGrabber && (
           // The handle is a pointer affordance only — the sheet is closed from
           // the keyboard with Escape or BottomSheetCloseButton.
