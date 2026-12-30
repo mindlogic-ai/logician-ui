@@ -193,9 +193,12 @@ export {
   MOTION_DURATION_S,
   MOTION_EASE,
   MOTION_EASE_CSS,
+  MOTION_RUBBER_BAND,
+  MOTION_SPRING,
   MOTION_STAGGER_MAX,
   type MotionDurationToken,
   type MotionEaseToken,
+  type MotionSpringToken,
   type MotionStyleToken,
 } from './theme/motion';
 export { cubicBezier } from './utils/cubicBezier';
@@ -206,6 +209,8 @@ export {
   focusRing,
   focusRingInset,
 } from './utils/focusRing';
+export { rubberBand, undoRubberBand } from './utils/rubberBand';
+export { type SpringMotion, springTo } from './utils/spring';
 export {
   staggerDelayMs,
   type StaggerProps,

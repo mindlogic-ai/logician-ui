@@ -20,16 +20,15 @@ export const bottomSheetAnatomy = drawerAnatomy.extendWith(
  * app built its system from `logicianConfig` — and an app that wants to restyle
  * it can still pass style props per part.
  *
- * Two clocks move the content, and they are deliberately separate:
+ * `useSheetSpring` moves the content: opening, settling after a drag, changing
+ * snap point and closing are one spring that starts at the finger's speed. zag
+ * drives `transform` inline from `--drawer-translate-y`, the spring drives
+ * `translate`, and the two compose.
  *
- * - **Presence** (open / close) is a keyframe animation on `translate`, timed by
- *   the shared `presence` preset — enter on `motion.base`, exit on `fast`.
- * - **Snap / release** is a transition on `transform`. Zag drives `transform`
- *   inline from `--drawer-translate-y` while the sheet is dragged (and zeroes the
- *   transition duration during the drag), so the transition only runs when a
- *   finger lets go or the snap point changes.
- *
- * `translate` and `transform` compose, so the entrance never fights the drag.
+ * The CSS clocks below are what runs without it (reduced motion, or no
+ * `Element.animate`): `presence` keyframes for open and close, and a transition
+ * on `transform` for snapping. The exit keyframe always runs, because Ark
+ * unmounts the sheet when it ends; the spring covers it and sets its length.
  *
  * Reduced motion: `presence` swaps the slide for a plain fade (restated below so
  * the recipe's own `animationName` cannot outrank it), and the snap transition
@@ -54,6 +53,7 @@ export const bottomSheetSlotRecipe = defineSlotRecipe({
       animationStyle: 'presence',
       _open: { animationName: 'fade-in' },
       _closed: { animationName: 'fade-out' },
+      '&[data-sprung][data-state=open]': { animationName: 'none' },
     },
     positioner: {
       display: 'flex',
@@ -88,6 +88,10 @@ export const bottomSheetSlotRecipe = defineSlotRecipe({
       transitionProperty: 'transform',
       transitionDuration: 'motion.base',
       transitionTimingFunction: 'emphasized',
+      '&[data-sprung]': { transitionProperty: 'none' },
+      // An entrance keyframe that moves would outrank a caught sheet's own
+      // position. This one only tells presence when the entrance is over.
+      '&[data-sprung][data-state=open]': { animationName: 'presence-clock' },
       _motionReduce: {
         transitionDuration: 'motion.instant',
         _open: { animationName: 'fade-in' },

@@ -122,10 +122,18 @@ The sheet has no visual variants. These props decide how it behaves:
 - **Rows:** a label and, if needed, one line of hint in `fg.muted`.
 - **Footer buttons:** verbs ("적용", "초기화"), at most two.
 
+## Motion
+
+The sheet opens, settles and closes on one spring (`MOTION_SPRING.settle`) that
+starts at the finger's speed, and a finger can catch it on the way. You set
+nothing up. Do not put `transition`, `animation` or `translate` on
+`BottomSheetContent`: they would fight the spring.
+
 ## Accessibility
 
 What BottomSheet does for you:
 
+- Under reduced motion it fades in and out and snaps without travelling.
 - `BottomSheetHeader` becomes the sheet's title, which the content's
   `aria-labelledby` points at (WCAG 4.1.2).
 - When modal, it traps focus in the sheet and locks the page's scroll.
@@ -161,10 +169,18 @@ The scrim is `blackAlpha.500`, a fixed value rather than a semantic token.
 - **목록 한 줄:** 라벨 하나와, 필요하면 `fg.muted`로 쓴 도움말 한 줄.
 - **푸터 버튼:** 동사("적용", "초기화")로 두 개까지 씁니다.
 
+## 움직임
+
+시트는 손가락의 속도를 이어받는 스프링(`MOTION_SPRING.settle`) 하나로 열리고, 제자리로
+돌아가고, 닫힙니다. 움직이는 도중에 손가락으로 다시 잡을 수도 있습니다. 따로 설정할 것은
+없습니다. `BottomSheetContent`에 `transition`, `animation`, `translate`를 주지 마세요.
+스프링과 충돌합니다.
+
 ## 접근성
 
 BottomSheet가 알아서 하는 일
 
+- 동작 줄이기를 켠 사용자에게는 이동 없이 흐려지며 나타나고 사라집니다.
 - `BottomSheetHeader`가 시트의 제목이 되고, 콘텐츠의 `aria-labelledby`가 이 제목을
   가리킵니다(WCAG 4.1.2).
 - 모달일 때는 초점을 시트 안에 가두고 페이지 스크롤을 막습니다. `Escape`로 닫힙니다

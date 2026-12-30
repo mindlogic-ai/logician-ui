@@ -1265,7 +1265,7 @@ export const Scales: Story = {
         <H2 mb={2}>스케일</H2>
         <Text color="fg.muted" mb={7}>
           여기는 <b>재료</b> 페이지입니다. 컴포넌트에 움직임을 넣는 중이라면{' '}
-          <b>1. 고르기</b>로 가세요. 아래 세 상황에서만 필요합니다.
+          <b>1. 고르기</b>로 가세요. 아래 네 상황에서만 필요합니다.
         </Text>
 
         <Stack gap={7} mb={12}>
@@ -1280,6 +1280,16 @@ export const Scales: Story = {
           />
           <WhenCase
             n="2"
+            title="손가락이 놓은 것을 이어서 움직일 때"
+            when="끌던 시트나 사진을 놓았을 때, 또는 가장자리를 넘겨 끌 때입니다."
+            why="duration과 곡선은 손가락의 속도를 이어받지 못합니다. 스프링에 놓는 순간의 속도를 넘기세요. 가장자리 저항은 rubberBand가 계산합니다. 끌지 않는 요소에는 쓰지 않습니다."
+            code={`import { MOTION_SPRING, rubberBand } from '@mindlogic-ai/logician-ui';
+
+animate(y, 0, { ...MOTION_SPRING.settle, velocity });
+y.set(edge + rubberBand(finger - edge, viewportHeight));`}
+          />
+          <WhenCase
+            n="3"
             title="keyframe animation을 쓸 때"
             when="상태가 A에서 B로 바뀌는 게 아니라 스스로 도는 것 — 무한 반복(스피너), 중간 경유점이 필요한 동작(셰이크), 마운트하자마자 한 번 재생(체크마크 그리기)."
             why="프리셋의 대안이 아닙니다. 프리셋은 transition-*만, keyframe은 animation-*만 건드리므로 한 요소에 둘 다 붙어도 충돌하지 않습니다. 여기서 가져가는 건 duration과 곡선 값뿐입니다."
@@ -1293,7 +1303,7 @@ export const spinAnimation = {
 };`}
           />
           <WhenCase
-            n="3"
+            n="4"
             title="새 프리셋을 정의할 때"
             when="일곱 중 어디에도 맞지 않는 의도가 여러 컴포넌트에서 반복될 때. 호출부가 하나뿐이면 만들지 마세요 — 기준은 3. 규칙에 있습니다."
             why="src/theme/motion.ts에 추가합니다. 아래 스케일에서 duration과 곡선을 골라 조립하면 됩니다. 동작 줄이기 가드를 빠뜨리면 테스트가 잡습니다."

@@ -437,6 +437,12 @@ export const keyframes = {
     from: { opacity: '0', scale: '0.94', translate: '0 10px' },
     to: { opacity: '1', scale: '1', translate: '0 0' },
   },
+  // Moves nothing. For a part whose entrance JavaScript drives: presence still
+  // waits for a CSS animation to end before it reports the entrance done.
+  'presence-clock': {
+    from: { '--presence-clock': '0' },
+    to: { '--presence-clock': '1' },
+  },
   'modal-out': {
     from: { opacity: '1', scale: '1' },
     to: { opacity: '0', scale: '0.97' },
@@ -764,3 +770,37 @@ export const MOTION_EASE_CSS: Record<MotionEaseToken, string> = {
   emphasized: 'cubic-bezier(0.22, 1, 0.36, 1)',
   overshoot: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
 };
+
+/**
+ * Springs, for motion that takes over from a finger.
+ *
+ * A duration and a curve cannot carry speed: whatever the finger was doing, the
+ * element restarts on the curve's own first frame. A spring starts from the
+ * speed it is given, so a released sheet leaves the finger at the finger's pace.
+ * Everything nobody drags (hover, menus, modals) stays on the presets above.
+ *
+ * Written as framer-motion's physical options, which every version of it reads
+ * the same way, so a token spreads straight into a transition. `springTo` in
+ * `@/utils/spring` is the same spring without framer-motion.
+ *
+ * ```ts
+ * animate(y, 0, { ...MOTION_SPRING.settle, velocity });
+ * ```
+ *
+ * Damping is always `2 * sqrt(stiffness * mass)`: as quick as it can be without
+ * bouncing.
+ *
+ * - `settle` — something released coming to rest. Looks done in about 260ms.
+ */
+export const MOTION_SPRING = {
+  settle: { type: 'spring', stiffness: 400, damping: 40, mass: 1 },
+} as const;
+
+export type MotionSpringToken = keyof typeof MOTION_SPRING;
+
+/**
+ * How readily content follows a finger dragged past its edge: a little over
+ * half the pull at first, less the further it goes. Read it through
+ * `rubberBand` in `@/utils/rubberBand`.
+ */
+export const MOTION_RUBBER_BAND = 0.55;

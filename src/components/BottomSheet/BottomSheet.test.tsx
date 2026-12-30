@@ -1,6 +1,7 @@
+import { createRef } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { LogicianProvider } from '@/components/LogicianProvider';
 
@@ -101,6 +102,69 @@ describe('BottomSheet', () => {
       </LogicianProvider>
     );
     expect(grabber()).not.toBeInTheDocument();
+  });
+});
+
+describe('BottomSheet — motion', () => {
+  const animate = vi.fn(() => ({ onfinish: null, playState: 'running' }));
+  let matchMedia: typeof window.matchMedia;
+
+  beforeAll(() => {
+    matchMedia = window.matchMedia;
+  });
+
+  const setUp = (reduced: boolean) => {
+    window.matchMedia = ((query: string) => ({
+      matches: reduced && query.includes('prefers-reduced-motion'),
+      media: query,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    // jsdom has neither; without them the sheet falls back to CSS.
+    Object.assign(Element.prototype, { animate, getAnimations: () => [] });
+  };
+
+  afterEach(() => {
+    window.matchMedia = matchMedia;
+    animate.mockClear();
+    const proto = Element.prototype as Partial<Element>;
+    delete proto.animate;
+    delete proto.getAnimations;
+  });
+
+  it('moves the sheet and its scrim on the spring', () => {
+    setUp(false);
+    render(<Sheet open />);
+    expect(screen.getByTestId('content')).toHaveAttribute('data-sprung');
+    expect(animate).toHaveBeenCalledWith(
+      expect.objectContaining({ translate: expect.any(Array) }),
+      expect.anything()
+    );
+    expect(animate).toHaveBeenCalledWith(
+      expect.objectContaining({ opacity: expect.any(Array) }),
+      expect.anything()
+    );
+  });
+
+  it('leaves it to the CSS fade under reduced motion', () => {
+    setUp(true);
+    render(<Sheet open />);
+    expect(screen.getByTestId('content')).not.toHaveAttribute('data-sprung');
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('hands its node to a ref', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <LogicianProvider>
+        <BottomSheet open>
+          <BottomSheetContent ref={ref}>본문</BottomSheetContent>
+        </BottomSheet>
+      </LogicianProvider>
+    );
+    expect(ref.current).toHaveAttribute('data-part', 'content');
   });
 });
 

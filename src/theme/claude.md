@@ -75,8 +75,8 @@ them:
   default fails invisibly.
 - **`prefers-reduced-motion`** is handled. Loops are the exception and slow down
   rather than stopping — a frozen spinner reads as a dead request.
-- **Enter is 300ms, exit is 150ms** for `presence` (Modal, BottomSheet,
-  Collapsible) and **200ms / 100ms** for `presence-anchored`, enforced by a test.
+- **Enter is 300ms, exit is 150ms** for `presence` (Modal, Collapsible, and
+  BottomSheet under reduced motion) and **200ms / 100ms** for `presence-anchored`, enforced by a test.
 
 Three things `animationStyle` accepts and should never be given — all three
 compile, and all three are caught by lint instead of by types, because Chakra
@@ -135,6 +135,15 @@ cannot: `MOTION_DURATION_MS` / `MOTION_DURATION_S` / `MOTION_EASE` /
 `MOTION_EASE_CSS` for a third-party animation API, and `cubicBezier(curve)` to
 evaluate a house curve in JavaScript (a count-up that invents its own
 `easeOutCubic` lands on a different curve from the card beside it).
+
+**Motion that takes over from a finger is a spring**, because a duration and a
+curve cannot carry the finger's speed. `MOTION_SPRING.settle` spreads into a
+framer-motion transition (pass `velocity`); `springTo` is the same spring without
+framer-motion, and is what `BottomSheet` runs on. Content dragged past its edge
+resists through `rubberBand(pull, viewportSize)`; a drag that catches it out there
+starts from `undoRubberBand`. Nothing else uses these: hover, menus and modals
+are not dragged, so they stay on the presets. The `spring` preset is an
+overshooting curve for taps, not one of these.
 
 Durations carry a `motion.` prefix so they sit alongside Chakra's scale rather
 than redefining `slow` / `slower`, which its `dialog`, `drawer` and `progress`
