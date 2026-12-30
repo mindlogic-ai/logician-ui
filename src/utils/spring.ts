@@ -1,10 +1,17 @@
-import { MOTION_SPRING, type MotionSpringToken } from '@/theme/motion';
+import { MOTION_SPRING } from '@/theme/motion';
 
 /** Close enough to the target to stop, in px. */
 const REST_PX = 1;
 /** Gives up looking for rest after this long, in ms. */
 const MAX_MS = 2000;
 const FRAME_MS = 1000 / 60;
+
+/** framer-motion's physical spring options, critically damped. */
+export interface SpringConfig {
+  stiffness: number;
+  damping: number;
+  mass: number;
+}
 
 export interface SpringMotion {
   /** Time until it stays within 1px of the target, in ms. */
@@ -18,9 +25,9 @@ export interface SpringMotion {
 }
 
 /**
- * A house spring from `from` to `to`, starting at `velocity` px per second:
- * the framer-motion spring of the same token, solved here because the library
- * does not depend on framer-motion.
+ * The path of a spring from `from` to `to`, starting at `velocity` px per
+ * second: what framer-motion does with the same token, solved here because the
+ * library does not depend on framer-motion. `MOTION_SPRING.settle` by default.
  *
  * Bounce-free springs only, which is every token there is: critically damped,
  * so one closed form covers it. Thrown at the target faster than it can brake
@@ -30,17 +37,16 @@ export const springTo = ({
   from,
   to,
   velocity = 0,
-  spring = 'settle',
+  spring = MOTION_SPRING.settle,
   overshoot = true,
 }: {
   from: number;
   to: number;
   velocity?: number;
-  spring?: MotionSpringToken;
+  spring?: SpringConfig;
   overshoot?: boolean;
 }): SpringMotion => {
-  // framer-motion's own conversion from `visualDuration` to stiffness.
-  const omega = (2 * Math.PI) / (MOTION_SPRING[spring].visualDuration * 1.2);
+  const omega = Math.sqrt(spring.stiffness / spring.mass);
   const offset = from - to;
   const raw = velocity + omega * offset;
   // It crosses the target exactly when these two have opposite signs.

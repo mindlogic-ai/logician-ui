@@ -53,6 +53,7 @@ export const bottomSheetSlotRecipe = defineSlotRecipe({
       animationStyle: 'presence',
       _open: { animationName: 'fade-in' },
       _closed: { animationName: 'fade-out' },
+      '&[data-sprung][data-state=open]': { animationName: 'none' },
     },
     positioner: {
       display: 'flex',
@@ -88,6 +89,8 @@ export const bottomSheetSlotRecipe = defineSlotRecipe({
       transitionDuration: 'motion.base',
       transitionTimingFunction: 'emphasized',
       '&[data-sprung]': { transitionProperty: 'none' },
+      // An entrance keyframe would outrank a caught sheet's own position.
+      '&[data-sprung][data-state=open]': { animationName: 'none' },
       _motionReduce: {
         transitionDuration: 'motion.instant',
         _open: { animationName: 'fade-in' },

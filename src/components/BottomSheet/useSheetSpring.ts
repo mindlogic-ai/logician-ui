@@ -1,19 +1,35 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { type SpringMotion, springTo } from '@/utils/spring';
+import { type SpringConfig, type SpringMotion, springTo } from '@/utils/spring';
 
 import { useBottomSheetContext } from './BottomSheetContext';
 
 /** The finger's speed is read over this long before it lets go, in ms. */
 const VELOCITY_WINDOW_MS = 80;
 const ANIMATION_ID = 'sheet-spring';
+/** A sheet closer than this to its resting place is not worth catching, in px. */
+const CATCH_MIN_PX = 8;
+/** The flick speed, and how far ahead of itself it counts, that zag uses. */
+const FLICK_VELOCITY = 400;
+const FLICK_REACH_S = 0.4;
+const MAX_FLICK_VELOCITY = 4000;
+/** What zag never starts a drag from, plus the close button. */
+const NOT_CATCHABLE =
+  '[data-no-drag], [data-part=close-trigger], input, textarea, select, [contenteditable]:not([contenteditable=false])';
+/**
+ * A close nobody dragged: the button, Escape, the overlay. There is no finger
+ * to follow, so it leaves in under 200ms.
+ */
+const LEAVE: SpringConfig = { stiffness: 2025, damping: 90, mass: 1 };
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const canAnimate = () =>
-  typeof Element !== 'undefined' && 'animate' in Element.prototype;
+  typeof Element !== 'undefined' &&
+  'animate' in Element.prototype &&
+  'getAnimations' in Element.prototype;
 
 /** Where zag has put the sheet, in px below fully open. */
 const machineOffset = (el: HTMLElement) =>
@@ -30,19 +46,38 @@ interface Running {
   scrimAt: (y: number) => number;
 }
 
+/** Offset of a snap point in px below fully open, resolved the way zag does. */
+const snapOffset = (el: HTMLElement, snapPoint: number | string) => {
+  const root = el.ownerDocument.documentElement;
+  const value = Number.parseFloat(String(snapPoint));
+  let height = value;
+  if (typeof snapPoint === 'string') {
+    if (snapPoint.trim().endsWith('rem')) {
+      height = value * Number.parseFloat(getComputedStyle(root).fontSize);
+    }
+  } else if (value <= 1) {
+    height = value * root.clientHeight;
+  }
+  return Math.max(0, el.offsetHeight - height);
+};
+
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
  * Moves the sheet between its resting places on a spring that starts at the
  * finger's speed, and lets a finger catch it on the way.
  *
- * zag keeps the gesture: when a drag starts, which snap point it ends on,
+ * zag keeps every ordinary drag: when it starts, which snap point it ends on,
  * whether it closes. It writes its position to `transform` and jumps there the
  * moment the finger lifts. This hook hides the jump: it puts the difference on
  * `translate` (the two compose) and springs that difference to zero.
  *
+ * A caught sheet is the exception. zag measures a drag from the resting place,
+ * not from where the sheet is, so a drag that starts by catching it is handled
+ * here from start to end, by zag's own rules.
+ *
  * Returns `false` where the recipe's own transitions should run instead: under
- * reduced motion, or without `Element.animate`.
+ * reduced motion, without `Element.animate`, or for a sheet swiped sideways.
  */
 export const useSheetSpring = (
   el: HTMLElement | null,
@@ -51,7 +86,8 @@ export const useSheetSpring = (
 ): boolean => {
   const drawer = useBottomSheetContext();
   const isReduced = usePrefersReducedMotion();
-  const enabled = !isReduced && canAnimate();
+  const enabled =
+    !isReduced && drawer.swipeDirection === 'down' && canAnimate();
 
   const running = useRef<Running | null>(null);
   const caught = useRef<{ fingerY: number; from: number } | null>(null);
@@ -63,9 +99,6 @@ export const useSheetSpring = (
     /** Offset of the snap point it rests on. */
     rest: 0,
   });
-  /** The rest offset at which the scrim is at full strength. */
-  const scrimRest = useRef(0);
-
   const backdrop = () => {
     const { id } = drawer.getBackdropProps() as { id?: string };
     return (id && el?.ownerDocument.getElementById(id)) || null;
@@ -93,19 +126,20 @@ export const useSheetSpring = (
 
   /**
    * Worked out from the sheet, not read off the scrim: by the time a commit is
-   * seen, zag and the recipe have already reset the scrim's own opacity.
+   * seen, zag and the recipe have already reset the scrim's own opacity. At
+   * rest and while dragged it is zag's fade, by distance from the resting place.
    */
-  const scrimAt = (sheet: HTMLElement, y: number) => {
+  const scrimAt = (sheet: HTMLElement, y: number, rest: number) => {
     if (running.current) return running.current.scrimAt(y);
-    const range = sheet.offsetHeight - scrimRest.current;
-    return range > 0 ? 1 - clamp01((y - scrimRest.current) / range) : 1;
+    return 1 - clamp01(Math.abs(y - rest) / (sheet.offsetHeight || 1));
   };
 
   /** Puts a caught sheet at `y`, whatever offset zag has it at. */
   const hold = (sheet: HTMLElement, y: number) => {
     sheet.style.translate = `0 ${y - machineOffset(sheet)}px`;
     const scrim = backdrop();
-    if (scrim) scrim.style.opacity = String(scrimAt(sheet, y));
+    if (scrim)
+      scrim.style.opacity = String(scrimAt(sheet, y, last.current.rest));
   };
 
   const letGo = (sheet: HTMLElement) => {
@@ -120,16 +154,22 @@ export const useSheetSpring = (
     from: number,
     to: number,
     velocity: number,
-    closing: boolean
+    {
+      closing = false,
+      rest = last.current.rest,
+      spring,
+    }: { closing?: boolean; rest?: number; spring?: SpringConfig } = {}
   ) => {
     const scrim = backdrop();
-    const scrimFrom = scrimAt(sheet, from);
+    const isEntering =
+      !closing && !running.current && from >= sheet.offsetHeight;
+    const scrimFrom = isEntering ? 0 : scrimAt(sheet, from, rest);
     const scrimTo = closing ? 0 : 1;
     stop(sheet);
     letGo(sheet);
 
     // Passing fully open would lift the sheet off the bottom edge.
-    const motion = springTo({ from, to, velocity, overshoot: closing });
+    const motion = springTo({ from, to, velocity, overshoot: closing, spring });
     const base = machineOffset(sheet);
     const options: KeyframeAnimationOptions = {
       id: ANIMATION_ID,
@@ -137,6 +177,8 @@ export const useSheetSpring = (
       // Closed, it stays off screen until presence unmounts it.
       fill: closing ? 'forwards' : 'none',
     };
+    // Turns the CSS fade off, as `data-sprung` on the content does for its slide.
+    if (scrim) scrim.dataset.sprung = '';
     const animation = sheet.animate(
       { translate: motion.frames.map((y) => `0 ${y - base}px`) },
       options
@@ -146,7 +188,6 @@ export const useSheetSpring = (
       (scrimTo - scrimFrom) *
         (from === to ? 1 : clamp01((y - from) / (to - from)));
     scrim?.animate({ opacity: motion.frames.map(opacityAt) }, options);
-    if (!closing) scrimRest.current = to;
     // Presence unmounts each part when its exit keyframe ends, so that keyframe
     // (hidden under the spring) has to last as long as the spring does.
     [sheet, scrim].forEach((part) => {
@@ -164,10 +205,16 @@ export const useSheetSpring = (
 
   const sample = (y: number) => {
     const time = performance.now();
-    samples.current = [
-      ...samples.current.filter((s) => time - s.time <= VELOCITY_WINDOW_MS),
-      { time, y },
-    ];
+    // Keeps one from before the window, so a flick with a single move in it
+    // still has something to be measured against.
+    const firstRecent = samples.current.findIndex(
+      (s) => time - s.time <= VELOCITY_WINDOW_MS
+    );
+    const kept =
+      firstRecent === -1
+        ? samples.current.slice(-1)
+        : samples.current.slice(Math.max(0, firstRecent - 1));
+    samples.current = [...kept, { time, y }];
   };
 
   const lastSample = () => samples.current[samples.current.length - 1];
@@ -175,12 +222,13 @@ export const useSheetSpring = (
   /** 0 once the finger has rested for the whole window. */
   const releaseVelocity = () => {
     const now = performance.now();
+    const end = lastSample();
+    if (!end || now - end.time > VELOCITY_WINDOW_MS) return 0;
     const recent = samples.current.filter(
       (s) => now - s.time <= VELOCITY_WINDOW_MS
     );
-    const first = recent[0];
-    const end = recent[recent.length - 1];
-    if (!first || !end || end.time - first.time < 1) return 0;
+    const first = recent.length > 1 ? recent[0] : samples.current[0];
+    if (!first || end.time - first.time < 1) return 0;
     return ((end.y - first.y) / (end.time - first.time)) * 1000;
   };
 
@@ -190,6 +238,17 @@ export const useSheetSpring = (
   useIsomorphicLayoutEffect(() => {
     const before = last.current;
     if (!el || !enabled) {
+      if (el && before.el === el && (running.current || caught.current)) {
+        // Reduced motion came on mid-move: hand the sheet back to the recipe.
+        stop(el);
+        letGo(el);
+        el.style.animationDuration = '';
+      }
+      const scrim = backdrop();
+      if (scrim) {
+        scrim.style.animationDuration = '';
+        delete scrim.dataset.sprung;
+      }
       last.current = { el, open: drawer.open, dragging: false, rest: 0 };
       running.current = null;
       caught.current = null;
@@ -209,45 +268,56 @@ export const useSheetSpring = (
       rest: isResting ? offset : before.rest,
     };
 
+    // Under a finger the sheet is where the finger left it; else on its spring.
+    const isHeld = wasDragging || caught.current !== null;
+    const at = () => {
+      const y = lastSample()?.y;
+      return isHeld && y !== undefined
+        ? { y, velocity: releaseVelocity() }
+        : read(el);
+    };
+
     if (!drawer.open) {
       if (!wasOpen) return;
-      const now = read(el);
-      const y = wasDragging ? (lastSample()?.y ?? now.y) : now.y;
-      const velocity = wasDragging ? releaseVelocity() : now.velocity;
-      run(el, y, el.offsetHeight, velocity, true);
+      const { y, velocity } = at();
+      run(el, y, el.offsetHeight, velocity, {
+        closing: true,
+        rest: before.rest,
+        spring: isHeld ? undefined : LEAVE,
+      });
     } else if (!wasOpen) {
       // Reopened while it was closing, it turns round where it is.
-      const now =
+      const { y, velocity } =
         isSame && running.current
           ? read(el)
           : { y: el.offsetHeight, velocity: 0 };
-      run(el, now.y, offset, now.velocity, false);
+      run(el, y, offset, velocity);
     } else if (drawer.dragging) {
-      if (caught.current) {
-        // zag has moved `transform`; put the sheet back under the finger.
-        hold(el, lastSample()?.y ?? caught.current.from);
-        return;
-      }
       if (running.current) stop(el);
-      if (!wasDragging) samples.current = [];
       sample(offset);
-    } else if (wasDragging) {
-      run(el, lastSample()?.y ?? offset, offset, releaseVelocity(), false);
-    } else if (offset !== before.rest) {
-      const now = running.current ? read(el) : { y: before.rest, velocity: 0 };
-      run(el, now.y, offset, now.velocity, false);
+    } else if (wasDragging || offset !== before.rest) {
+      const { y, velocity } =
+        isHeld || running.current ? at() : { y: before.rest, velocity: 0 };
+      run(el, y, offset, velocity, { rest: before.rest });
     }
   });
 
   const onDown = (event: PointerEvent) => {
+    if (!el || caught.current || !last.current.open || event.button !== 0) {
+      return;
+    }
     const target = event.target as Element;
-    if (!el || !running.current || !last.current.open || caught.current) return;
-    if (!draggable && !target.closest('[data-part=grabber]')) return;
-    if (target.closest('[data-part=close-trigger]')) return;
     const { y } = read(el);
-    stop(el);
     samples.current = [];
-    caught.current = { fingerY: event.clientY, from: y };
+    sample(y);
+    const isAway = Math.abs(y - last.current.rest) >= CATCH_MIN_PX;
+    if (!running.current || !isAway || target.closest(NOT_CATCHABLE)) return;
+    if (!draggable && !target.closest('[data-part=grabber]')) return;
+    // Keeps zag from starting a drag of its own (see above).
+    event.stopPropagation();
+    stop(el);
+    // Above fully open it is already resisted; the finger is further along.
+    caught.current = { fingerY: event.clientY, from: y < 0 ? -(y * y) : y };
     hold(el, y);
   };
 
@@ -263,12 +333,43 @@ export const useSheetSpring = (
     sample(placed);
   };
 
+  /** Sends a caught sheet where zag would send one dropped at this spot. */
   const onUp = () => {
-    // zag ends its own drag, and the effect above takes it from there. A sheet
-    // held without one has nothing to end, so it is sent on its way here.
-    if (!el || !caught.current || last.current.dragging) return;
-    const y = lastSample()?.y ?? caught.current.from;
-    run(el, y, machineOffset(el), releaseVelocity(), false);
+    if (!el || !caught.current) return;
+    const { rest } = last.current;
+    const y = lastSample()?.y ?? rest;
+    const velocity = releaseVelocity();
+    const reach =
+      Math.abs(velocity) >= FLICK_VELOCITY
+        ? Math.min(
+            MAX_FLICK_VELOCITY,
+            Math.max(-MAX_FLICK_VELOCITY, velocity)
+          ) * FLICK_REACH_S
+        : 0;
+    const aim = Math.max(0, y + reach);
+    const nearest = drawer.snapPoints
+      .map((value) => ({ value, offset: snapOffset(el, value) }))
+      .reduce((a, b) =>
+        Math.abs(b.offset - aim) < Math.abs(a.offset - aim) ? b : a
+      );
+    const isClosing =
+      Math.abs(el.offsetHeight - aim) < Math.abs(nearest.offset - aim);
+
+    if (isClosing) drawer.setOpen(false);
+    else if (nearest.value !== drawer.snapPoint) {
+      drawer.setSnapPoint(nearest.value);
+    } else {
+      run(el, y, rest, velocity);
+      return;
+    }
+    // The commit that follows springs it from here. If the owner turned the
+    // close down there is none, and the sheet goes back to where it rests.
+    const held = caught.current;
+    setTimeout(() => {
+      if (caught.current === held && el.isConnected) {
+        run(el, y, last.current.rest, 0);
+      }
+    }, VELOCITY_WINDOW_MS);
   };
 
   const handlers = useRef({ onDown, onMove, onUp });
@@ -303,5 +404,6 @@ export const useSheetSpring = (
     return () => listening.abort();
   }, [el, enabled]);
 
-  return enabled;
+  // Not before the panel is mounted, so the first client render is the server's.
+  return enabled && el !== null;
 };

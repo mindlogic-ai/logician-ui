@@ -773,18 +773,21 @@ export const MOTION_EASE_CSS: Record<MotionEaseToken, string> = {
  * speed it is given, so a released sheet leaves the finger at the finger's pace.
  * Everything nobody drags (hover, menus, modals) stays on the presets above.
  *
- * Written in framer-motion's own `visualDuration` (seconds) / `bounce` shape,
- * so it spreads straight into a transition there. `springTo` in
+ * Written as framer-motion's physical options, which every version of it reads
+ * the same way, so a token spreads straight into a transition. `springTo` in
  * `@/utils/spring` is the same spring without framer-motion.
  *
  * ```ts
  * animate(y, 0, { ...MOTION_SPRING.settle, velocity });
  * ```
  *
- * - `settle` — something released coming to rest. No bounce.
+ * Damping is always `2 * sqrt(stiffness * mass)`: as quick as it can be without
+ * bouncing.
+ *
+ * - `settle` — something released coming to rest. Looks done in about 260ms.
  */
 export const MOTION_SPRING = {
-  settle: { type: 'spring', visualDuration: 0.26, bounce: 0 },
+  settle: { type: 'spring', stiffness: 400, damping: 40, mass: 1 },
 } as const;
 
 export type MotionSpringToken = keyof typeof MOTION_SPRING;
