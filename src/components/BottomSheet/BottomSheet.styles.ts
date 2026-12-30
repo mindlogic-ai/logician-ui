@@ -89,8 +89,9 @@ export const bottomSheetSlotRecipe = defineSlotRecipe({
       transitionDuration: 'motion.base',
       transitionTimingFunction: 'emphasized',
       '&[data-sprung]': { transitionProperty: 'none' },
-      // An entrance keyframe would outrank a caught sheet's own position.
-      '&[data-sprung][data-state=open]': { animationName: 'none' },
+      // An entrance keyframe that moves would outrank a caught sheet's own
+      // position. This one only tells presence when the entrance is over.
+      '&[data-sprung][data-state=open]': { animationName: 'presence-clock' },
       _motionReduce: {
         transitionDuration: 'motion.instant',
         _open: { animationName: 'fade-in' },

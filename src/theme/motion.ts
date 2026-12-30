@@ -437,6 +437,12 @@ export const keyframes = {
     from: { opacity: '0', scale: '0.94', translate: '0 10px' },
     to: { opacity: '1', scale: '1', translate: '0 0' },
   },
+  // Moves nothing. For a part whose entrance JavaScript drives: presence still
+  // waits for a CSS animation to end before it reports the entrance done.
+  'presence-clock': {
+    from: { '--presence-clock': '0' },
+    to: { '--presence-clock': '1' },
+  },
   'modal-out': {
     from: { opacity: '1', scale: '1' },
     to: { opacity: '0', scale: '0.97' },

@@ -16,7 +16,7 @@ const FLICK_REACH_S = 0.4;
 const MAX_FLICK_VELOCITY = 4000;
 /** What zag never starts a drag from, plus the close button. */
 const NOT_CATCHABLE =
-  '[data-no-drag], [data-part=close-trigger], input, textarea, select, [contenteditable]:not([contenteditable=false])';
+  '[data-no-drag], [data-part=close-trigger], input, textarea, select, [role=slider], [contenteditable]:not([contenteditable=false])';
 /**
  * A close nobody dragged: the button, Escape, the overlay. There is no finger
  * to follow, so it leaves in under 200ms.
@@ -61,6 +61,18 @@ const snapOffset = (el: HTMLElement, snapPoint: number | string) => {
   return Math.max(0, el.offsetHeight - height);
 };
 
+/** A list scrolled down from its top keeps the finger, as in zag's own drags. */
+const isInScrolledList = (target: Element, sheet: HTMLElement) => {
+  for (
+    let node: Element | null = target;
+    node && sheet.contains(node);
+    node = node.parentElement
+  ) {
+    if (node.scrollTop > 0) return true;
+  }
+  return false;
+};
+
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
@@ -90,7 +102,13 @@ export const useSheetSpring = (
     !isReduced && drawer.swipeDirection === 'down' && canAnimate();
 
   const running = useRef<Running | null>(null);
-  const caught = useRef<{ fingerY: number; from: number } | null>(null);
+  const caught = useRef<{
+    fingerY: number;
+    from: number;
+    moved: boolean;
+    /** Keeps the scrim as dark as it was when the sheet was caught. */
+    scrimScale: number;
+  } | null>(null);
   const samples = useRef<{ time: number; y: number }[]>([]);
   const last = useRef({
     el: null as HTMLElement | null,
@@ -131,7 +149,8 @@ export const useSheetSpring = (
    */
   const scrimAt = (sheet: HTMLElement, y: number, rest: number) => {
     if (running.current) return running.current.scrimAt(y);
-    return 1 - clamp01(Math.abs(y - rest) / (sheet.offsetHeight || 1));
+    const fade = 1 - clamp01(Math.abs(y - rest) / (sheet.offsetHeight || 1));
+    return clamp01(fade * (caught.current?.scrimScale ?? 1));
   };
 
   /** Puts a caught sheet at `y`, whatever offset zag has it at. */
@@ -188,11 +207,12 @@ export const useSheetSpring = (
       (scrimTo - scrimFrom) *
         (from === to ? 1 : clamp01((y - from) / (to - from)));
     scrim?.animate({ opacity: motion.frames.map(opacityAt) }, options);
-    // Presence unmounts each part when its exit keyframe ends, so that keyframe
-    // (hidden under the spring) has to last as long as the spring does.
+    // Presence reports the entrance done, and unmounts each part, when its CSS
+    // keyframe ends, so that keyframe has to last as long as the spring does.
     [sheet, scrim].forEach((part) => {
       if (part) {
-        part.style.animationDuration = closing ? `${motion.duration}ms` : '';
+        part.style.animationDuration =
+          closing || isEntering ? `${motion.duration}ms` : '';
       }
     });
 
@@ -313,11 +333,19 @@ export const useSheetSpring = (
     const isAway = Math.abs(y - last.current.rest) >= CATCH_MIN_PX;
     if (!running.current || !isAway || target.closest(NOT_CATCHABLE)) return;
     if (!draggable && !target.closest('[data-part=grabber]')) return;
+    if (isInScrolledList(target, el)) return;
     // Keeps zag from starting a drag of its own (see above).
     event.stopPropagation();
+    const shade = scrimAt(el, y, last.current.rest);
     stop(el);
-    // Above fully open it is already resisted; the finger is further along.
-    caught.current = { fingerY: event.clientY, from: y < 0 ? -(y * y) : y };
+    const ownShade = scrimAt(el, y, last.current.rest);
+    caught.current = {
+      fingerY: event.clientY,
+      // Above fully open it is already resisted; the finger is further along.
+      from: y < 0 ? -(y * y) : y,
+      moved: false,
+      scrimScale: ownShade > 0 ? shade / ownShade : 1,
+    };
     hold(el, y);
   };
 
@@ -327,6 +355,7 @@ export const useSheetSpring = (
     // The sheet has this finger, so the list under it must not scroll too.
     if ('touches' in event && event.cancelable) event.preventDefault();
     const y = caught.current.from + fingerY - caught.current.fingerY;
+    caught.current.moved ||= fingerY !== caught.current.fingerY;
     // Past fully open it resists the way zag's own drag does.
     const placed = y < 0 ? -Math.sqrt(-y) : y;
     hold(el, placed);
@@ -334,10 +363,15 @@ export const useSheetSpring = (
   };
 
   /** Sends a caught sheet where zag would send one dropped at this spot. */
-  const onUp = () => {
+  const onUp = (isCancelled: boolean) => {
     if (!el || !caught.current) return;
     const { rest } = last.current;
     const y = lastSample()?.y ?? rest;
+    if (isCancelled || !caught.current.moved) {
+      // Touched, not dragged: it goes on to where it was going.
+      run(el, y, rest, 0);
+      return;
+    }
     const velocity = releaseVelocity();
     const reach =
       Math.abs(velocity) >= FLICK_VELOCITY
@@ -347,7 +381,8 @@ export const useSheetSpring = (
           ) * FLICK_REACH_S
         : 0;
     const aim = Math.max(0, y + reach);
-    const nearest = drawer.snapPoints
+    const snapPoints = drawer.snapPoints.length ? drawer.snapPoints : [1];
+    const nearest = snapPoints
       .map((value) => ({ value, offset: snapOffset(el, value) }))
       .reduce((a, b) =>
         Math.abs(b.offset - aim) < Math.abs(a.offset - aim) ? b : a
@@ -379,7 +414,8 @@ export const useSheetSpring = (
     if (!el || !enabled) return undefined;
     const doc = el.ownerDocument;
     const down = (event: PointerEvent) => handlers.current.onDown(event);
-    const up = () => handlers.current.onUp();
+    const up = () => handlers.current.onUp(false);
+    const cancel = () => handlers.current.onUp(true);
     // Touch is followed through touch events: the browser cancels a touch's
     // pointer events as soon as it takes the gesture for a scroll.
     const touchMove = (event: TouchEvent) => handlers.current.onMove(event);
@@ -389,18 +425,21 @@ export const useSheetSpring = (
     const pointerUp = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') up();
     };
+    const pointerCancel = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') cancel();
+    };
     const listening = new AbortController();
     const options = { capture: true, signal: listening.signal };
     el.addEventListener('pointerdown', down, options);
     doc.addEventListener('pointermove', pointerMove, options);
     doc.addEventListener('pointerup', pointerUp, options);
-    doc.addEventListener('pointercancel', pointerUp, options);
+    doc.addEventListener('pointercancel', pointerCancel, options);
     doc.addEventListener('touchmove', touchMove, {
       ...options,
       passive: false,
     });
     doc.addEventListener('touchend', up, options);
-    doc.addEventListener('touchcancel', up, options);
+    doc.addEventListener('touchcancel', cancel, options);
     return () => listening.abort();
   }, [el, enabled]);
 
