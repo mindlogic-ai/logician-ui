@@ -150,7 +150,13 @@ export const Masonry = ({
         ref={widthRef}
         aria-hidden
         height={0}
-        style={{ gridColumn: '1 / -1', gridRow: 1 }}
+        justifySelf="stretch"
+        // Out of the plain grid, where it would take a row and its gap.
+        style={
+          layout
+            ? { gridColumn: '1 / -1', gridRow: 1 }
+            : { position: 'absolute', insetInline: 0 }
+        }
       />
     </Grid>
   );
