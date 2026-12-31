@@ -1,19 +1,41 @@
 import {
   Children,
-  cloneElement,
   isValidElement,
   PropsWithChildren,
-  ReactNode,
-  useCallback,
-  useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
-import { Box, Flex, Grid } from '@chakra-ui/react';
+import { flushSync } from 'react-dom';
+import { Box, Grid } from '@chakra-ui/react';
 
 import { MasonryProps } from './Masonry.types';
+import { packColumns } from './packColumns';
+
+interface Measured {
+  width: number;
+  gap: number;
+  /** By item key, so a filtered or reordered list keeps what it knows. */
+  heights: Record<string, number>;
+}
+
+const isSame = (a: Measured | null, b: Measured) => {
+  const keys = Object.keys(b.heights);
+  return (
+    a !== null &&
+    a.width === b.width &&
+    a.gap === b.gap &&
+    keys.length === Object.keys(a.heights).length &&
+    keys.every((key) => a.heights[key] === b.heights[key])
+  );
+};
+
+/**
+ * The computed height, because it keeps fractions of a px (`offsetHeight`
+ * rounds) and ignores the scale of an opening popover (a bounding box does not).
+ */
+const heightOf = (element: HTMLElement | null) =>
+  element ? parseFloat(getComputedStyle(element).height) || 0 : 0;
 
 export const Masonry = ({
   children,
@@ -22,166 +44,120 @@ export const Masonry = ({
   horizontalArrangement = false,
   ...rest
 }: PropsWithChildren<MasonryProps>) => {
-  const childrenArray = useMemo(
-    () => Children.toArray(children).filter(isValidElement),
-    [children]
-  );
+  const items = Children.toArray(children).filter(isValidElement);
+  const keys = items.map(({ key }) => String(key));
+  const keyList = JSON.stringify(keys);
 
-  const [itemHeights, setItemHeights] = useState<Record<string, number>>({});
+  const widthRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const resizeObserverRef = useRef<ResizeObserver | null>(null);
-  const isInitialRender = useRef(true);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<Measured | null>(null);
 
-  // Clear refs for items that no longer exist
-  const cleanupItemRefs = useCallback(() => {
-    const currentKeys = childrenArray.map(
-      (_, index) => `masonry-item-${index}`
-    );
-    Object.keys(itemRefs.current).forEach((key) => {
-      if (!currentKeys.includes(key)) {
-        delete itemRefs.current[key];
-      }
-    });
-  }, [childrenArray]);
+  const measure = () => {
+    const grid = gridRef.current;
+    const width = widthRef.current?.offsetWidth;
+    // Hidden (a closed popover, a tab panel) everything reads 0. Placing by
+    // that would reshuffle the items when they are shown.
+    if (!grid || !width) return;
+    const { rowGap } = getComputedStyle(grid);
+    const gapValue = parseFloat(rowGap) || 0;
+    const next: Measured = {
+      width,
+      gap: rowGap.endsWith('%') ? (gapValue / 100) * width : gapValue,
+      heights: Object.fromEntries(
+        keys.map((key) => [key, heightOf(itemRefs.current[key])])
+      ),
+    };
+    setMeasured((current) => (isSame(current, next) ? current : next));
+  };
+  const measureRef = useRef(measure);
 
-  // Measure item heights with optimized comparison
-  const measureItemHeights = useCallback(() => {
-    let hasChanges = false;
-    const newHeights = { ...itemHeights };
-
-    Object.entries(itemRefs.current).forEach(([key, ref]) => {
-      if (ref) {
-        const height = Math.round(ref.offsetHeight);
-        if (newHeights[key] !== height) {
-          newHeights[key] = height;
-          hasChanges = true;
-        }
-      }
-    });
-
-    if (hasChanges) {
-      setItemHeights(newHeights);
-    }
-  }, [itemHeights]);
-
-  // Setup measurements on initial render and when children change
+  // After every render and before its paint, so a new item or a new column
+  // count is never seen unplaced.
   useLayoutEffect(() => {
-    // Use layout effect for synchronous measurement before paint
-    cleanupItemRefs();
+    measureRef.current = measure;
+    measure();
+  });
 
-    // Measure after DOM update but before browser paint
-    if (isInitialRender.current) {
-      isInitialRender.current = false;
-    }
+  useLayoutEffect(() => {
+    // The observer runs after layout and before paint. `flushSync` keeps the
+    // new places in that same frame: when a popover opens, its first visible
+    // frame is already the final one.
+    const observer = new ResizeObserver(() =>
+      flushSync(() => measureRef.current())
+    );
+    if (widthRef.current) observer.observe(widthRef.current);
+    Object.values(itemRefs.current).forEach(
+      (item) => item && observer.observe(item)
+    );
+    return () => observer.disconnect();
+  }, [keyList]);
 
-    const timer = setTimeout(measureItemHeights, 0);
-    return () => clearTimeout(timer);
-  }, [childrenArray.length, cleanupItemRefs, measureItemHeights]);
-
-  // Set up resize observer
-  useEffect(() => {
-    // Clear previous observer
-    if (resizeObserverRef.current) {
-      resizeObserverRef.current.disconnect();
-    }
-
-    // Create new observer that uses throttled measurement
-    let rafId: number;
-    const handleResize = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(measureItemHeights);
-    };
-
-    resizeObserverRef.current = new ResizeObserver(handleResize);
-
-    // Observe all current refs
-    Object.values(itemRefs.current).forEach((ref) => {
-      if (ref) {
-        resizeObserverRef.current?.observe(ref);
-      }
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      resizeObserverRef.current?.disconnect();
-    };
-  }, [measureItemHeights, childrenArray.length]);
-
-  // Create column layout with optimized distribution
-  const columns = useMemo(() => {
-    const colElements: ReactNode[][] = Array.from(
-      { length: numCols },
-      () => []
+  const wanted =
+    typeof numCols === 'function' ? numCols(measured?.width ?? 0) : numCols;
+  const columns = Math.max(1, Math.floor(wanted) || 1);
+  const layout =
+    measured &&
+    packColumns(
+      keys.map((key) => measured.heights[key] ?? 0),
+      columns,
+      measured.gap,
+      horizontalArrangement
     );
 
-    if (horizontalArrangement) {
-      // Horizontal arrangement (row by row)
-      childrenArray.forEach((child, index) => {
-        const columnIndex = index % numCols;
-        const itemKey = `masonry-item-${index}`;
-
-        colElements[columnIndex].push(
-          <Box
-            key={itemKey}
-            ref={(el) => {
-              itemRefs.current[itemKey] = el;
-            }}
-            mb={gap}
-            w="100%"
-          >
-            {cloneElement(child, { key: itemKey })}
-          </Box>
-        );
-      });
-    } else {
-      // Height-balanced arrangement
-      const columnHeights = Array(numCols).fill(0);
-
-      childrenArray.forEach((child, index) => {
-        // Find column with the shortest height
-        const shortestColumnIndex = columnHeights.indexOf(
-          Math.min(...columnHeights)
-        );
-        const itemKey = `masonry-item-${index}`;
-
-        colElements[shortestColumnIndex].push(
-          <Box
-            key={itemKey}
-            ref={(el) => {
-              itemRefs.current[itemKey] = el;
-            }}
-            _notLast={{
-              mb: gap,
-            }}
-            w="100%"
-          >
-            {cloneElement(child, { key: itemKey })}
-          </Box>
-        );
-
-        // Update column height
-        const itemHeight = itemHeights[itemKey] || 0;
-        columnHeights[shortestColumnIndex] +=
-          itemHeight + (typeof gap === 'number' ? gap : 0);
-      });
-    }
-
-    return colElements;
-  }, [childrenArray, numCols, horizontalArrangement, gap, itemHeights]);
-
-  // Use Chakra UI's Grid for perfectly equal column widths
   return (
     <Grid
+      ref={gridRef}
       width="full"
-      templateColumns={`repeat(${numCols}, 1fr)`}
+      templateColumns={`repeat(${columns}, 1fr)`}
       gap={gap}
+      alignItems="start"
       {...rest}
     >
-      {columns.map((colItems, i) => (
-        <Flex key={`masonry-column-${i}`} direction="column" width="100%">
-          {colItems}
-        </Flex>
+      {items.map((child, index) => (
+        // Once measured, every item sits in the first row of its column, pushed
+        // down by its margin. They stay in flow, so the grid keeps its own
+        // width, height, gaps and direction. Until then, as in server-rendered
+        // HTML, it is a plain grid.
+        <Box
+          key={child.key}
+          style={
+            layout
+              ? {
+                  gridColumn: layout[index].column + 1,
+                  gridRow: 1,
+                  marginTop: layout[index].top,
+                }
+              : undefined
+          }
+        >
+          <Box
+            ref={(element: HTMLDivElement | null) => {
+              if (element) itemRefs.current[keys[index]] = element;
+              else delete itemRefs.current[keys[index]];
+            }}
+            // Counts the margins of what is inside.
+            display="flow-root"
+          >
+            {child}
+          </Box>
+        </Box>
       ))}
+      {/* Watched for the width. Not the grid itself, whose height follows the
+          items, and one level above the measured boxes: either would make the
+          observer loop. */}
+      <Box
+        ref={widthRef}
+        aria-hidden
+        height={0}
+        justifySelf="stretch"
+        // Out of the plain grid, where it would take a row and its gap.
+        style={
+          layout
+            ? { gridColumn: '1 / -1', gridRow: 1 }
+            : { position: 'absolute', insetInline: 0 }
+        }
+      />
     </Grid>
   );
 };

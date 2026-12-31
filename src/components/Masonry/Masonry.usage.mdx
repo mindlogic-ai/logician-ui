@@ -14,16 +14,21 @@ import * as MasonryStories from './Masonry.stories';
 Equal-width columns that pack items of different heights without gaps,
 re-measuring as items resize. FactChat uses it for the model and voice menus.
 
+The first visible frame is already the final layout, also inside a popover or
+a tab panel that starts hidden. Give a picture its `aspectRatio`, so its height
+is known before it loads.
+
 ## When to use
 
 - Unordered groups or cards whose heights differ a lot, where a grid would
   leave holes.
+- A gallery of pictures of different shapes, newest or most used first.
 
 ## When not to use
 
 - Items with similar heights → `SimpleGrid` / `Grid`, which keeps row order.
-- Anything with an order (steps, a ranking, a timeline, search results) →
-  a list or a grid. Masonry's reading order is column by column.
+- Steps, a timeline or anything read strictly one after another → a list or a
+  grid. The eye cannot tell which column comes next.
 - A data list → `Table`.
 
 ## Props
@@ -37,15 +42,19 @@ re-measuring as items resize. FactChat uses it for the model and voice menus.
 너비가 같은 열에 높이가 다른 항목을 빈틈없이 채우고, 항목 크기가 바뀌면 다시 재는
 레이아웃입니다. FactChat은 모델 메뉴와 음성 메뉴에 씁니다.
 
+숨은 채로 시작하는 popover나 탭 패널 안에서도, 보이는 첫 화면부터 최종 배치입니다.
+사진에는 `aspectRatio`를 줘서 불러오기 전에 높이가 정해지게 합니다.
+
 ## 언제 쓰나요
 
 - 순서가 없고 높이 차이가 커서 격자로 놓으면 빈칸이 생기는 묶음이나 카드.
+- 최신순이나 많이 쓴 순으로 보여 주는, 모양이 제각각인 사진 갤러리.
 
 ## 언제 쓰지 않나요
 
 - 높이가 비슷한 항목은 행 순서를 지키는 `SimpleGrid` / `Grid`를 씁니다.
-- 순서가 있는 것(단계, 순위, 타임라인, 검색 결과)은 목록이나 격자를 씁니다.
-  Masonry의 읽기 순서는 열 단위입니다.
+- 단계나 타임라인처럼 차례대로 읽어야 하는 것은 목록이나 격자를 씁니다. 눈으로는
+  다음이 어느 열인지 알 수 없습니다.
 - 데이터 목록은 `Table`을 씁니다.
 
 ## 속성
@@ -76,8 +85,8 @@ re-measuring as items resize. FactChat uses it for the model and voice menus.
 <Canvas of={MasonryStories.DontOrderedContent} />
 <Verdict
   kind="dont"
-  en="Lay out steps in it. Placement follows height, so the visual order scrambles, and keyboard and screen-reader order runs down each column."
-  ko="단계를 Masonry로 늘어놓지 마세요. 높이에 따라 자리가 정해져 눈에 보이는 순서가 뒤섞이고, 키보드와 화면 낭독기는 열마다 위에서 아래로 읽습니다."
+  en="Lay out steps in it. Placement follows height, so the visual order scrambles."
+  ko="단계를 Masonry로 늘어놓지 마세요. 높이에 따라 자리가 정해져 눈에 보이는 순서가 뒤섞입니다."
 />
 
 <En>
@@ -86,15 +95,15 @@ re-measuring as items resize. FactChat uses it for the model and voice menus.
 
 What Masonry does for you:
 
-- Nothing beyond layout. It renders plain boxes, one column after another.
+- Keeps the DOM in the children's order, so Tab and a screen reader follow the
+  list, not the columns (WCAG 1.3.2, 2.4.3).
 
 What you still have to do:
 
-- **Keep the content order-free** (WCAG 1.3.2, 2.4.3). The DOM order is
-  column 1 top to bottom, then column 2, so Tab and a screen reader follow
-  columns, not the rows a sighted reader sees.
-- **Set `numCols` for the viewport** with `useBreakpointValue`; at 320px wide
-  one column avoids sideways scrolling (WCAG 1.4.10).
+- **Do not rely on position to show the order.** Height decides the column, so
+  a sighted reader cannot always tell which item is next.
+- **Set `numCols` for the room there is**, with `useBreakpointValue` or a
+  function of the width; at 320px wide text needs one column (WCAG 1.4.10).
 
 ## Tokens
 
@@ -108,14 +117,15 @@ Masonry sets no colour tokens.
 
 Masonry가 알아서 하는 일
 
-- 레이아웃 말고는 없습니다. 열을 하나씩 차례로 그리는 일반 상자입니다.
+- DOM 순서를 자식 순서 그대로 둡니다. Tab과 화면 낭독기가 열이 아니라 목록 순서를
+  따라갑니다(WCAG 1.3.2, 2.4.3).
 
 직접 챙겨야 하는 일
 
-- **순서가 없는 내용에만 씁니다**(WCAG 1.3.2, 2.4.3). DOM 순서가 1열 위에서 아래, 그다음
-  2열이라, Tab과 화면 낭독기는 눈에 보이는 행이 아니라 열을 따라갑니다.
-- **화면 너비에 맞게 `numCols`를 정합니다.** `useBreakpointValue`를 쓰고, 폭 320px에서는
-  한 열로 두어 가로 스크롤을 막습니다(WCAG 1.4.10).
+- **위치만으로 순서를 알리지 않습니다.** 높이에 따라 열이 정해져서, 눈으로는 다음
+  항목이 무엇인지 알기 어려울 수 있습니다.
+- **자리에 맞게 `numCols`를 정합니다.** `useBreakpointValue`나 너비를 받는 함수를
+  씁니다. 폭 320px에서 글은 한 열로 둡니다(WCAG 1.4.10).
 
 ## 토큰
 

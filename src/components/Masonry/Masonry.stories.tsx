@@ -313,6 +313,39 @@ export const ComparisonWithGrid: Story = {
   },
 };
 
+// Shapes known from CSS, in order. Tab runs 1, 2, 3, …
+const RATIOS = [
+  2 / 3,
+  3 / 2,
+  9 / 16,
+  1,
+  16 / 9,
+  2 / 3,
+  1,
+  3 / 4,
+  16 / 9,
+  2 / 3,
+];
+
+export const Gallery: Story = {
+  args: {
+    numCols: (width: number) =>
+      Math.max(2, Math.min(4, Math.floor(width / 200))),
+  },
+  argTypes: { numCols: { control: false } },
+  render: (args) => (
+    <Masonry {...args}>
+      {RATIOS.map((ratio, index) => (
+        <Card key={index} as="button" w="100%" aspectRatio={ratio} p={4}>
+          <Text as="span" fontWeight="bold">
+            {index + 1}
+          </Text>
+        </Card>
+      ))}
+    </Masonry>
+  ),
+};
+
 // ───────────────────────── Usage-page specimens ─────────────────────────
 // Pulled into `Masonry.usage.mdx` with <Canvas of={…} />. Hidden from the
 // sidebar (`!dev`); `tags` is written out on each story because the indexer
