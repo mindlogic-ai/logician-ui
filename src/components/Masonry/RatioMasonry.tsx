@@ -55,24 +55,25 @@ export const RatioMasonry = ({
   );
 
   return (
-    <Box
-      width="full"
-      {...rest}
-      ref={frameRef}
-      position="relative"
-      // Read back in px above; the items are placed absolutely.
-      columnGap={gap}
-      style={{ ...rest.style, height: layout.height }}
-    >
-      {items.map((child, index) => (
-        <Box
-          key={child.key}
-          position="absolute"
-          style={{ ...layout.items[index], width: layout.columnWidth }}
-        >
-          {child}
-        </Box>
-      ))}
+    <Box width="full" {...rest}>
+      {/* Its own box, so padding on the Masonry stays outside the items. */}
+      <Box
+        ref={frameRef}
+        position="relative"
+        // Read back in px above; the items are placed absolutely.
+        columnGap={gap}
+        style={{ height: layout.height }}
+      >
+        {items.map((child, index) => (
+          <Box
+            key={child.key}
+            position="absolute"
+            style={{ ...layout.items[index], width: layout.columnWidth }}
+          >
+            {child}
+          </Box>
+        ))}
+      </Box>
     </Box>
   );
 };

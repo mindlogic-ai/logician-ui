@@ -44,6 +44,8 @@ describe('packByRatio', () => {
 
 describe('Masonry with itemRatios', () => {
   const names = ['a', 'b', 'c', 'd'];
+  const itemsIn = (masonry: HTMLElement) =>
+    [...masonry.firstElementChild!.children] as HTMLElement[];
   const gallery = (
     shown: string[],
     numCols: number | ((w: number) => number)
@@ -65,7 +67,7 @@ describe('Masonry with itemRatios', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(416);
     const offsetHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
     const { getByTestId } = render(gallery(names, 2));
-    const items = [...getByTestId('masonry').children] as HTMLElement[];
+    const items = itemsIn(getByTestId('masonry'));
     expect(items.map((item) => item.textContent)).toEqual(names);
     expect(items.every((item) => item.style.width !== '0px')).toBe(true);
     expect(offsetHeight).not.toHaveBeenCalled();
@@ -76,7 +78,7 @@ describe('Masonry with itemRatios', () => {
     const numCols = vi.fn((width: number) => Math.floor(width / 200) || 1);
     const { getByTestId } = render(gallery(names, numCols));
     expect(numCols).toHaveBeenLastCalledWith(600);
-    const items = [...getByTestId('masonry').children] as HTMLElement[];
+    const items = itemsIn(getByTestId('masonry'));
     expect(items.filter((item) => item.style.top === '0px')).toHaveLength(3);
     // The fourth goes under the second: visual columns are [a] [b, d] [c].
     expect(items[3].style.left).toBe(items[1].style.left);
