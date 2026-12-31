@@ -17,6 +17,11 @@ describe('packColumns', () => {
     ]);
   });
 
+  it('takes the first of columns that differ by a fraction of a px', () => {
+    const items = packColumns([106.53, 106.52, 106.5, 50], 3, 16);
+    expect(items[3].column).toBe(0);
+  });
+
   it('deals the items round-robin when inTurn', () => {
     const items = packColumns([400, 100, 200], 2, 16, true);
     expect(items.map(({ column }) => column)).toEqual([0, 1, 0]);
