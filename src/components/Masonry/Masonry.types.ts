@@ -8,7 +8,8 @@ export interface MasonryProps extends Omit<GridProps, 'gap'> {
    */
   numCols: number | ((width: number) => number);
   /**
-   * Gap between items (applied to both columns and rows)
+   * Gap between items (applied to both columns and rows): a token, a length or
+   * a percentage of the width.
    * @default 4
    */
   gap?: number | string;

@@ -10,29 +10,22 @@ import { packColumns } from './packColumns';
 
 describe('packColumns', () => {
   it('puts each item under the shortest column', () => {
-    expect(packColumns([400, 100, 200], 2, 16)).toEqual({
-      items: [
-        { column: 0, top: 0 },
-        { column: 1, top: 0 },
-        { column: 1, top: 116 },
-      ],
-      height: 400,
-    });
+    expect(packColumns([400, 100, 200], 2, 16)).toEqual([
+      { column: 0, top: 0 },
+      { column: 1, top: 0 },
+      { column: 1, top: 116 },
+    ]);
   });
 
   it('deals the items round-robin when inTurn', () => {
-    const { items } = packColumns([400, 100, 200], 2, 16, true);
+    const items = packColumns([400, 100, 200], 2, 16, true);
     expect(items.map(({ column }) => column)).toEqual([0, 1, 0]);
   });
 
   it('does not move placed items when more are appended', () => {
     const heights = [300, 120, 410, 200, 150, 90];
-    const before = packColumns(heights.slice(0, 4), 3, 8).items;
-    expect(packColumns(heights, 3, 8).items.slice(0, 4)).toEqual(before);
-  });
-
-  it('is 0 high with no items', () => {
-    expect(packColumns([], 3, 16).height).toBe(0);
+    const before = packColumns(heights.slice(0, 4), 3, 8);
+    expect(packColumns(heights, 3, 8).slice(0, 4)).toEqual(before);
   });
 });
 
@@ -49,9 +42,18 @@ describe('Masonry', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
       () => width
     );
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
-      function (this: HTMLElement) {
-        return width ? (heights[this.textContent ?? ''] ?? 0) : 0;
+    const computed = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      (element, pseudo) => {
+        const height = width ? (heights[element.textContent ?? ''] ?? 0) : 0;
+        return new Proxy(computed(element, pseudo), {
+          get: (style, name) =>
+            name === 'height'
+              ? `${height}px`
+              : name === 'rowGap'
+                ? '0px'
+                : Reflect.get(style, name),
+        });
       }
     );
     vi.stubGlobal(
@@ -81,9 +83,10 @@ describe('Masonry', () => {
     </ChakraProvider>
   );
   const itemsIn = (masonry: HTMLElement) =>
-    [...masonry.lastElementChild!.children] as HTMLElement[];
+    // The last child is the width probe.
+    [...masonry.children].slice(0, -1) as HTMLElement[];
   const tops = (masonry: HTMLElement) =>
-    itemsIn(masonry).map((item) => item.style.top);
+    itemsIn(masonry).map((item) => item.style.marginTop);
   const names = ['a', 'b', 'c', 'd'];
 
   it('is placed by height once rendered, in the order of the children', () => {
@@ -120,7 +123,7 @@ describe('Masonry', () => {
       '100px',
     ]);
     expect(getByText('c')).toBe(c);
-    expect(c.parentElement!.style.insetInlineStart).toMatch(/\* 0\)$/);
+    expect(itemsIn(getByTestId('masonry'))[2].style.gridColumn).toBe('1');
   });
 
   it('places appended items in the same render', () => {
@@ -141,9 +144,9 @@ describe('Masonry', () => {
     expect(tops(getByTestId('masonry'))).toEqual(['0px', '0px', '0px', '0px']);
   });
 
-  it('renders an in-flow grid on the server', () => {
+  it('renders a plain grid on the server', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const html = renderToString(ui(names));
-    expect(html).not.toContain('position:absolute');
+    expect(html).not.toContain('margin-top');
   });
 });

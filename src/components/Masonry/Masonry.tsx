@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { Box } from '@chakra-ui/react';
+import { Box, Grid } from '@chakra-ui/react';
 
 import { MasonryProps } from './Masonry.types';
 import { packColumns } from './packColumns';
@@ -30,6 +30,13 @@ const isSame = (a: Measured | null, b: Measured) => {
   );
 };
 
+/**
+ * The computed height, because it keeps fractions of a px (`offsetHeight`
+ * rounds) and ignores the scale of an opening popover (a bounding box does not).
+ */
+const heightOf = (element: HTMLElement | null) =>
+  element ? parseFloat(getComputedStyle(element).height) || 0 : 0;
+
 export const Masonry = ({
   children,
   numCols = 3,
@@ -39,28 +46,26 @@ export const Masonry = ({
 }: PropsWithChildren<MasonryProps>) => {
   const items = Children.toArray(children).filter(isValidElement);
   const keys = items.map(({ key }) => String(key));
-  const keyList = keys.join();
+  const keyList = JSON.stringify(keys);
 
   const widthRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const gridRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<Measured | null>(null);
 
   const measure = () => {
-    const frame = frameRef.current;
+    const grid = gridRef.current;
     const width = widthRef.current?.offsetWidth;
     // Hidden (a closed popover, a tab panel) everything reads 0. Placing by
     // that would reshuffle the items when they are shown.
-    if (!frame || !width) return;
-    const columnGap = getComputedStyle(frame).columnGap;
-    const gapValue = parseFloat(columnGap) || 0;
+    if (!grid || !width) return;
+    const { rowGap } = getComputedStyle(grid);
+    const gapValue = parseFloat(rowGap) || 0;
     const next: Measured = {
       width,
-      gap: columnGap.endsWith('%') ? (gapValue / 100) * width : gapValue,
+      gap: rowGap.endsWith('%') ? (gapValue / 100) * width : gapValue,
       heights: Object.fromEntries(
-        keys.map((key, index) => [
-          key,
-          (frame.children[index] as HTMLElement).offsetHeight,
-        ])
+        keys.map((key) => [key, heightOf(itemRefs.current[key])])
       ),
     };
     setMeasured((current) => (isSame(current, next) ? current : next));
@@ -82,8 +87,8 @@ export const Masonry = ({
       flushSync(() => measureRef.current())
     );
     if (widthRef.current) observer.observe(widthRef.current);
-    Array.from(frameRef.current?.children ?? []).forEach((item) =>
-      observer.observe(item)
+    Object.values(itemRefs.current).forEach(
+      (item) => item && observer.observe(item)
     );
     return () => observer.disconnect();
   }, [keyList]);
@@ -99,45 +104,54 @@ export const Masonry = ({
       measured.gap,
       horizontalArrangement
     );
-  const columnWidth = measured
-    ? `(100% - ${measured.gap * (columns - 1)}px) / ${columns}`
-    : '';
 
   return (
-    <Box width="full" {...rest}>
-      {/* Watched for the width. Beside the items' frame, not the frame itself:
-          its height follows the items, and observing that would loop. */}
-      <Box ref={widthRef} aria-hidden height={0} />
-      {/* A plain grid of the same column width until it has been measured, as
-          in server-rendered HTML. */}
-      <Box
-        ref={frameRef}
-        position="relative"
-        display={layout ? 'block' : 'grid'}
-        gridTemplateColumns={`repeat(${columns}, minmax(0, 1fr))`}
-        alignItems="start"
-        gap={gap}
-        style={layout ? { height: layout.height } : undefined}
-      >
-        {items.map((child, index) => (
+    <Grid
+      ref={gridRef}
+      width="full"
+      templateColumns={`repeat(${columns}, 1fr)`}
+      gap={gap}
+      alignItems="start"
+      {...rest}
+    >
+      {items.map((child, index) => (
+        // Once measured, every item sits in the first row of its column, pushed
+        // down by its margin. They stay in flow, so the grid keeps its own
+        // width, height, gaps and direction. Until then, as in server-rendered
+        // HTML, it is a plain grid.
+        <Box
+          key={child.key}
+          style={
+            layout
+              ? {
+                  gridColumn: layout[index].column + 1,
+                  gridRow: 1,
+                  marginTop: layout[index].top,
+                }
+              : undefined
+          }
+        >
           <Box
-            key={child.key}
-            style={
-              layout
-                ? {
-                    position: 'absolute',
-                    top: layout.items[index].top,
-                    // Not `left`, so the first column is on the right in RTL.
-                    insetInlineStart: `calc((${columnWidth} + ${measured.gap}px) * ${layout.items[index].column})`,
-                    width: `calc(${columnWidth})`,
-                  }
-                : undefined
-            }
+            ref={(element: HTMLDivElement | null) => {
+              if (element) itemRefs.current[keys[index]] = element;
+              else delete itemRefs.current[keys[index]];
+            }}
+            // Counts the margins of what is inside.
+            display="flow-root"
           >
             {child}
           </Box>
-        ))}
-      </Box>
-    </Box>
+        </Box>
+      ))}
+      {/* Watched for the width. Not the grid itself, whose height follows the
+          items, and one level above the measured boxes: either would make the
+          observer loop. */}
+      <Box
+        ref={widthRef}
+        aria-hidden
+        height={0}
+        style={{ gridColumn: '1 / -1', gridRow: 1 }}
+      />
+    </Grid>
   );
 };

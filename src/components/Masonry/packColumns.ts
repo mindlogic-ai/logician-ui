@@ -13,10 +13,10 @@ export const packColumns = (
   numCols: number,
   gap: number,
   inTurn = false
-): { items: PackedItem[]; height: number } => {
+): PackedItem[] => {
   const bottoms = Array<number>(numCols).fill(0);
 
-  const items = heights.map((height, index) => {
+  return heights.map((height, index) => {
     const column = inTurn
       ? index % numCols
       : bottoms.indexOf(Math.min(...bottoms));
@@ -24,6 +24,4 @@ export const packColumns = (
     bottoms[column] = top + height + gap;
     return { column, top };
   });
-
-  return { items, height: Math.max(0, Math.max(...bottoms) - gap) };
 };
