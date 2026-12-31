@@ -2,7 +2,8 @@ import { GridProps } from '@chakra-ui/react';
 
 interface MasonryBaseProps extends Omit<GridProps, 'gap'> {
   /**
-   * Gap between items (applied to both columns and rows)
+   * Gap between items (applied to both columns and rows). With `itemRatios`,
+   * a spacing token or a length, not a percentage.
    * @default 4
    */
   gap?: number | string;
@@ -33,7 +34,8 @@ export interface MeasuredMasonryProps extends MasonryBaseProps {
    * and the DOM order stays the children's order.
    * Null, false and non-element children are dropped before the index is
    * taken, so build `children` and `itemRatios` from the same list. A missing
-   * or invalid ratio counts as 1.
+   * or invalid ratio counts as 1. Nothing is placed until the Masonry's width
+   * is known, so server-rendered HTML takes no height.
    */
   itemRatios?: undefined;
 }

@@ -81,7 +81,9 @@ describe('Masonry with itemRatios', () => {
     const items = itemsIn(getByTestId('masonry'));
     expect(items.filter((item) => item.style.top === '0px')).toHaveLength(3);
     // The fourth goes under the second: visual columns are [a] [b, d] [c].
-    expect(items[3].style.left).toBe(items[1].style.left);
+    expect(items[3].style.insetInlineStart).toBe(
+      items[1].style.insetInlineStart
+    );
     expect(items.map((item) => item.textContent)).toEqual(names);
   });
 

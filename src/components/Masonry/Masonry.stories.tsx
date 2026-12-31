@@ -338,7 +338,9 @@ export const WithItemRatios: Story = {
     <Masonry {...args}>
       {RATIOS.map((_, index) => (
         <Card key={index} as="button" h="100%" w="100%" p={4}>
-          <Text fontWeight="bold">{index + 1}</Text>
+          <Text as="span" fontWeight="bold">
+            {index + 1}
+          </Text>
         </Card>
       ))}
     </Masonry>

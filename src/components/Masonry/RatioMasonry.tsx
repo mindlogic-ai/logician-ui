@@ -54,6 +54,13 @@ export const RatioMasonry = ({
     frame.gap
   );
 
+  // `insetInlineStart`, not `left`, so the first item starts on the right in RTL.
+  const itemStyles = layout.items.map(({ left, ...item }) => ({
+    ...item,
+    insetInlineStart: left,
+    width: layout.columnWidth,
+  }));
+
   return (
     <Box width="full" {...rest}>
       {/* Its own box, so padding on the Masonry stays outside the items. */}
@@ -62,14 +69,12 @@ export const RatioMasonry = ({
         position="relative"
         // Read back in px above; the items are placed absolutely.
         columnGap={gap}
+        // Until the width is known the items have no size; do not let them spill.
+        overflow={frame.width ? undefined : 'hidden'}
         style={{ height: layout.height }}
       >
         {items.map((child, index) => (
-          <Box
-            key={child.key}
-            position="absolute"
-            style={{ ...layout.items[index], width: layout.columnWidth }}
-          >
+          <Box key={child.key} position="absolute" style={itemStyles[index]}>
             {child}
           </Box>
         ))}
