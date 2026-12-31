@@ -13,15 +13,31 @@ import {
 } from 'react';
 import { Box, Flex, Grid } from '@chakra-ui/react';
 
-import { MasonryProps } from './Masonry.types';
+import {
+  MasonryProps,
+  MeasuredMasonryProps,
+  RatioMasonryProps,
+} from './Masonry.types';
+import { RatioMasonry } from './RatioMasonry';
 
-export const Masonry = ({
+const hasItemRatios = (props: MasonryProps): props is RatioMasonryProps =>
+  props.itemRatios !== undefined;
+
+export const Masonry = (props: PropsWithChildren<MasonryProps>) =>
+  hasItemRatios(props) ? (
+    <RatioMasonry {...props} />
+  ) : (
+    <MeasuredMasonry {...props} />
+  );
+
+const MeasuredMasonry = ({
   children,
   numCols = 3,
   gap = 4,
   horizontalArrangement = false,
+  itemRatios: _itemRatios,
   ...rest
-}: PropsWithChildren<MasonryProps>) => {
+}: PropsWithChildren<MeasuredMasonryProps>) => {
   const childrenArray = useMemo(
     () => Children.toArray(children).filter(isValidElement),
     [children]

@@ -18,12 +18,16 @@ re-measuring as items resize. FactChat uses it for the model and voice menus.
 
 - Unordered groups or cards whose heights differ a lot, where a grid would
   leave holes.
+- Pictures or videos in an order (a gallery, newest or most used first) →
+  pass `itemRatios`, each item's width / height. The items are placed before
+  they load and never move, and Tab follows their order.
 
 ## When not to use
 
 - Items with similar heights → `SimpleGrid` / `Grid`, which keeps row order.
 - Anything with an order (steps, a ranking, a timeline, search results) →
-  a list or a grid. Masonry's reading order is column by column.
+  a list or a grid. Without `itemRatios`, Masonry's reading order is column by
+  column.
 - A data list → `Table`.
 
 ## Props
@@ -40,19 +44,22 @@ re-measuring as items resize. FactChat uses it for the model and voice menus.
 ## 언제 쓰나요
 
 - 순서가 없고 높이 차이가 커서 격자로 놓으면 빈칸이 생기는 묶음이나 카드.
+- 순서가 있는 사진이나 영상(최신순, 많이 쓴 순 갤러리)에는 `itemRatios`로 항목마다
+  너비 / 높이를 넘깁니다. 불러오기 전에 자리가 정해져 움직이지 않고, Tab도 항목 순서를
+  따라갑니다.
 
 ## 언제 쓰지 않나요
 
 - 높이가 비슷한 항목은 행 순서를 지키는 `SimpleGrid` / `Grid`를 씁니다.
 - 순서가 있는 것(단계, 순위, 타임라인, 검색 결과)은 목록이나 격자를 씁니다.
-  Masonry의 읽기 순서는 열 단위입니다.
+  `itemRatios`가 없으면 Masonry의 읽기 순서는 열 단위입니다.
 - 데이터 목록은 `Table`을 씁니다.
 
 ## 속성
 
 </Ko>
 
-<ArgTypes of={MasonryStories} include={['numCols', 'gap', 'horizontalArrangement']} />
+<ArgTypes of={MasonryStories} include={['numCols', 'gap', 'itemRatios', 'horizontalArrangement']} />
 
 <En>
 
@@ -86,11 +93,13 @@ re-measuring as items resize. FactChat uses it for the model and voice menus.
 
 What Masonry does for you:
 
-- Nothing beyond layout. It renders plain boxes, one column after another.
+- Nothing beyond layout. It renders plain boxes, one column after another, or
+  in the children's order with `itemRatios`.
 
 What you still have to do:
 
-- **Keep the content order-free** (WCAG 1.3.2, 2.4.3). The DOM order is
+- **Keep the content order-free unless you pass `itemRatios`** (WCAG 1.3.2,
+  2.4.3). The DOM order is
   column 1 top to bottom, then column 2, so Tab and a screen reader follow
   columns, not the rows a sighted reader sees.
 - **Set `numCols` for the viewport** with `useBreakpointValue`; at 320px wide
@@ -108,11 +117,12 @@ Masonry sets no colour tokens.
 
 Masonry가 알아서 하는 일
 
-- 레이아웃 말고는 없습니다. 열을 하나씩 차례로 그리는 일반 상자입니다.
+- 레이아웃 말고는 없습니다. 열을 하나씩 차례로 그리는 일반 상자입니다. `itemRatios`를
+  넘기면 자식 순서대로 그립니다.
 
 직접 챙겨야 하는 일
 
-- **순서가 없는 내용에만 씁니다**(WCAG 1.3.2, 2.4.3). DOM 순서가 1열 위에서 아래, 그다음
+- **`itemRatios`를 넘기지 않으면 순서가 없는 내용에만 씁니다**(WCAG 1.3.2, 2.4.3). DOM 순서가 1열 위에서 아래, 그다음
   2열이라, Tab과 화면 낭독기는 눈에 보이는 행이 아니라 열을 따라갑니다.
 - **화면 너비에 맞게 `numCols`를 정합니다.** `useBreakpointValue`를 쓰고, 폭 320px에서는
   한 열로 두어 가로 스크롤을 막습니다(WCAG 1.4.10).
