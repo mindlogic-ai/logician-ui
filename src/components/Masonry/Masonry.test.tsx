@@ -1,122 +1,149 @@
+import { renderToString } from 'react-dom/server';
 import { ChakraProvider } from '@chakra-ui/react';
-import { render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { system } from '../../theme';
 import { Masonry } from './Masonry';
-import { packByRatio } from './packByRatio';
+import { MasonryProps } from './Masonry.types';
+import { packColumns } from './packColumns';
 
-const wrap = (ui: React.ReactNode) => (
-  <ChakraProvider value={system}>{ui}</ChakraProvider>
-);
-
-afterEach(() => vi.restoreAllMocks());
-
-describe('packByRatio', () => {
-  it('puts each item under the shortest column, at its own proportions', () => {
-    // Two columns of 200: heights 400, 100, 200.
-    expect(packByRatio([0.5, 2, 1], 416, 2, 16)).toEqual({
-      columnWidth: 200,
+describe('packColumns', () => {
+  it('puts each item under the shortest column', () => {
+    expect(packColumns([400, 100, 200], 2, 16)).toEqual({
       items: [
-        { left: 0, top: 0, height: 400 },
-        { left: 216, top: 0, height: 100 },
-        { left: 216, top: 116, height: 200 },
+        { column: 0, top: 0 },
+        { column: 1, top: 0 },
+        { column: 1, top: 116 },
       ],
       height: 400,
     });
   });
 
-  it('does not move placed items when more are appended', () => {
-    const ratios = [0.67, 1.78, 0.56, 1, 1.5, 0.67, 1];
-    const before = packByRatio(ratios.slice(0, 4), 976, 4, 16).items;
-    expect(packByRatio(ratios, 976, 4, 16).items.slice(0, 4)).toEqual(before);
+  it('deals the items round-robin when inTurn', () => {
+    const { items } = packColumns([400, 100, 200], 2, 16, true);
+    expect(items.map(({ column }) => column)).toEqual([0, 1, 0]);
   });
 
-  it('stays finite with no items, no width or an invalid ratio', () => {
-    expect(packByRatio([], 976, 4, 16).height).toBe(0);
-    expect(packByRatio([1], 0, 4, 16).columnWidth).toBe(0);
-    const heights = packByRatio([NaN, 0, -1, Infinity], 400, 4, 0).items.map(
-      ({ height }) => height
-    );
-    expect(heights).toEqual([100, 100, 100, 100]);
+  it('does not move placed items when more are appended', () => {
+    const heights = [300, 120, 410, 200, 150, 90];
+    const before = packColumns(heights.slice(0, 4), 3, 8).items;
+    expect(packColumns(heights, 3, 8).items.slice(0, 4)).toEqual(before);
+  });
+
+  it('is 0 high with no items', () => {
+    expect(packColumns([], 3, 16).height).toBe(0);
   });
 });
 
-describe('Masonry with itemRatios', () => {
-  const names = ['a', 'b', 'c', 'd'];
-  const itemsIn = (masonry: HTMLElement) =>
-    [...masonry.firstElementChild!.children] as HTMLElement[];
-  const gallery = (
-    shown: string[],
-    numCols: number | ((w: number) => number)
-  ) =>
-    wrap(
-      <Masonry
-        data-testid="masonry"
-        numCols={numCols}
-        gap="16px"
-        itemRatios={shown.map((name) => (name === 'a' ? 0.5 : 1))}
-      >
-        {shown.map((name) => (
+describe('Masonry', () => {
+  // jsdom has no layout: heights come from the text, and `width` 0 is what a
+  // closed popover reads.
+  let width = 0;
+  let heights: Record<string, number> = {};
+  let resize: () => void = () => {};
+
+  beforeEach(() => {
+    width = 400;
+    heights = { a: 300, b: 50, c: 50, d: 50 };
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+      () => width
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return width ? (heights[this.textContent ?? ''] ?? 0) : 0;
+      }
+    );
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resize = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const ui = (names: string[], props: Partial<MasonryProps> = {}) => (
+    <ChakraProvider value={system}>
+      <Masonry data-testid="masonry" numCols={2} gap="0px" {...props}>
+        {names.map((name) => (
           <button key={name}>{name}</button>
         ))}
       </Masonry>
-    );
+    </ChakraProvider>
+  );
+  const itemsIn = (masonry: HTMLElement) =>
+    [...masonry.lastElementChild!.children] as HTMLElement[];
+  const tops = (masonry: HTMLElement) =>
+    itemsIn(masonry).map((item) => item.style.top);
+  const names = ['a', 'b', 'c', 'd'];
 
-  it('keeps the DOM in the order of the children and never reads their height', () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(416);
-    const offsetHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
-    const { getByTestId } = render(gallery(names, 2));
-    const items = itemsIn(getByTestId('masonry'));
-    expect(items.map((item) => item.textContent)).toEqual(names);
-    expect(items.every((item) => item.style.width !== '0px')).toBe(true);
-    expect(offsetHeight).not.toHaveBeenCalled();
+  it('is placed by height once rendered, in the order of the children', () => {
+    const { getByTestId } = render(ui(names));
+    const masonry = getByTestId('masonry');
+    expect(itemsIn(masonry).map((item) => item.textContent)).toEqual(names);
+    // a is tall, so b, c and d stack beside it.
+    expect(tops(masonry)).toEqual(['0px', '0px', '50px', '100px']);
+  });
+
+  it('places nothing by the zeros of a hidden parent, and is final as soon as it shows', () => {
+    width = 0;
+    const { getByTestId } = render(ui(names));
+    const masonry = getByTestId('masonry');
+    expect(tops(masonry)).toEqual(['', '', '', '']);
+    width = 400;
+    act(() => resize());
+    expect(tops(masonry)).toEqual(['0px', '0px', '50px', '100px']);
+    // Closed again: the places stay for the next time it opens.
+    width = 0;
+    act(() => resize());
+    expect(tops(masonry)).toEqual(['0px', '0px', '50px', '100px']);
+  });
+
+  it('moves the items when one changes height, without remounting them', () => {
+    const { getByTestId, getByText } = render(ui(names));
+    const c = getByText('c');
+    heights = { a: 50, b: 300, c: 50, d: 50 };
+    act(() => resize());
+    expect(tops(getByTestId('masonry'))).toEqual([
+      '0px',
+      '0px',
+      '50px',
+      '100px',
+    ]);
+    expect(getByText('c')).toBe(c);
+    expect(c.parentElement!.style.insetInlineStart).toMatch(/\* 0\)$/);
+  });
+
+  it('places appended items in the same render', () => {
+    const { getByTestId, rerender } = render(ui(names.slice(0, 2)));
+    rerender(ui(names));
+    expect(tops(getByTestId('masonry'))).toEqual([
+      '0px',
+      '0px',
+      '50px',
+      '100px',
+    ]);
   });
 
   it('passes its own width to numCols', () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
-    const numCols = vi.fn((width: number) => Math.floor(width / 200) || 1);
-    const { getByTestId } = render(gallery(names, numCols));
-    expect(numCols).toHaveBeenLastCalledWith(600);
-    const items = itemsIn(getByTestId('masonry'));
-    expect(items.filter((item) => item.style.top === '0px')).toHaveLength(3);
-    // The fourth goes under the second: visual columns are [a] [b, d] [c].
-    expect(items[3].style.insetInlineStart).toBe(
-      items[1].style.insetInlineStart
-    );
-    expect(items.map((item) => item.textContent)).toEqual(names);
+    const numCols = vi.fn((space: number) => (space > 300 ? 4 : 1));
+    const { getByTestId } = render(ui(names, { numCols }));
+    expect(numCols).toHaveBeenLastCalledWith(400);
+    expect(tops(getByTestId('masonry'))).toEqual(['0px', '0px', '0px', '0px']);
   });
 
-  it('keeps the mounted items when the list is filtered', () => {
-    const { getByText, rerender } = render(gallery(names, 2));
-    const kept = getByText('c');
-    rerender(gallery(['c', 'd'], 2));
-    expect(getByText('c')).toBe(kept);
-  });
-});
-
-describe('Masonry without itemRatios', () => {
-  it('still measures the items and fills column by column', async () => {
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
-      function (this: HTMLElement) {
-        return this.textContent === 'a' ? 300 : 50;
-      }
-    );
-    const { getByTestId } = render(
-      wrap(
-        <Masonry data-testid="masonry" numCols={2} gap={2}>
-          {['a', 'b', 'c', 'd'].map((name) => (
-            <div key={name}>{name}</div>
-          ))}
-        </Masonry>
-      )
-    );
-    await waitFor(() =>
-      expect(
-        [...getByTestId('masonry').children].map((column) =>
-          [...column.children].map((item) => item.textContent)
-        )
-      ).toEqual([['a'], ['b', 'c', 'd']])
-    );
+  it('renders an in-flow grid on the server', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const html = renderToString(ui(names));
+    expect(html).not.toContain('position:absolute');
   });
 });

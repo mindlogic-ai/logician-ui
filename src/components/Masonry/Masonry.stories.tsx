@@ -313,7 +313,7 @@ export const ComparisonWithGrid: Story = {
   },
 };
 
-// Pictures of known proportions, in order. The DOM order is 1, 2, 3, …
+// Shapes known from CSS, in order. Tab runs 1, 2, 3, …
 const RATIOS = [
   2 / 3,
   3 / 2,
@@ -327,17 +327,16 @@ const RATIOS = [
   2 / 3,
 ];
 
-export const WithItemRatios: Story = {
+export const Gallery: Story = {
   args: {
-    itemRatios: RATIOS,
     numCols: (width: number) =>
       Math.max(2, Math.min(4, Math.floor(width / 200))),
   },
   argTypes: { numCols: { control: false } },
   render: (args) => (
     <Masonry {...args}>
-      {RATIOS.map((_, index) => (
-        <Card key={index} as="button" h="100%" w="100%" p={4}>
+      {RATIOS.map((ratio, index) => (
+        <Card key={index} as="button" w="100%" aspectRatio={ratio} p={4}>
           <Text as="span" fontWeight="bold">
             {index + 1}
           </Text>

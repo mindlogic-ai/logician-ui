@@ -1,203 +1,143 @@
 import {
   Children,
-  cloneElement,
   isValidElement,
   PropsWithChildren,
-  ReactNode,
-  useCallback,
-  useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
-import { Box, Flex, Grid } from '@chakra-ui/react';
+import { flushSync } from 'react-dom';
+import { Box } from '@chakra-ui/react';
 
-import {
-  MasonryProps,
-  MeasuredMasonryProps,
-  RatioMasonryProps,
-} from './Masonry.types';
-import { RatioMasonry } from './RatioMasonry';
+import { MasonryProps } from './Masonry.types';
+import { packColumns } from './packColumns';
 
-const hasItemRatios = (props: MasonryProps): props is RatioMasonryProps =>
-  props.itemRatios !== undefined;
+interface Measured {
+  width: number;
+  gap: number;
+  /** By item key, so a filtered or reordered list keeps what it knows. */
+  heights: Record<string, number>;
+}
 
-export const Masonry = (props: PropsWithChildren<MasonryProps>) =>
-  hasItemRatios(props) ? (
-    <RatioMasonry {...props} />
-  ) : (
-    <MeasuredMasonry {...props} />
+const isSame = (a: Measured | null, b: Measured) => {
+  const keys = Object.keys(b.heights);
+  return (
+    a !== null &&
+    a.width === b.width &&
+    a.gap === b.gap &&
+    keys.length === Object.keys(a.heights).length &&
+    keys.every((key) => a.heights[key] === b.heights[key])
   );
+};
 
-const MeasuredMasonry = ({
+export const Masonry = ({
   children,
   numCols = 3,
   gap = 4,
   horizontalArrangement = false,
-  itemRatios: _itemRatios,
   ...rest
-}: PropsWithChildren<MeasuredMasonryProps>) => {
-  const childrenArray = useMemo(
-    () => Children.toArray(children).filter(isValidElement),
-    [children]
-  );
+}: PropsWithChildren<MasonryProps>) => {
+  const items = Children.toArray(children).filter(isValidElement);
+  const keys = items.map(({ key }) => String(key));
+  const keyList = keys.join();
 
-  const [itemHeights, setItemHeights] = useState<Record<string, number>>({});
-  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const resizeObserverRef = useRef<ResizeObserver | null>(null);
-  const isInitialRender = useRef(true);
+  const widthRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<Measured | null>(null);
 
-  // Clear refs for items that no longer exist
-  const cleanupItemRefs = useCallback(() => {
-    const currentKeys = childrenArray.map(
-      (_, index) => `masonry-item-${index}`
-    );
-    Object.keys(itemRefs.current).forEach((key) => {
-      if (!currentKeys.includes(key)) {
-        delete itemRefs.current[key];
-      }
-    });
-  }, [childrenArray]);
+  const measure = () => {
+    const frame = frameRef.current;
+    const width = widthRef.current?.offsetWidth;
+    // Hidden (a closed popover, a tab panel) everything reads 0. Placing by
+    // that would reshuffle the items when they are shown.
+    if (!frame || !width) return;
+    const columnGap = getComputedStyle(frame).columnGap;
+    const gapValue = parseFloat(columnGap) || 0;
+    const next: Measured = {
+      width,
+      gap: columnGap.endsWith('%') ? (gapValue / 100) * width : gapValue,
+      heights: Object.fromEntries(
+        keys.map((key, index) => [
+          key,
+          (frame.children[index] as HTMLElement).offsetHeight,
+        ])
+      ),
+    };
+    setMeasured((current) => (isSame(current, next) ? current : next));
+  };
+  const measureRef = useRef(measure);
 
-  // Measure item heights with optimized comparison
-  const measureItemHeights = useCallback(() => {
-    let hasChanges = false;
-    const newHeights = { ...itemHeights };
-
-    Object.entries(itemRefs.current).forEach(([key, ref]) => {
-      if (ref) {
-        const height = Math.round(ref.offsetHeight);
-        if (newHeights[key] !== height) {
-          newHeights[key] = height;
-          hasChanges = true;
-        }
-      }
-    });
-
-    if (hasChanges) {
-      setItemHeights(newHeights);
-    }
-  }, [itemHeights]);
-
-  // Setup measurements on initial render and when children change
+  // After every render and before its paint, so a new item or a new column
+  // count is never seen unplaced.
   useLayoutEffect(() => {
-    // Use layout effect for synchronous measurement before paint
-    cleanupItemRefs();
+    measureRef.current = measure;
+    measure();
+  });
 
-    // Measure after DOM update but before browser paint
-    if (isInitialRender.current) {
-      isInitialRender.current = false;
-    }
-
-    const timer = setTimeout(measureItemHeights, 0);
-    return () => clearTimeout(timer);
-  }, [childrenArray.length, cleanupItemRefs, measureItemHeights]);
-
-  // Set up resize observer
-  useEffect(() => {
-    // Clear previous observer
-    if (resizeObserverRef.current) {
-      resizeObserverRef.current.disconnect();
-    }
-
-    // Create new observer that uses throttled measurement
-    let rafId: number;
-    const handleResize = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(measureItemHeights);
-    };
-
-    resizeObserverRef.current = new ResizeObserver(handleResize);
-
-    // Observe all current refs
-    Object.values(itemRefs.current).forEach((ref) => {
-      if (ref) {
-        resizeObserverRef.current?.observe(ref);
-      }
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      resizeObserverRef.current?.disconnect();
-    };
-  }, [measureItemHeights, childrenArray.length]);
-
-  // Create column layout with optimized distribution
-  const columns = useMemo(() => {
-    const colElements: ReactNode[][] = Array.from(
-      { length: numCols },
-      () => []
+  useLayoutEffect(() => {
+    // The observer runs after layout and before paint. `flushSync` keeps the
+    // new places in that same frame: when a popover opens, its first visible
+    // frame is already the final one.
+    const observer = new ResizeObserver(() =>
+      flushSync(() => measureRef.current())
     );
+    if (widthRef.current) observer.observe(widthRef.current);
+    Array.from(frameRef.current?.children ?? []).forEach((item) =>
+      observer.observe(item)
+    );
+    return () => observer.disconnect();
+  }, [keyList]);
 
-    if (horizontalArrangement) {
-      // Horizontal arrangement (row by row)
-      childrenArray.forEach((child, index) => {
-        const columnIndex = index % numCols;
-        const itemKey = `masonry-item-${index}`;
+  const wanted =
+    typeof numCols === 'function' ? numCols(measured?.width ?? 0) : numCols;
+  const columns = Math.max(1, Math.floor(wanted) || 1);
+  const layout =
+    measured &&
+    packColumns(
+      keys.map((key) => measured.heights[key] ?? 0),
+      columns,
+      measured.gap,
+      horizontalArrangement
+    );
+  const columnWidth = measured
+    ? `(100% - ${measured.gap * (columns - 1)}px) / ${columns}`
+    : '';
 
-        colElements[columnIndex].push(
-          <Box
-            key={itemKey}
-            ref={(el) => {
-              itemRefs.current[itemKey] = el;
-            }}
-            mb={gap}
-            w="100%"
-          >
-            {cloneElement(child, { key: itemKey })}
-          </Box>
-        );
-      });
-    } else {
-      // Height-balanced arrangement
-      const columnHeights = Array(numCols).fill(0);
-
-      childrenArray.forEach((child, index) => {
-        // Find column with the shortest height
-        const shortestColumnIndex = columnHeights.indexOf(
-          Math.min(...columnHeights)
-        );
-        const itemKey = `masonry-item-${index}`;
-
-        colElements[shortestColumnIndex].push(
-          <Box
-            key={itemKey}
-            ref={(el) => {
-              itemRefs.current[itemKey] = el;
-            }}
-            _notLast={{
-              mb: gap,
-            }}
-            w="100%"
-          >
-            {cloneElement(child, { key: itemKey })}
-          </Box>
-        );
-
-        // Update column height
-        const itemHeight = itemHeights[itemKey] || 0;
-        columnHeights[shortestColumnIndex] +=
-          itemHeight + (typeof gap === 'number' ? gap : 0);
-      });
-    }
-
-    return colElements;
-  }, [childrenArray, numCols, horizontalArrangement, gap, itemHeights]);
-
-  // Use Chakra UI's Grid for perfectly equal column widths
   return (
-    <Grid
-      width="full"
-      templateColumns={`repeat(${numCols}, 1fr)`}
-      gap={gap}
-      {...rest}
-    >
-      {columns.map((colItems, i) => (
-        <Flex key={`masonry-column-${i}`} direction="column" width="100%">
-          {colItems}
-        </Flex>
-      ))}
-    </Grid>
+    <Box width="full" {...rest}>
+      {/* Watched for the width. Beside the items' frame, not the frame itself:
+          its height follows the items, and observing that would loop. */}
+      <Box ref={widthRef} aria-hidden height={0} />
+      {/* A plain grid of the same column width until it has been measured, as
+          in server-rendered HTML. */}
+      <Box
+        ref={frameRef}
+        position="relative"
+        display={layout ? 'block' : 'grid'}
+        gridTemplateColumns={`repeat(${columns}, minmax(0, 1fr))`}
+        alignItems="start"
+        gap={gap}
+        style={layout ? { height: layout.height } : undefined}
+      >
+        {items.map((child, index) => (
+          <Box
+            key={child.key}
+            style={
+              layout
+                ? {
+                    position: 'absolute',
+                    top: layout.items[index].top,
+                    // Not `left`, so the first column is on the right in RTL.
+                    insetInlineStart: `calc((${columnWidth} + ${measured.gap}px) * ${layout.items[index].column})`,
+                    width: `calc(${columnWidth})`,
+                  }
+                : undefined
+            }
+          >
+            {child}
+          </Box>
+        ))}
+      </Box>
+    </Box>
   );
 };
