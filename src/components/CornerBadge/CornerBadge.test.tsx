@@ -1,6 +1,6 @@
 import { ChakraProvider } from '@chakra-ui/react';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { system } from '../../theme';
 import { CornerBadge } from './CornerBadge';
@@ -203,6 +203,15 @@ describe('CornerBadge', () => {
       rerender(ui({ count: 2 }));
       expect(screen.getByTestId('b')).toBe(badge);
       expect(isPopping()).toBe(true);
+    });
+
+    it('drops the animation once it has played, so a later display change does not replay it', () => {
+      const onAnimationEnd = vi.fn();
+      const { rerender } = render(ui({ count: 0 }));
+      rerender(ui({ count: 1, onAnimationEnd }));
+      fireEvent.animationEnd(screen.getByTestId('b'));
+      expect(isPopping()).toBe(false);
+      expect(onAnimationEnd).toHaveBeenCalledOnce();
     });
 
     it('hides the badge while loading', () => {

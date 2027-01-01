@@ -33,7 +33,7 @@ const useHasArrived = (visibility: Visibility) => {
     setPrevious(visibility);
     setHasArrived(previous === 'hidden' && visibility === 'shown');
   }
-  return hasArrived;
+  return [hasArrived, () => setHasArrived(false)] as const;
 };
 
 /**
@@ -76,7 +76,9 @@ export const CornerBadge = forwardRef(
   ) => {
     const isHidden = invisible || isCountBadgeEmpty(badgeProps);
     const visibility = isHidden ? 'hidden' : 'shown';
-    const hasArrived = useHasArrived(isLoading ? 'loading' : visibility);
+    const [hasArrived, settle] = useHasArrived(
+      isLoading ? 'loading' : visibility
+    );
 
     return (
       <Box as="span" position="relative" display="inline-flex">
@@ -93,6 +95,12 @@ export const CornerBadge = forwardRef(
             <CountBadge
               {...(hasArrived && badgePop)}
               {...badgeProps}
+              // A finished animation left in place plays again when the app
+              // hides the badge with `display: none` and shows it again.
+              onAnimationEnd={(event) => {
+                settle();
+                badgeProps.onAnimationEnd?.(event);
+              }}
               ref={ref}
             />
           </Float>

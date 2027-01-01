@@ -523,15 +523,14 @@ export const keyframes = {
   },
 
   // A badge arriving on the corner of its host (`CornerBadge`). Only the start
-  // and the opacity are named; the end is the element's own `scale` and
-  // `translate`. Opaque by 40%, so the overshoot is seen and not faded through.
+  // is named, so it lands on the element's own `opacity`, `scale` and
+  // `translate`.
   'badge-pop': {
     from: {
       opacity: '0',
       scale: '0.3',
       translate: 'var(--badge-pop-x, -50%) 50%',
     },
-    '40%': { opacity: '1' },
   },
 
   // Being picked up. Only a `from`: the element's own `scale` (the drag
