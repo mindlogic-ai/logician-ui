@@ -1,8 +1,9 @@
-import { Fragment, ReactNode } from 'react';
+import { Fragment, ReactNode, useState } from 'react';
 import { Box, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { Meta, StoryObj } from '@storybook/react';
 
 import { Avatar } from '../Avatar';
+import { Button } from '../Button';
 import { BellIcon, MailIcon } from '../Icon';
 import { IconButton } from '../IconButton';
 import { CornerBadge } from '.';
@@ -47,6 +48,34 @@ type BadgeProps = Omit<CornerBadgeProps, 'children'>;
 /** Controls-driven: a bell icon with the badge on its corner. */
 export const Basic: Story = {
   render: (args) => <CornerBadge {...args} />,
+};
+
+const PopDemo = () => {
+  const [count, setCount] = useState(0);
+  return (
+    <HStack gap={6}>
+      <IconButton aria-label={`알림, 읽지 않음 ${count}개`} variant="ghost">
+        <CornerBadge count={count} size="sm">
+          <BellIcon />
+        </CornerBadge>
+      </IconButton>
+      <CornerBadge dot overlap="circular" invisible={count === 0}>
+        <Avatar name="이바다" size="sm" />
+      </CornerBadge>
+      <Button size="sm" onClick={() => setCount((n) => n + 1)}>
+        새 알림
+      </Button>
+      <Button size="sm" variant="secondary" onClick={() => setCount(0)}>
+        모두 읽음
+      </Button>
+    </HStack>
+  );
+};
+
+/** The first unread pops in; later ones only change the number. */
+export const Pop: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <PopDemo />,
 };
 
 // ───────────────────────────── Matrix helpers ─────────────────────────────

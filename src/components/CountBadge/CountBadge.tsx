@@ -7,6 +7,7 @@ import {
   countBadgeSizeStyles,
   countBadgeTextStyles,
   formatCount,
+  isCountBadgeEmpty,
 } from './CountBadge.styles';
 import { CountBadgeProps } from './CountBadge.types';
 
@@ -59,10 +60,10 @@ export const CountBadge = forwardRef(
     ref?: ForwardedRef<HTMLSpanElement>
   ) => {
     const name = label ?? ariaLabel;
-    const isEmpty = (count ?? 0) <= 0;
+
+    if (isCountBadgeEmpty({ count, dot, showZero })) return null;
 
     if (dot) {
-      if (count !== undefined && isEmpty && !showZero) return null;
       const dotSize = countBadgeDotSizes[size];
       return (
         <Box
@@ -81,8 +82,6 @@ export const CountBadge = forwardRef(
         />
       );
     }
-
-    if (isEmpty && !showZero) return null;
 
     const text = formatCount(count ?? 0, max);
 
