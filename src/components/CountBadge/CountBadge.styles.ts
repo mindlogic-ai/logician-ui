@@ -1,6 +1,6 @@
 import type { BoxProps } from '@chakra-ui/react';
 
-import type { CountBadgeSize } from './CountBadge.types';
+import type { CountBadgeProps, CountBadgeSize } from './CountBadge.types';
 
 /**
  * Shared look: the `count.*` pair (coral-red fill, white number), a pill whose
@@ -41,6 +41,20 @@ export const countBadgeDotSizes: Record<CountBadgeSize, string> = {
   sm: '6px',
   md: '8px',
   lg: '10px',
+};
+
+/**
+ * Whether the badge has nothing to show: a 0 (or missing) number, or a dot
+ * given a `count` of 0. A dot with no `count` always shows. `CornerBadge` reads
+ * this too, to know when its badge appears.
+ */
+export const isCountBadgeEmpty = ({
+  count,
+  dot,
+  showZero,
+}: Pick<CountBadgeProps, 'count' | 'dot' | 'showZero'>): boolean => {
+  if (showZero || (dot && count === undefined)) return false;
+  return (count ?? 0) <= 0;
 };
 
 /** `120, 99 → "99+"`; negative / non-finite → `"0"`. */

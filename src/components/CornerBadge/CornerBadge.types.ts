@@ -29,4 +29,11 @@ export type CornerBadgeProps = CountBadgeProps & {
    * numeric badge already hides at 0.
    */
   invisible?: boolean;
+  /**
+   * The unread state is not known yet. Hides the badge, and the first value
+   * after it shows with no motion. Without it, a count that is 0 until a
+   * request answers pops on every page load.
+   * @default false
+   */
+  isLoading?: boolean;
 };

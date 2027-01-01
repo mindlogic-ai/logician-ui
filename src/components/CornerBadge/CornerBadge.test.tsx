@@ -127,4 +127,87 @@ describe('CornerBadge', () => {
     );
     expect(container.querySelector('button div')).toBeNull();
   });
+
+  describe('pop', () => {
+    type Props = Omit<React.ComponentProps<typeof CornerBadge>, 'children'>;
+    const ui = (props: Props) => (
+      <ChakraProvider value={system}>
+        <CornerBadge {...props} data-testid="b">
+          <svg />
+        </CornerBadge>
+      </ChakraProvider>
+    );
+    const isPopping = () => {
+      const css = Array.from(document.querySelectorAll('style'))
+        .map((s) => s.textContent)
+        .join('\n');
+      return screen
+        .getByTestId('b')
+        .className.split(' ')
+        .some((cls) =>
+          new RegExp(`\\.${cls}\\{[^}]*animation-name:badge-pop`).test(css)
+        );
+    };
+
+    it.each<[string, boolean, Props[]]>([
+      ['0 → 1', true, [{ count: 0 }, { count: 1 }]],
+      [
+        'a dot turned on',
+        true,
+        [{ dot: true, invisible: true }, { dot: true }],
+      ],
+      [
+        'a dot with a count',
+        true,
+        [
+          { dot: true, count: 0 },
+          { dot: true, count: 2 },
+        ],
+      ],
+      [
+        'read, then new again',
+        true,
+        [{ count: 2 }, { count: 0 }, { count: 1 }],
+      ],
+      [
+        'loaded as 0, then 1',
+        true,
+        [{ isLoading: true }, { count: 0 }, { count: 1 }],
+      ],
+      ['there on mount', false, [{ count: 3 }]],
+      ['loaded as 3', false, [{ count: 0, isLoading: true }, { count: 3 }]],
+      [
+        '3, loading, 3',
+        false,
+        [{ count: 3 }, { count: 3, isLoading: true }, { count: 3 }],
+      ],
+      ['1 → 2 after mount', false, [{ count: 1 }, { count: 2 }]],
+      [
+        'showZero, 0 → 1',
+        false,
+        [
+          { count: 0, showZero: true },
+          { count: 1, showZero: true },
+        ],
+      ],
+    ])('%s: pops = %s', (_, expected, [first, ...rest]) => {
+      const { rerender } = render(ui(first));
+      rest.forEach((step) => rerender(ui(step)));
+      expect(isPopping()).toBe(expected);
+    });
+
+    it('keeps the element when the count goes up, so the pop does not replay', () => {
+      const { rerender } = render(ui({ count: 0 }));
+      rerender(ui({ count: 1 }));
+      const badge = screen.getByTestId('b');
+      rerender(ui({ count: 2 }));
+      expect(screen.getByTestId('b')).toBe(badge);
+      expect(isPopping()).toBe(true);
+    });
+
+    it('hides the badge while loading', () => {
+      render(ui({ count: 3, isLoading: true }));
+      expect(screen.queryByTestId('b')).toBeNull();
+    });
+  });
 });

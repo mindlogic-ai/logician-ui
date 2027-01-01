@@ -522,6 +522,18 @@ export const keyframes = {
     to: APPEAR_IN.to,
   },
 
+  // A badge arriving on the corner of its host (`CornerBadge`). Only the start
+  // and the opacity are named; the end is the element's own `scale` and
+  // `translate`. Opaque by 40%, so the overshoot is seen and not faded through.
+  'badge-pop': {
+    from: {
+      opacity: '0',
+      scale: '0.3',
+      translate: 'var(--badge-pop-x, -50%) 50%',
+    },
+    '40%': { opacity: '1' },
+  },
+
   // Being picked up. Only a `from`: the element's own `scale` (the drag
   // preview's 1.02) is the end state, so the keyframe cannot drift from the
   // recipe that sets it, and an element that sets no scale does not move.

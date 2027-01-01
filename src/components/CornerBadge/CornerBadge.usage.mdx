@@ -61,6 +61,7 @@ never positions it by hand.
 | `children` | CornerBadge | The icon or avatar. The badge floats on its top-end corner |
 | `overlap` | CornerBadge | `rectangular` (default) puts the badge on the corner of the box. `circular` moves it onto the edge of a round host; use it only on square round hosts (Avatar) |
 | `invisible` | CornerBadge | Hides the badge and keeps `children`. For a dot that has no count |
+| `isLoading` | CornerBadge | The unread state is not known yet. Hides the badge, and the first value after it shows with no motion |
 | everything else | CountBadge | Passed straight through, style props included (see Known behaviour) |
 
 </En>
@@ -72,6 +73,7 @@ never positions it by hand.
 | `children` | CornerBadge | 아이콘이나 아바타. 배지가 오른쪽 위 모서리에 올라감 |
 | `overlap` | CornerBadge | `rectangular`(기본값)는 배지를 네모 상자의 모서리에 둠. `circular`는 둥근 호스트의 가장자리로 옮김. 가로세로가 같은 둥근 호스트(Avatar)에만 씀 |
 | `invisible` | CornerBadge | `children`은 두고 배지만 숨김. 개수가 없는 점을 끄고 켤 때 씀 |
+| `isLoading` | CornerBadge | 읽지 않은 개수를 아직 모를 때 씀. 배지를 숨기고, 그 뒤 처음 나오는 값은 움직임 없이 보여 줌 |
 | 그 밖의 모든 것 | CountBadge | 스타일 props까지 그대로 넘어감(아래 '알려진 동작' 참고) |
 
 </Ko>
@@ -213,6 +215,48 @@ case only the badge goes: the host keeps its size and nothing around it moves.
 
 <En>
 
+## Motion
+
+When the badge goes from hidden to shown, it pops out of the host toward the
+corner (`motion.base`, `overshoot`). The host stays still. Nothing else moves:
+
+- a count that goes from 1 to 2 only changes its number;
+- a badge that is there on mount is drawn in place;
+- a badge that goes away disappears at once;
+- under reduced motion it appears in place.
+
+A count is usually 0 until its request answers. Pass `isLoading` until then, or
+every badge on the page pops on every page load.
+
+`CountBadge` next to text and `StatusDot` do not pop. A `StatusDot` shows a
+state that is always there, not something that just arrived.
+
+</En>
+
+<Ko>
+
+## 움직임
+
+배지가 숨김에서 보임으로 바뀌면 호스트에서 모서리 쪽으로 튀어나옵니다(`motion.base`,
+`overshoot`). 호스트는 움직이지 않습니다. 다음 경우에는 배지도 움직이지 않습니다.
+
+- 개수가 1에서 2로 바뀌면 숫자만 바뀝니다.
+- 처음 그릴 때부터 있던 배지는 제자리에 그려집니다.
+- 사라지는 배지는 바로 없어집니다.
+- 동작 줄이기를 켠 환경에서는 제자리에 나타납니다.
+
+개수는 보통 요청이 끝나기 전까지 0입니다. 그동안 `isLoading`을 넘기세요. 그러지 않으면
+페이지를 열 때마다 모든 배지가 튀어나옵니다.
+
+글자 옆의 `CountBadge`와 `StatusDot`은 튀어나오지 않습니다. `StatusDot`은 방금 도착한
+소식이 아니라 늘 있는 상태를 보여 줍니다.
+
+</Ko>
+
+<Canvas of={CornerBadgeStories.Pop} />
+
+<En>
+
 ## Accessibility
 
 - **On an icon-only button, put the count in the button's `aria-label`**
@@ -231,7 +275,7 @@ case only the badge goes: the host keeps its size and nothing around it moves.
 How `CornerBadge` behaves, as the stories on this page show.
 
 - **Style props go to the badge, not the wrapper.** `m`, `display`, `data-*`
-  and every other prop apart from `children`, `overlap` and `invisible` are
+  and every other prop apart from `children`, `overlap`, `invisible` and `isLoading` are
   passed to the `CountBadge`, an `outline` of your own included. `mt={4}`
   moves the badge off the corner and leaves the host where it was (`StylePropsGoToBadge`). To space or position
   the whole thing, wrap it in your own `Box`.
@@ -278,7 +322,7 @@ How `CornerBadge` behaves, as the stories on this page show.
 이 페이지의 스토리에서 보이는 `CornerBadge`의 동작입니다.
 
 - **스타일 props는 감싸는 요소가 아니라 배지에 적용됩니다.** `children`,
-  `overlap`, `invisible`을 뺀 `m`, `display`, `data-*` 등 모든 prop이 `CountBadge`로 넘어가고,
+  `overlap`, `invisible`, `isLoading`을 뺀 `m`, `display`, `data-*` 등 모든 prop이 `CountBadge`로 넘어가고,
   앱에서 준 `outline`도 그대로 넘어갑니다.
   `mt={4}`를 주면 호스트는 그대로 있고 배지만 모서리에서 내려갑니다(`StylePropsGoToBadge`).
   전체의 간격이나 위치를 잡으려면 직접 `Box`로 감쌉니다.
